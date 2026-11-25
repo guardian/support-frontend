@@ -41,12 +41,18 @@ catalogs:
       version: 2.1.5
     '@guardian/support-service-lambdas':
 <<<<<<< HEAD
+<<<<<<< HEAD
       specifier: github:guardian/support-service-lambdas#9309c6b072f65f8ee8e81f16908c8f2c23dcf709
 ||||||| parent of 8a7a71be4e (PatronMembership -> Patron)
       specifier: github:guardian/support-service-lambdas#16b15f8c451187dad8fe2b8df6551c2602ec51ef
 =======
       specifier: github:guardian/support-service-lambdas#c22fc3b1296a5b52e22e1e4472b2d4d8c0ad2692
 >>>>>>> 8a7a71be4e (PatronMembership -> Patron)
+||||||| parent of f6dae8f31c (Update support-service-lambdas reference to point to latest main)
+      specifier: github:guardian/support-service-lambdas#c22fc3b1296a5b52e22e1e4472b2d4d8c0ad2692
+=======
+      specifier: github:guardian/support-service-lambdas#1346c229312b077e3a80b170f2c32f2f0e4b8de2
+>>>>>>> f6dae8f31c (Update support-service-lambdas reference to point to latest main)
       version: 1.0.0
     '@types/jest':
       specifier: 29.5.14
@@ -162,12 +168,18 @@ importers:
       '@guardian/support-service-lambdas':
         specifier: 'catalog:'
 <<<<<<< HEAD
+<<<<<<< HEAD
         version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/9309c6b072f65f8ee8e81f16908c8f2c23dcf709
 ||||||| parent of 8a7a71be4e (PatronMembership -> Patron)
         version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/16b15f8c451187dad8fe2b8df6551c2602ec51ef
 =======
         version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/c22fc3b1296a5b52e22e1e4472b2d4d8c0ad2692
 >>>>>>> 8a7a71be4e (PatronMembership -> Patron)
+||||||| parent of f6dae8f31c (Update support-service-lambdas reference to point to latest main)
+        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/c22fc3b1296a5b52e22e1e4472b2d4d8c0ad2692
+=======
+        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/1346c229312b077e3a80b170f2c32f2f0e4b8de2
+>>>>>>> f6dae8f31c (Update support-service-lambdas reference to point to latest main)
       '@types/node':
         specifier: 'catalog:'
         version: 20.19.0
@@ -299,12 +311,18 @@ importers:
       '@guardian/support-service-lambdas':
         specifier: 'catalog:'
 <<<<<<< HEAD
+<<<<<<< HEAD
         version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/9309c6b072f65f8ee8e81f16908c8f2c23dcf709
 ||||||| parent of 8a7a71be4e (PatronMembership -> Patron)
         version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/16b15f8c451187dad8fe2b8df6551c2602ec51ef
 =======
         version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/c22fc3b1296a5b52e22e1e4472b2d4d8c0ad2692
 >>>>>>> 8a7a71be4e (PatronMembership -> Patron)
+||||||| parent of f6dae8f31c (Update support-service-lambdas reference to point to latest main)
+        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/c22fc3b1296a5b52e22e1e4472b2d4d8c0ad2692
+=======
+        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/1346c229312b077e3a80b170f2c32f2f0e4b8de2
+>>>>>>> f6dae8f31c (Update support-service-lambdas reference to point to latest main)
       '@guardian/tsconfig':
         specifier: 0.2.0
         version: 0.2.0
@@ -543,12 +561,18 @@ importers:
       '@guardian/support-service-lambdas':
         specifier: 'catalog:'
 <<<<<<< HEAD
+<<<<<<< HEAD
         version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/9309c6b072f65f8ee8e81f16908c8f2c23dcf709
 ||||||| parent of 8a7a71be4e (PatronMembership -> Patron)
         version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/16b15f8c451187dad8fe2b8df6551c2602ec51ef
 =======
         version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/c22fc3b1296a5b52e22e1e4472b2d4d8c0ad2692
 >>>>>>> 8a7a71be4e (PatronMembership -> Patron)
+||||||| parent of f6dae8f31c (Update support-service-lambdas reference to point to latest main)
+        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/c22fc3b1296a5b52e22e1e4472b2d4d8c0ad2692
+=======
+        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/1346c229312b077e3a80b170f2c32f2f0e4b8de2
+>>>>>>> f6dae8f31c (Update support-service-lambdas reference to point to latest main)
       aws-lambda:
         specifier: 1.0.7
         version: 1.0.7
@@ -641,12 +665,18 @@ importers:
       '@guardian/support-service-lambdas':
         specifier: 'catalog:'
 <<<<<<< HEAD
+<<<<<<< HEAD
         version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/9309c6b072f65f8ee8e81f16908c8f2c23dcf709
 ||||||| parent of 8a7a71be4e (PatronMembership -> Patron)
         version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/16b15f8c451187dad8fe2b8df6551c2602ec51ef
 =======
         version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/c22fc3b1296a5b52e22e1e4472b2d4d8c0ad2692
 >>>>>>> 8a7a71be4e (PatronMembership -> Patron)
+||||||| parent of f6dae8f31c (Update support-service-lambdas reference to point to latest main)
+        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/c22fc3b1296a5b52e22e1e4472b2d4d8c0ad2692
+=======
+        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/1346c229312b077e3a80b170f2c32f2f0e4b8de2
+>>>>>>> f6dae8f31c (Update support-service-lambdas reference to point to latest main)
       dayjs:
         specifier: 1.11.13
         version: 1.11.13
@@ -2239,6 +2269,7 @@ packages:
         optional: true
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/9309c6b072f65f8ee8e81f16908c8f2c23dcf709':
     resolution: {gitHosted: true, integrity: sha512-NrHPeUNqIj/P97SWjvac8c2AGJIH4T2HtZSVNZ8X0s5ratCQyd7T/Wh2jaVAbUqGo9//vveKZ859riHr7NLJoA==, tarball: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/9309c6b072f65f8ee8e81f16908c8f2c23dcf709}
 ||||||| parent of 8a7a71be4e (PatronMembership -> Patron)
@@ -2248,6 +2279,13 @@ packages:
   '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/c22fc3b1296a5b52e22e1e4472b2d4d8c0ad2692':
     resolution: {gitHosted: true, integrity: sha512-RigPfnz2SMD9Z+uG8xNkoCPo/+fGZfjv0IRlpCL5XWQ0irrFo60vH3EtaszXiTV9RS6qmpChFnKaBmDVTFEFwQ==, tarball: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/c22fc3b1296a5b52e22e1e4472b2d4d8c0ad2692}
 >>>>>>> 8a7a71be4e (PatronMembership -> Patron)
+||||||| parent of f6dae8f31c (Update support-service-lambdas reference to point to latest main)
+  '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/c22fc3b1296a5b52e22e1e4472b2d4d8c0ad2692':
+    resolution: {gitHosted: true, integrity: sha512-RigPfnz2SMD9Z+uG8xNkoCPo/+fGZfjv0IRlpCL5XWQ0irrFo60vH3EtaszXiTV9RS6qmpChFnKaBmDVTFEFwQ==, tarball: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/c22fc3b1296a5b52e22e1e4472b2d4d8c0ad2692}
+=======
+  '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/1346c229312b077e3a80b170f2c32f2f0e4b8de2':
+    resolution: {gitHosted: true, integrity: sha512-3HEk5iW6UypnkZnJ1NrYXlEkYnSp+VwdVfvZIWidODAwqyZxlW4bOShVdtLY1Xdpoaf8032QtUW7ME1s/hnR4A==, tarball: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/1346c229312b077e3a80b170f2c32f2f0e4b8de2}
+>>>>>>> f6dae8f31c (Update support-service-lambdas reference to point to latest main)
     version: 1.0.0
 
   '@guardian/tsconfig@0.2.0':
@@ -10706,12 +10744,18 @@ snapshots:
       typescript: 5.5.4
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/9309c6b072f65f8ee8e81f16908c8f2c23dcf709': {}
 ||||||| parent of 8a7a71be4e (PatronMembership -> Patron)
   '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/16b15f8c451187dad8fe2b8df6551c2602ec51ef': {}
 =======
   '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/c22fc3b1296a5b52e22e1e4472b2d4d8c0ad2692': {}
 >>>>>>> 8a7a71be4e (PatronMembership -> Patron)
+||||||| parent of f6dae8f31c (Update support-service-lambdas reference to point to latest main)
+  '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/c22fc3b1296a5b52e22e1e4472b2d4d8c0ad2692': {}
+=======
+  '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/1346c229312b077e3a80b170f2c32f2f0e4b8de2': {}
+>>>>>>> f6dae8f31c (Update support-service-lambdas reference to point to latest main)
 
   '@guardian/tsconfig@0.2.0': {}
 
