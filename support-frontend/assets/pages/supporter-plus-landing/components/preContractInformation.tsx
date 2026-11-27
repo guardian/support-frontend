@@ -52,22 +52,27 @@ export function PreContractInformation({
 }: PreContractInformationProps): JSX.Element {
 	return (
 		<div css={containerSummaryTsCs}>
-			<RenewalTermPolicy
-				productKey={productKey}
-				ratePlanKey={ratePlanKey}
-				amount={amount}
-				contribution={contribution}
-				promotion={promotion}
-			/>
-			<CancellationPolicy
-				productKey={productKey}
-				ratePlanKey={ratePlanKey}
-				amount={amount}
-				contribution={contribution}
-				promotion={promotion}
-			/>
-			<PriceRisePolicy productKey={productKey} ratePlanKey={ratePlanKey} />
-			{isObserverSubdomain() && <ObserverPolicy />}
+			{isObserverSubdomain() ? (
+				<ObserverPolicy amount={amount} promotion={promotion} />
+			) : (
+				<>
+					<RenewalTermPolicy
+						productKey={productKey}
+						ratePlanKey={ratePlanKey}
+						amount={amount}
+						contribution={contribution}
+						promotion={promotion}
+					/>
+					<CancellationPolicy
+						productKey={productKey}
+						ratePlanKey={ratePlanKey}
+						amount={amount}
+						contribution={contribution}
+						promotion={promotion}
+					/>
+					<PriceRisePolicy productKey={productKey} ratePlanKey={ratePlanKey} />
+				</>
+			)}
 		</div>
 	);
 }
