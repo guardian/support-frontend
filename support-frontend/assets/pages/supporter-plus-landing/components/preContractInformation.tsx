@@ -13,6 +13,7 @@ import type {
 } from 'helpers/productCatalog';
 import { CancellationPolicy } from './cancellationPolicy';
 import { ObserverPolicy } from './observerPolicy';
+import PreContractLink from './preContractLink';
 import { PriceRisePolicy } from './priceRisePolicy';
 import { RenewalTermPolicy } from './renewalTermPolicy';
 
@@ -73,6 +74,7 @@ export function PreContractInformation({
 					<PriceRisePolicy productKey={productKey} ratePlanKey={ratePlanKey} />
 				</>
 			)}
+			<PreContractLink productKey={productKey} ratePlanKey={ratePlanKey} />
 		</div>
 	);
 }
