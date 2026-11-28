@@ -6,11 +6,11 @@ import {
 	textSans15,
 } from '@guardian/source/foundations';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
-import { isObserverSubdomain } from 'helpers/globalsAndSwitches/observer';
 import type {
 	ActiveProductKey,
 	ActiveRatePlanKey,
 } from 'helpers/productCatalog';
+import { isObserverProduct } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
 import { CancellationPolicy } from './cancellationPolicy';
 import { ObserverPolicy } from './observerPolicy';
 import PreContractLink from './preContractLink';
@@ -51,9 +51,11 @@ export function PreContractInformation({
 	promotion,
 	contribution,
 }: PreContractInformationProps): JSX.Element {
+	const isObserver = isObserverProduct(productKey, ratePlanKey);
+
 	return (
 		<div css={containerSummaryTsCs}>
-			{isObserverSubdomain() ? (
+			{isObserver ? (
 				<ObserverPolicy amount={amount} promotion={promotion} />
 			) : (
 				<>
@@ -74,7 +76,7 @@ export function PreContractInformation({
 					<PriceRisePolicy productKey={productKey} ratePlanKey={ratePlanKey} />
 				</>
 			)}
-			<PreContractLink productKey={productKey} ratePlanKey={ratePlanKey} />
+			<PreContractLink productKey={productKey} isObserver={isObserver} />
 		</div>
 	);
 }

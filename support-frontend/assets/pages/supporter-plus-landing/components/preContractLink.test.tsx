@@ -44,7 +44,7 @@ describe('PreContractLink', () => {
 		const { container } = render(
 			<PreContractLink
 				productKey="GuardianWeeklyDomestic"
-				ratePlanKey="MonthlyPlus"
+				isObserver={false}
 			/>,
 		);
 		expect(container.textContent).toBe(
@@ -59,7 +59,7 @@ describe('PreContractLink', () => {
 	it('renders the Observer wording and link on the Observer subdomain', () => {
 		mockIsObserverSubdomain.mockReturnValue(true);
 		const { container } = render(
-			<PreContractLink productKey="SubscriptionCard" ratePlanKey="Sunday" />,
+			<PreContractLink productKey="SubscriptionCard" isObserver={true} />,
 		);
 		expect(container.textContent).toBe(
 			'See more details about your subscription in your full pre-contract information here.',
@@ -72,7 +72,7 @@ describe('PreContractLink', () => {
 
 	it('renders nothing when the product has no pre-contract link', () => {
 		const { container } = render(
-			<PreContractLink productKey="Contribution" ratePlanKey="Monthly" />,
+			<PreContractLink productKey="Contribution" isObserver={false} />,
 		);
 		expect(container).toBeEmptyDOMElement();
 	});
