@@ -52,3 +52,8 @@ some usage of vitest. We use ScalaTest for testing Scala code.
 ## Verification
 
 Run tests for TypeScript code with `pnpm --filter <workspace> test`.
+
+## PRs
+
+When opening a PR please include one of the following mandatory labels:
+"feature", "maintenance", "hotfix".
