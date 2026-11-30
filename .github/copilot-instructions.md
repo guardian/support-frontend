@@ -38,7 +38,7 @@ Under `./support-backend`. This is a TypeScript Express project, which we are
 migrating backend endpoints from the support-frontend Scala Play app to. This
 project is a work in progress.
 
-### CDK
+### CDK
 
 Under `./cdk`. This subproject defines infrastructure for all of the other
 subprojects, defined as AWS CDK using the @guardian/cdk NPM package.
@@ -53,7 +53,7 @@ some usage of vitest. We use ScalaTest for testing Scala code.
 
 Run tests for TypeScript code with `pnpm --filter <workspace> test`.
 
-## PRs
+## PRs
 
 When opening a PR please include one of the following mandatory labels:
 "feature", "maintenance", "hotfix".
