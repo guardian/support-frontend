@@ -11,6 +11,7 @@ import type { ContributionsOrderSummaryProps } from 'components/orderSummary/con
 import { ContributionsOrderSummary } from 'components/orderSummary/contributionsOrderSummary';
 import { OrderSummaryTsAndCs } from 'components/orderSummary/orderSummaryTsAndCs';
 import { OrderSummaryTsAndCsDmcca } from 'components/orderSummary/orderSummmaryTsAndCsDmcc';
+import { FeatureSwitchesProvider } from 'contexts/FeatureSwitchesContext';
 import {
 	getProductLabel,
 	productCatalogDescription,
@@ -86,20 +87,22 @@ export default {
 	},
 	decorators: [
 		(Story: React.FC): JSX.Element => (
-			<Columns
-				collapseUntil="tablet"
-				cssOverrides={css`
-					width: 100%;
-				`}
-			>
-				<Column span={[1, 8, 7]}>
-					<Box>
-						<BoxContents>
-							<Story />
-						</BoxContents>
-					</Box>
-				</Column>
-			</Columns>
+			<FeatureSwitchesProvider>
+				<Columns
+					collapseUntil="tablet"
+					cssOverrides={css`
+						width: 100%;
+					`}
+				>
+					<Column span={[1, 8, 7]}>
+						<Box>
+							<BoxContents>
+								<Story />
+							</BoxContents>
+						</Box>
+					</Column>
+				</Columns>
+			</FeatureSwitchesProvider>
 		),
 		withCenterAlignment,
 		withSourceReset,

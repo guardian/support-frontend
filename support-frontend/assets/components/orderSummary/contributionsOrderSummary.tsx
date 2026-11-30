@@ -32,6 +32,7 @@ import { ratePlanToBillingPeriod } from 'helpers/productPrice/billingPeriods';
 import { getPromotionDiscountedPrice } from 'helpers/productPrice/promotionPricing';
 import type { TaxRateConfig } from 'helpers/salesTax/getEstimatedSalesTaxConfig';
 import { isSundayOnlyNewspaperSub } from 'pages/[countryGroupId]/helpers/isSundayOnlyNewspaperSub';
+import { useDmccLayout } from 'pages/[countryGroupId]/helpers/useDMCCLayout';
 import type { StudentDiscount } from 'pages/[countryGroupId]/student/helpers/discountDetails';
 import {
 	isContributionOnlyProduct,
@@ -63,6 +64,10 @@ const rowSpacing = css`
 			margin-bottom: ${space[6]}px;
 		}
 	}
+`;
+
+const priceRowSpacing = (isweeklyPrice: boolean) => css`
+	margin-top: ${isweeklyPrice ? space[6] : space[8]}px;
 `;
 
 const headingRow = css`
@@ -122,6 +127,11 @@ const detailsSection = css`
 	}
 `;
 
+const subscriptionStartAndDelivery = css`
+	${textSans15};
+	color: ${neutral[38]};
+	margin-top: ${space[3]}px;
+`;
 const termsAndConditions = css`
 	${textSans15};
 	color: ${neutral[7]};
@@ -303,7 +313,6 @@ export function ContributionsOrderSummary({
 					</>
 				)}
 			</div>
-
 			<hr css={hrCss} />
 			<PriceBreakdown
 				weeklyPrice={weeklyPrice}
@@ -320,10 +329,12 @@ export function ContributionsOrderSummary({
 				isDmcc={isDmcc}
 			/>
 			{isDmcc && <div css={termsAndConditionsDmcc}>{tsAndCsDmcc}</div>}
-			{!isDmcc && !!tsAndCs && <div css={termsAndConditions}>{tsAndCs}</div>}
-			{!isDmcc && startDate && (
-				<div css={startDateWeeklyDigitalList}>{startDate}</div>
+			{!isDmcc && !!tsAndCs && (
+				<div css={priceRowSpacing(isWeeklyPricing)}>
+					{!!tsAndCs && <div css={termsAndConditions}>{tsAndCs}</div>}
+				</div>
 			)}
+			{!isDmcc && startDate && <div css={startDateWeeklyDigitalList}>{startDate}</div>}
 			{nudgeSettings && (
 				<CheckoutNudgeSelector
 					nudgeSettings={nudgeSettings}
