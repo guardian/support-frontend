@@ -43,6 +43,7 @@ const getTerms = (
 				ratePlanKey.startsWith('Sunday') ? observerLinks.TERMS : paperTermsLink,
 			);
 		case 'OneTimeContribution':
+		case 'Patron':
 			return textLink(copy, guardianHelpCentreLink); // default to help centre for oneTime
 	}
 };
