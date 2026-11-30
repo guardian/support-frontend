@@ -20,7 +20,7 @@ client. Scala code is under `./app` and TypeScript code is under `./assets`.
 
 ### Payment API
 
-Under `./payment-api`. This is an API to handle single contributions via
+Under `./support-payment-api`. This is an API to handle single contributions via
 different payment methods. It is implemented as a Scala Play app.
 
 ### Support Workers
@@ -46,8 +46,8 @@ subprojects, defined as AWS CDK using the @guardian/cdk NPM package.
 ## Project conventions
 
 We use standard Guardian eslint and prettier configurations for TypeScript code
-and sbtfmt for Scala code. We mostly use Jest for testing TypeScript code, with
-some usage of vitest. We use ScalaTest for testing Scala code.
+and Scalafmt for Scala code. We mostly use Jest for testing TypeScript code,
+with some usage of vitest. We use ScalaTest for testing Scala code.
 
 ## Verification
 
