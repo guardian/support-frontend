@@ -23,6 +23,7 @@ const preContractLinkByProduct = {
 	GuardianWeeklyRestOfWorld: undefined,
 	Contribution: undefined,
 	OneTimeContribution: undefined,
+	Patron: undefined,
 } satisfies Record<ActiveProductKey, string | undefined>;
 
 export function getPreContractLinkByProduct(
