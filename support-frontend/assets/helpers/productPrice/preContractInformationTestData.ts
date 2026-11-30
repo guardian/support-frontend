@@ -166,6 +166,10 @@ const promotions: Partial<
 		Partial<Record<ActiveRatePlanKey, PromoWithCatalogInformation>>
 	>
 > = {
+	Contribution: {
+		Monthly: promoCatalogDigitalMonthly,
+		Annual: promoCatalogDigitalAnnual,
+	},
 	GuardianAdLite: { Monthly: promoCatalogDigitalMonthly },
 	SupporterPlus: {
 		Monthly: promoCatalogDigitalMonthly,

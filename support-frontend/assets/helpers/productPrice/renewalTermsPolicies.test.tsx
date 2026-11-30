@@ -186,6 +186,45 @@ describe('getRenewalTermPolicyCopy', () => {
 	);
 
 	it.each([
+		['SupporterPlus', 'OneYearStudent'],
+		['GuardianWeeklyDomestic', 'ThreeMonthGift'],
+		['GuardianWeeklyDomestic', 'OneYearGift'],
+		['GuardianWeeklyRestOfWorld', 'ThreeMonthGift'],
+		['GuardianWeeklyRestOfWorld', 'OneYearGift'],
+	] as const)(
+		'returns renewal term undefined for unsupported productKey:%s with ratePlan:%s',
+		(product, ratePlan) => {
+			const { fullPrice } = getTestPricesAndPromotion(product, ratePlan);
+			const result = getRenewalTermPolicy(product, ratePlan, fullPrice);
+			expect(result).toBe(undefined);
+		},
+	);
+
+	it.each([
+		['Contribution', 'Monthly'],
+		['Contribution', 'Annual'],
+		['GuardianWeeklyDomestic', 'ThreeMonthGift'],
+		['GuardianWeeklyDomestic', 'OneYearGift'],
+		['GuardianWeeklyRestOfWorld', 'ThreeMonthGift'],
+		['GuardianWeeklyRestOfWorld', 'OneYearGift'],
+	] as const)(
+		'returns renewal term undefined for unsupported promotional productKey:%s with ratePlan:%s',
+		(product, ratePlan) => {
+			const { fullPrice, promotion } = getTestPricesAndPromotion(
+				product,
+				ratePlan,
+			);
+			const result = getRenewalTermPolicy(
+				product,
+				ratePlan,
+				fullPrice,
+				promotion,
+			);
+			expect(result).toBe(undefined);
+		},
+	);
+
+	it.each([
 		['Monthly', promoDigitalMonthly],
 		['Annual', promotionAnnual],
 	] as const)(
@@ -257,6 +296,11 @@ describe('getRenewalTermPolicyCopy', () => {
 			['HomeDelivery', 'WeekendPlus', homeDeliverySat],
 			['HomeDelivery', 'SaturdayPlus', homeDeliverySat],
 			['HomeDelivery', 'Sunday', homeDeliverySun],
+			// ['NationalDelivery', 'EverydayPlus', homeDeliveryMon],
+			// ['NationalDelivery', 'SixdayPlus', homeDeliveryMon],
+			// ['NationalDelivery', 'WeekendPlus', homeDeliverySat],
+			// ['NationalDelivery', 'SaturdayPlus', homeDeliverySat],
+			// ['NationalDelivery', 'Sunday', homeDeliverySun],
 			['SubscriptionCard', 'EverydayPlus', subsCardMon],
 			['SubscriptionCard', 'SixdayPlus', subsCardMon],
 			['SubscriptionCard', 'WeekendPlus', subsCardSat],
