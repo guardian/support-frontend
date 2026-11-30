@@ -209,7 +209,7 @@ export default function CheckoutSummary({
 						) : undefined
 					}
 					tsAndCs={
-						!dmcc.digitalDmcc ? (
+						!dmcc.isDigitalDmcc ? (
 							<OrderSummaryTsAndCs
 								productKey={productKey}
 								ratePlanKey={ratePlanKey}
@@ -226,7 +226,7 @@ export default function CheckoutSummary({
 						) : null
 					}
 					tsAndCsDmcc={
-						dmcc.printDmcc ? (
+						dmcc.isPrintDmcc ? (
 							<OrderSummaryTsAndCsDmcca
 								productKey={productKey}
 								ratePlanKey={ratePlanKey}

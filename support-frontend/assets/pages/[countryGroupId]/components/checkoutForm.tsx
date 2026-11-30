@@ -191,8 +191,7 @@ export default function CheckoutForm({
 	const isSignedIn = !!user?.email;
 
 	const { isMarketingEmailSession } = useEmailMarketingUtmSession();
-	const { isDigitalDmcc, isPrintDmcc } = useDmccLayout(productKey);
-	const isDmcc = isPrintDmcc || isDigitalDmcc;
+	const isDmcc = dmcc.isPrintDmcc || dmcc.isDigitalDmcc;
 
 	const abParticipations = useAbParticipations();
 
