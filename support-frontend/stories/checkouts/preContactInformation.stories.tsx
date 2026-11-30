@@ -294,6 +294,92 @@ HomeDeliverySundayWithPromotion.args = {
 	promotion: homeDeliverySunday.promotion,
 };
 
+const nationalDeliveryEverydayPlus = getTestPricesAndPromotion(
+	'NationalDelivery',
+	'EverydayPlus',
+);
+const nationalDeliverySixdayPlus = getTestPricesAndPromotion(
+	'NationalDelivery',
+	'SixdayPlus',
+);
+const nationalDeliveryWeekendPlus = getTestPricesAndPromotion(
+	'NationalDelivery',
+	'WeekendPlus',
+);
+const nationalDeliverySaturdayPlus = getTestPricesAndPromotion(
+	'NationalDelivery',
+	'SaturdayPlus',
+);
+const nationalDeliverySunday = getTestPricesAndPromotion(
+	'NationalDelivery',
+	'Sunday',
+);
+export const NationalDeliveryEverydayPlus = Template.bind({});
+NationalDeliveryEverydayPlus.args = {
+	productKey: 'NationalDelivery',
+	ratePlanKey: 'EverydayPlus',
+	amount: nationalDeliveryEverydayPlus.fullPrice,
+};
+export const NationalDeliveryEverydayPlusWithPromotion = Template.bind({});
+NationalDeliveryEverydayPlusWithPromotion.args = {
+	productKey: 'NationalDelivery',
+	ratePlanKey: 'EverydayPlus',
+	amount: nationalDeliveryEverydayPlus.fullPrice,
+	promotion: nationalDeliveryEverydayPlus.promotion,
+};
+export const NationalDeliverySixdayPlus = Template.bind({});
+NationalDeliverySixdayPlus.args = {
+	productKey: 'NationalDelivery',
+	ratePlanKey: 'SixdayPlus',
+	amount: nationalDeliverySixdayPlus.fullPrice,
+};
+export const NationalDeliverySixdayPlusWithPromotion = Template.bind({});
+NationalDeliverySixdayPlusWithPromotion.args = {
+	productKey: 'NationalDelivery',
+	ratePlanKey: 'SixdayPlus',
+	amount: nationalDeliverySixdayPlus.fullPrice,
+	promotion: nationalDeliverySixdayPlus.promotion,
+};
+export const NationalDeliveryWeekendPlus = Template.bind({});
+NationalDeliveryWeekendPlus.args = {
+	productKey: 'NationalDelivery',
+	ratePlanKey: 'WeekendPlus',
+	amount: nationalDeliveryWeekendPlus.fullPrice,
+};
+export const NationalDeliveryWeekendPlusWithPromotion = Template.bind({});
+NationalDeliveryWeekendPlusWithPromotion.args = {
+	productKey: 'NationalDelivery',
+	ratePlanKey: 'WeekendPlus',
+	amount: nationalDeliveryWeekendPlus.fullPrice,
+	promotion: nationalDeliveryWeekendPlus.promotion,
+};
+export const NationalDeliverySaturdayPlus = Template.bind({});
+NationalDeliverySaturdayPlus.args = {
+	productKey: 'NationalDelivery',
+	ratePlanKey: 'SaturdayPlus',
+	amount: nationalDeliverySaturdayPlus.fullPrice,
+};
+export const NationalDeliverySaturdayPlusWithPromotion = Template.bind({});
+NationalDeliverySaturdayPlusWithPromotion.args = {
+	productKey: 'NationalDelivery',
+	ratePlanKey: 'SaturdayPlus',
+	amount: nationalDeliverySaturdayPlus.fullPrice,
+	promotion: nationalDeliverySaturdayPlus.promotion,
+};
+export const NationalDeliverySunday = Template.bind({});
+NationalDeliverySunday.args = {
+	productKey: 'NationalDelivery',
+	ratePlanKey: 'Sunday',
+	amount: nationalDeliverySunday.fullPrice,
+};
+export const NationalDeliverySundayWithPromotion = Template.bind({});
+NationalDeliverySundayWithPromotion.args = {
+	productKey: 'NationalDelivery',
+	ratePlanKey: 'Sunday',
+	amount: nationalDeliverySunday.fullPrice,
+	promotion: nationalDeliverySunday.promotion,
+};
+
 const subscriptionCardEverydayPlus = getTestPricesAndPromotion(
 	'SubscriptionCard',
 	'EverydayPlus',

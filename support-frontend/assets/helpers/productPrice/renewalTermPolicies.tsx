@@ -290,6 +290,13 @@ function getRenewalTerm(
 			SaturdayPlus: digitalAndPrintMonthly(fullPrice),
 			Sunday: digitalAndPrintMonthly(fullPrice),
 		},
+		NationalDelivery: {
+			EverydayPlus: digitalAndPrintMonthly(fullPrice),
+			SixdayPlus: digitalAndPrintMonthly(fullPrice),
+			WeekendPlus: digitalAndPrintMonthly(fullPrice),
+			SaturdayPlus: digitalAndPrintMonthly(fullPrice),
+			Sunday: digitalAndPrintMonthly(fullPrice),
+		},
 		HomeDelivery: {
 			EverydayPlus: digitalAndPrintMonthly(fullPrice),
 			SixdayPlus: digitalAndPrintMonthly(fullPrice),
@@ -362,6 +369,13 @@ function getPromotionalRenewalTerm(
 			AnnualPlus: promotionAnnualTerms,
 		},
 		HomeDelivery: {
+			EverydayPlus: promotionPrintMonthlyTerms,
+			SixdayPlus: promotionPrintMonthlyTerms,
+			WeekendPlus: promotionPrintMonthlyTerms,
+			SaturdayPlus: promotionPrintMonthlyTerms,
+			Sunday: promotionPrintMonthlyTerms,
+		},
+		NationalDelivery: {
 			EverydayPlus: promotionPrintMonthlyTerms,
 			SixdayPlus: promotionPrintMonthlyTerms,
 			WeekendPlus: promotionPrintMonthlyTerms,

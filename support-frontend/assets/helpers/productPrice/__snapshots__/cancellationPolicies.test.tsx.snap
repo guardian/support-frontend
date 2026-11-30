@@ -28,6 +28,16 @@ exports[`getCancellationPolicy cancellation policy for product: HomeDelivery rat
 
 exports[`getCancellationPolicy cancellation policy for product: HomeDelivery ratePlan: WeekendPlus 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue and receive a full refund. See more about your cooling-off rights in your full pre-contract information here."`;
 
+exports[`getCancellationPolicy cancellation policy for product: NationalDelivery ratePlan: EverydayPlus 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue and receive a full refund. See more about your cooling-off rights in your full pre-contract information here."`;
+
+exports[`getCancellationPolicy cancellation policy for product: NationalDelivery ratePlan: SaturdayPlus 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue and receive a full refund. See more about your cooling-off rights in your full pre-contract information here."`;
+
+exports[`getCancellationPolicy cancellation policy for product: NationalDelivery ratePlan: SixdayPlus 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue and receive a full refund. See more about your cooling-off rights in your full pre-contract information here."`;
+
+exports[`getCancellationPolicy cancellation policy for product: NationalDelivery ratePlan: Sunday 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue and receive a full refund. See more about your cooling-off rights in your full pre-contract information here."`;
+
+exports[`getCancellationPolicy cancellation policy for product: NationalDelivery ratePlan: WeekendPlus 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue and receive a full refund. See more about your cooling-off rights in your full pre-contract information here."`;
+
 exports[`getCancellationPolicy cancellation policy for product: SubscriptionCard ratePlan: EverydayPlus 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your subscription card and receive a full refund. See more about your cooling-off rights in your full pre-contract information here."`;
 
 exports[`getCancellationPolicy cancellation policy for product: SubscriptionCard ratePlan: SaturdayPlus 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your subscription card and receive a full refund. See more about your cooling-off rights in your full pre-contract information here."`;
@@ -69,6 +79,16 @@ exports[`getCancellationPolicy promotional cancellation policy for product: Home
 exports[`getCancellationPolicy promotional cancellation policy for product: HomeDelivery ratePlan: Sunday 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue and receive a full refund. See more about your cooling-off rights in your full pre-contract information here."`;
 
 exports[`getCancellationPolicy promotional cancellation policy for product: HomeDelivery ratePlan: WeekendPlus 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue or your first payment at £18.49 and receive a full refund of that payment. See more about your cooling-off rights in your full pre-contract information here."`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: NationalDelivery ratePlan: EverydayPlus 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue or your first payment at £44.49 and receive a full refund of that payment. See more about your cooling-off rights in your full pre-contract information here."`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: NationalDelivery ratePlan: SaturdayPlus 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue or your first payment at £10.99 and receive a full refund of that payment. See more about your cooling-off rights in your full pre-contract information here."`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: NationalDelivery ratePlan: SixdayPlus 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue or your first payment at £38.99 and receive a full refund of that payment. See more about your cooling-off rights in your full pre-contract information here."`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: NationalDelivery ratePlan: Sunday 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue and receive a full refund. See more about your cooling-off rights in your full pre-contract information here."`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: NationalDelivery ratePlan: WeekendPlus 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue or your first payment at £18.49 and receive a full refund of that payment. See more about your cooling-off rights in your full pre-contract information here."`;
 
 exports[`getCancellationPolicy promotional cancellation policy for product: SubscriptionCard ratePlan: EverydayPlus 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your subscription card or your first payment at £36.49 and receive a full refund of that payment. See more about your cooling-off rights in your full pre-contract information here."`;
 

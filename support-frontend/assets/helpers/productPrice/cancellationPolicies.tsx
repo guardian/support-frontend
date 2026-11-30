@@ -216,6 +216,14 @@ const getCancellation = (
 			SundayPlus: promotionObserverMonthly(productKey, ratePlanKey),
 			Sunday: promotionObserverMonthly(productKey, ratePlanKey),
 		},
+		NationalDelivery: {
+			EverydayPlus: printMonthly(productKey, ratePlanKey),
+			SixdayPlus: printMonthly(productKey, ratePlanKey),
+			WeekendPlus: printMonthly(productKey, ratePlanKey),
+			SaturdayPlus: printMonthly(productKey, ratePlanKey),
+			SundayPlus: promotionObserverMonthly(productKey, ratePlanKey),
+			Sunday: promotionObserverMonthly(productKey, ratePlanKey),
+		},
 		HomeDelivery: {
 			EverydayPlus: printMonthly(productKey, ratePlanKey),
 			SixdayPlus: printMonthly(productKey, ratePlanKey),
@@ -280,6 +288,13 @@ const promotionalCancellation = (
 			OneYearGift: printGift(),
 		},
 		SubscriptionCard: {
+			EverydayPlus: promoPrintAnnual,
+			SixdayPlus: promoPrintAnnual,
+			WeekendPlus: promoPrintAnnual,
+			SaturdayPlus: promoPrintAnnual,
+			Sunday: promoObserverMonthly,
+		},
+		NationalDelivery: {
 			EverydayPlus: promoPrintAnnual,
 			SixdayPlus: promoPrintAnnual,
 			WeekendPlus: promoPrintAnnual,

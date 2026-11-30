@@ -30,8 +30,7 @@ export function isPrintProduct(productKey: ActiveProductKey): boolean {
 }
 
 const dmccPrintProductsKeys: ActiveProductKey[] = [
-	'HomeDelivery',
-	'SubscriptionCard',
+	...paperProductsKeys,
 	'GuardianWeeklyDomestic', // GBPCountries only
 ];
 

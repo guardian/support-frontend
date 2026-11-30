@@ -65,6 +65,13 @@ const fullPrices: Partial<
 		SaturdayPlus: 21.99,
 		Sunday: 23,
 	},
+	NationalDelivery: {
+		EverydayPlus: 88.99,
+		SixdayPlus: 77.99,
+		WeekendPlus: 36.99,
+		SaturdayPlus: 21.99,
+		Sunday: 23,
+	},
 	SubscriptionCard: {
 		EverydayPlus: 72.99,
 		SixdayPlus: 64.99,
@@ -167,6 +174,13 @@ const promotions: Partial<
 		AnnualPlus: promoCatalogWeeklyAnnual,
 	},
 	HomeDelivery: {
+		EverydayPlus: promoCatalogPrintMonthly,
+		SixdayPlus: promoCatalogPrintMonthly,
+		WeekendPlus: promoCatalogPrintMonthly,
+		SaturdayPlus: promoCatalogPrintMonthly,
+		Sunday: promoCatalogPrintMonthly,
+	},
+	NationalDelivery: {
 		EverydayPlus: promoCatalogPrintMonthly,
 		SixdayPlus: promoCatalogPrintMonthly,
 		WeekendPlus: promoCatalogPrintMonthly,

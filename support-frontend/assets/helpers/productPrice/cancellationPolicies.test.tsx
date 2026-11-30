@@ -48,7 +48,6 @@ const policyCases: PolicyCase[] = [
 	['Contribution', 'Monthly', undefined, undefined, undefined],
 	['Contribution', 'Annual', undefined, undefined, undefined],
 	['OneTimeContribution', 'OneTime', undefined, undefined, undefined],
-	['NationalDelivery', 'EverydayPlus', undefined, undefined, undefined],
 	[
 		'GuardianAdLite',
 		'Monthly',
@@ -158,6 +157,49 @@ const policyCases: PolicyCase[] = [
 		paperTermsLink,
 	],
 	['HomeDelivery', 'Sunday', printDelivery, printDelivery, observerLinks.TERMS],
+	[
+		'NationalDelivery',
+		'EverydayPlus',
+		printDelivery,
+		promotionPrintDelivery(
+			getTestDiscountPrice('NationalDelivery', 'EverydayPlus'),
+		),
+		paperTermsLink,
+	],
+	[
+		'NationalDelivery',
+		'SixdayPlus',
+		printDelivery,
+		promotionPrintDelivery(
+			getTestDiscountPrice('NationalDelivery', 'SixdayPlus'),
+		),
+		paperTermsLink,
+	],
+	[
+		'NationalDelivery',
+		'WeekendPlus',
+		printDelivery,
+		promotionPrintDelivery(
+			getTestDiscountPrice('NationalDelivery', 'WeekendPlus'),
+		),
+		paperTermsLink,
+	],
+	[
+		'NationalDelivery',
+		'SaturdayPlus',
+		printDelivery,
+		promotionPrintDelivery(
+			getTestDiscountPrice('NationalDelivery', 'SaturdayPlus'),
+		),
+		paperTermsLink,
+	],
+	[
+		'NationalDelivery',
+		'Sunday',
+		printDelivery,
+		printDelivery,
+		observerLinks.TERMS,
+	],
 	[
 		'SubscriptionCard',
 		'EverydayPlus',
