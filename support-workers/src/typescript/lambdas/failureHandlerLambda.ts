@@ -45,7 +45,6 @@ function getDataExtensionName(
 		case 'NewspaperVoucher':
 		case 'OneTimeContribution':
 		case 'PartnerMembership':
-		case 'PatronMembership':
 		case 'SupporterMembership':
 			throw new Error(`No failed checkout email for product type: ${product}`);
 	}
