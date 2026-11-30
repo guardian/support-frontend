@@ -40,7 +40,7 @@ catalogs:
       specifier: 2.1.5
       version: 2.1.5
     '@guardian/support-service-lambdas':
-      specifier: github:guardian/support-service-lambdas#9309c6b072f65f8ee8e81f16908c8f2c23dcf709
+      specifier: github:guardian/support-service-lambdas#7ef14a8584206be825431e9f94664db6c8e06253
       version: 1.0.0
     '@types/jest':
       specifier: 29.5.14
@@ -155,7 +155,7 @@ importers:
     devDependencies:
       '@guardian/support-service-lambdas':
         specifier: 'catalog:'
-        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/9309c6b072f65f8ee8e81f16908c8f2c23dcf709
+        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/7ef14a8584206be825431e9f94664db6c8e06253
       '@types/node':
         specifier: 'catalog:'
         version: 20.19.0
@@ -267,8 +267,8 @@ importers:
         specifier: 0.27.9
         version: 0.27.9(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
       '@guardian/consent-manager':
-        specifier: 2.3.1
-        version: 2.3.1(@guardian/ophan-tracker-js@5.1.2)(tslib@2.8.1)(typescript@5.5.4)
+        specifier: 2.4.0
+        version: 2.4.0(@guardian/ophan-tracker-js@5.1.2)(tslib@2.8.1)(typescript@5.5.4)
       '@guardian/core-web-vitals':
         specifier: 11.1.0
         version: 11.1.0(@guardian/libs@32.0.0(@guardian/ophan-tracker-js@5.1.2)(tslib@2.8.1)(typescript@5.5.4))(tslib@2.8.1)(typescript@5.5.4)(web-vitals@4.2.4)
@@ -286,7 +286,7 @@ importers:
         version: 18.1.1(@emotion/react@11.14.0(@types/react@18.2.0)(react@18.2.0)(supports-color@10.2.2))(@guardian/libs@32.0.0(@guardian/ophan-tracker-js@5.1.2)(tslib@2.8.1)(typescript@5.5.4))(@guardian/source@10.2.0(@emotion/react@11.14.0(@types/react@18.2.0)(react@18.2.0)(supports-color@10.2.2))(@types/react@18.2.0)(react@18.2.0)(tslib@2.8.1)(typescript@5.5.4))(@types/react@18.2.0)(react@18.2.0)(tslib@2.8.1)(typescript@5.5.4)
       '@guardian/support-service-lambdas':
         specifier: 'catalog:'
-        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/9309c6b072f65f8ee8e81f16908c8f2c23dcf709
+        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/7ef14a8584206be825431e9f94664db6c8e06253
       '@guardian/tsconfig':
         specifier: 0.2.0
         version: 0.2.0
@@ -524,7 +524,7 @@ importers:
         version: 8.1.1(supports-color@10.2.2)
       '@guardian/support-service-lambdas':
         specifier: 'catalog:'
-        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/9309c6b072f65f8ee8e81f16908c8f2c23dcf709
+        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/7ef14a8584206be825431e9f94664db6c8e06253
       aws-lambda:
         specifier: 1.0.7
         version: 1.0.7
@@ -616,7 +616,7 @@ importers:
         version: 3.995.0(@aws-sdk/client-dynamodb@3.1015.0)
       '@guardian/support-service-lambdas':
         specifier: 'catalog:'
-        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/9309c6b072f65f8ee8e81f16908c8f2c23dcf709
+        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/7ef14a8584206be825431e9f94664db6c8e06253
       dayjs:
         specifier: 1.11.13
         version: 1.11.13
@@ -2094,8 +2094,8 @@ packages:
       aws-cdk-lib: ^2.241.0
       constructs: ^10.5.1
 
-  '@guardian/consent-manager@2.3.1':
-    resolution: {integrity: sha512-QOZmsMETG9YMsg92/p4i78YCiZO8qUxvFf8EggSkccCyX6WnGZS1G8Q9PlNGFCNB8rRRP68V4ink6L4ETjLnfg==}
+  '@guardian/consent-manager@2.4.0':
+    resolution: {integrity: sha512-xPTOj2FfLyGKbGURBfPzBQuV0W9GvjOIWg5DW57AyQJ/jZDAQVfSBZ/sn116rwKOkiKT6siHzNSREpE/WGsfSA==}
     peerDependencies:
       '@guardian/ophan-tracker-js': ^2.2.10
       tslib: ^2.8.1
@@ -2208,8 +2208,8 @@ packages:
       typescript:
         optional: true
 
-  '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/9309c6b072f65f8ee8e81f16908c8f2c23dcf709':
-    resolution: {gitHosted: true, integrity: sha512-NrHPeUNqIj/P97SWjvac8c2AGJIH4T2HtZSVNZ8X0s5ratCQyd7T/Wh2jaVAbUqGo9//vveKZ859riHr7NLJoA==, tarball: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/9309c6b072f65f8ee8e81f16908c8f2c23dcf709}
+  '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/7ef14a8584206be825431e9f94664db6c8e06253':
+    resolution: {gitHosted: true, integrity: sha512-FVvG4PZPY5aJkuCO5TFGyRM9w47e2SSgmqeR31M7MM/t09MMxIXIM9uP2VxkIrv018kWHz4vTD3CsORISrBopA==, tarball: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/7ef14a8584206be825431e9f94664db6c8e06253}
     version: 1.0.0
 
   '@guardian/tsconfig@0.2.0':
@@ -10555,7 +10555,7 @@ snapshots:
     transitivePeerDependencies:
       - aws-crt
 
-  '@guardian/consent-manager@2.3.1(@guardian/ophan-tracker-js@5.1.2)(tslib@2.8.1)(typescript@5.5.4)':
+  '@guardian/consent-manager@2.4.0(@guardian/ophan-tracker-js@5.1.2)(tslib@2.8.1)(typescript@5.5.4)':
     dependencies:
       '@guardian/libs': 33.0.0(@guardian/ophan-tracker-js@5.1.2)(tslib@2.8.1)(typescript@5.5.4)
       '@guardian/ophan-tracker-js': 5.1.2
@@ -10667,7 +10667,7 @@ snapshots:
       react: 18.2.0
       typescript: 5.5.4
 
-  '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/9309c6b072f65f8ee8e81f16908c8f2c23dcf709': {}
+  '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/7ef14a8584206be825431e9f94664db6c8e06253': {}
 
   '@guardian/tsconfig@0.2.0': {}
 
