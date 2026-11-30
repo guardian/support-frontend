@@ -23,6 +23,18 @@ class StripeService(
       endpoint: String,
       data: Map[String, Seq[String]],
   )(implicit decoder: Decoder[A], errorDecoder: Decoder[StripeError], ctag: ClassTag[A]): Future[A] = {
-    super.postForm[A](endpoint, data, Map("Authorization" -> s"Bearer ${config.value}"))
+    super.postForm[A](
+      endpoint,
+      data,
+      Map(
+        "Authorization" -> s"Bearer ${config.value}",
+        "Stripe-Version" -> StripeService.ApiVersion,
+      ),
+    )
   }
+}
+
+object StripeService {
+  // Pinned so requests don't change behaviour if the account's default API version is changed
+  val ApiVersion = "2026-11-18.endive"
 }
