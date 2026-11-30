@@ -21,9 +21,9 @@ type RenewalTestProps = {
 	deliveryDate: string;
 };
 const contributionMonthly = () =>
-	`This payment auto-renews monthly until you cancel. You can cancel your auto-renewal at any time. We will attempt to take payment on the 27th day of every month. Payments may take up to 6 days to be recorded in your bank account. To cancel or change how much you give, go to Manage My Account.`;
+	`This payment auto-renews monthly until you cancel. You can cancel your auto-renewal at any time. We will attempt to take payment on the 30th day of every month. Payments may take up to 6 days to be recorded in your bank account. To cancel or change how much you give, go to Manage My Account.`;
 const contributionAnnual = () =>
-	`This payment auto-renews every year until you cancel. You can cancel your auto-renewal at any time. We will attempt to take payment on the 27th day of November every year. Payments may take up to 6 days to be recorded in your bank account. To cancel or change how much you give, go to Manage My Account.`;
+	`This payment auto-renews every year until you cancel. You can cancel your auto-renewal at any time. We will attempt to take payment on the 30th day of November every year. Payments may take up to 6 days to be recorded in your bank account. To cancel or change how much you give, go to Manage My Account.`;
 
 const digitalMonthly = (test: RenewalTestProps) =>
 	`Subscription auto-renews monthly. Pay £${test.fullPrice}/month, unless you cancel. We'll remind you every 6 months, 1 week before your subscription auto-renews. To stop auto-renewal, cancel via Manage My Account before your next renewal date.`;
