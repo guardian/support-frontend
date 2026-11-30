@@ -58,6 +58,13 @@ const fullPrices: Partial<
 		OneYearGift: 158.4,
 		ThreeMonthGift: 49.5,
 	},
+	GuardianWeeklyRestOfWorld: {
+		MonthlyPlus: 19,
+		QuarterlyPlus: 57,
+		AnnualPlus: 228,
+		OneYearGift: 158.4,
+		ThreeMonthGift: 49.5,
+	},
 	HomeDelivery: {
 		EverydayPlus: 88.99,
 		SixdayPlus: 77.99,
@@ -172,6 +179,15 @@ const promotions: Partial<
 		MonthlyPlus: promoCatalogPrintMonthly,
 		QuarterlyPlus: promoCatalogWeeklyQuarterly,
 		AnnualPlus: promoCatalogWeeklyAnnual,
+		ThreeMonthGift: promoCatalogWeeklyQuarterly,
+		OneYearGift: promoCatalogWeeklyAnnual,
+	},
+	GuardianWeeklyRestOfWorld: {
+		MonthlyPlus: promoCatalogPrintMonthly,
+		QuarterlyPlus: promoCatalogWeeklyQuarterly,
+		AnnualPlus: promoCatalogWeeklyAnnual,
+		ThreeMonthGift: promoCatalogWeeklyQuarterly,
+		OneYearGift: promoCatalogWeeklyAnnual,
 	},
 	HomeDelivery: {
 		EverydayPlus: promoCatalogPrintMonthly,

@@ -125,6 +125,41 @@ const policyCases: PolicyCase[] = [
 	['GuardianWeeklyDomestic', 'ThreeMonthGift', printGift, printGift, undefined],
 	['GuardianWeeklyDomestic', 'OneYearGift', printGift, printGift, undefined],
 	[
+		'GuardianWeeklyRestOfWorld',
+		'MonthlyPlus',
+		printDelivery,
+		promotionPrintDelivery(
+			getTestDiscountPrice('GuardianWeeklyRestOfWorld', 'MonthlyPlus'),
+		),
+		guardianWeeklyTermsLink,
+	],
+	[
+		'GuardianWeeklyRestOfWorld',
+		'QuarterlyPlus',
+		printDelivery,
+		promotionPrintDelivery(
+			getTestDiscountPrice('GuardianWeeklyRestOfWorld', 'QuarterlyPlus'),
+		),
+		guardianWeeklyTermsLink,
+	],
+	[
+		'GuardianWeeklyRestOfWorld',
+		'AnnualPlus',
+		printDelivery,
+		promotionPrintDelivery(
+			getTestDiscountPrice('GuardianWeeklyRestOfWorld', 'AnnualPlus'),
+		),
+		guardianWeeklyTermsLink,
+	],
+	[
+		'GuardianWeeklyRestOfWorld',
+		'ThreeMonthGift',
+		printGift,
+		printGift,
+		undefined,
+	],
+	['GuardianWeeklyRestOfWorld', 'OneYearGift', printGift, printGift, undefined],
+	[
 		'HomeDelivery',
 		'EverydayPlus',
 		printDelivery,

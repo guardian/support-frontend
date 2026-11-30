@@ -210,6 +210,113 @@ GuardianWeeklyDomesticOneYearGift.args = {
 	ratePlanKey: 'OneYearGift',
 	amount: guardianWeeklyDomesticOneYearGift.fullPrice,
 };
+export const GuardianWeeklyDomesticThreeMonthGiftWithPromotion = Template.bind(
+	{},
+);
+GuardianWeeklyDomesticThreeMonthGiftWithPromotion.args = {
+	productKey: 'GuardianWeeklyDomestic',
+	ratePlanKey: 'ThreeMonthGift',
+	amount: guardianWeeklyDomesticThreeMonthGift.fullPrice,
+	promotion: guardianWeeklyDomesticThreeMonthGift.promotion,
+};
+export const GuardianWeeklyDomesticOneYearGiftWithPromotion = Template.bind({});
+GuardianWeeklyDomesticOneYearGiftWithPromotion.args = {
+	productKey: 'GuardianWeeklyDomestic',
+	ratePlanKey: 'OneYearGift',
+	amount: guardianWeeklyDomesticOneYearGift.fullPrice,
+	promotion: guardianWeeklyDomesticOneYearGift.promotion,
+};
+
+const guardianRestOfWorldMonthly = getTestPricesAndPromotion(
+	'GuardianWeeklyRestOfWorld',
+	'MonthlyPlus',
+);
+const guardianWeeklyRestOfWorldQuarterly = getTestPricesAndPromotion(
+	'GuardianWeeklyRestOfWorld',
+	'QuarterlyPlus',
+);
+const guardianWeeklyRestOfWorldAnnual = getTestPricesAndPromotion(
+	'GuardianWeeklyRestOfWorld',
+	'AnnualPlus',
+);
+const guardianWeeklyRestOfWorldThreeMonthGift = getTestPricesAndPromotion(
+	'GuardianWeeklyRestOfWorld',
+	'ThreeMonthGift',
+);
+const guardianWeeklyRestOfWorldOneYearGift = getTestPricesAndPromotion(
+	'GuardianWeeklyRestOfWorld',
+	'OneYearGift',
+);
+export const GuardianWeeklyRestOfWorldMonthly = Template.bind({});
+GuardianWeeklyRestOfWorldMonthly.args = {
+	productKey: 'GuardianWeeklyRestOfWorld',
+	ratePlanKey: 'MonthlyPlus',
+	amount: guardianRestOfWorldMonthly.fullPrice,
+};
+export const GuardianWeeklyRestOfWorldMonthlyWithPromotion = Template.bind({});
+GuardianWeeklyRestOfWorldMonthlyWithPromotion.args = {
+	productKey: 'GuardianWeeklyRestOfWorld',
+	ratePlanKey: 'MonthlyPlus',
+	amount: guardianRestOfWorldMonthly.fullPrice,
+	promotion: guardianRestOfWorldMonthly.promotion,
+};
+export const GuardianWeeklyRestOfWorldQuarterly = Template.bind({});
+GuardianWeeklyRestOfWorldQuarterly.args = {
+	productKey: 'GuardianWeeklyRestOfWorld',
+	ratePlanKey: 'QuarterlyPlus',
+	amount: guardianWeeklyRestOfWorldQuarterly.fullPrice,
+};
+export const GuardianWeeklyRestOfWorldQuarterlyWithPromotion = Template.bind(
+	{},
+);
+GuardianWeeklyRestOfWorldQuarterlyWithPromotion.args = {
+	productKey: 'GuardianWeeklyRestOfWorld',
+	ratePlanKey: 'QuarterlyPlus',
+	amount: guardianWeeklyRestOfWorldQuarterly.fullPrice,
+	promotion: guardianWeeklyRestOfWorldQuarterly.promotion,
+};
+export const GuardianWeeklyRestOfWorldAnnual = Template.bind({});
+GuardianWeeklyRestOfWorldAnnual.args = {
+	productKey: 'GuardianWeeklyRestOfWorld',
+	ratePlanKey: 'AnnualPlus',
+	amount: guardianWeeklyRestOfWorldAnnual.fullPrice,
+};
+export const GuardianWeeklyRestOfWorldAnnualWithPromotion = Template.bind({});
+GuardianWeeklyRestOfWorldAnnualWithPromotion.args = {
+	productKey: 'GuardianWeeklyRestOfWorld',
+	ratePlanKey: 'AnnualPlus',
+	amount: guardianWeeklyRestOfWorldAnnual.fullPrice,
+	promotion: guardianWeeklyRestOfWorldAnnual.promotion,
+};
+export const GuardianWeeklyRestOfWorldThreeMonthGift = Template.bind({});
+GuardianWeeklyRestOfWorldThreeMonthGift.args = {
+	productKey: 'GuardianWeeklyRestOfWorld',
+	ratePlanKey: 'ThreeMonthGift',
+	amount: guardianWeeklyRestOfWorldThreeMonthGift.fullPrice,
+};
+export const GuardianWeeklyRestOfWorldOneYearGift = Template.bind({});
+GuardianWeeklyRestOfWorldOneYearGift.args = {
+	productKey: 'GuardianWeeklyRestOfWorld',
+	ratePlanKey: 'OneYearGift',
+	amount: guardianWeeklyRestOfWorldOneYearGift.fullPrice,
+};
+export const GuardianWeeklyRestOfWorldThreeMonthGiftWithPromotion =
+	Template.bind({});
+GuardianWeeklyRestOfWorldThreeMonthGiftWithPromotion.args = {
+	productKey: 'GuardianWeeklyRestOfWorld',
+	ratePlanKey: 'ThreeMonthGift',
+	amount: guardianWeeklyRestOfWorldThreeMonthGift.fullPrice,
+	promotion: guardianWeeklyRestOfWorldThreeMonthGift.promotion,
+};
+export const GuardianWeeklyRestOfWorldOneYearGiftWithPromotion = Template.bind(
+	{},
+);
+GuardianWeeklyRestOfWorldOneYearGiftWithPromotion.args = {
+	productKey: 'GuardianWeeklyRestOfWorld',
+	ratePlanKey: 'OneYearGift',
+	amount: guardianWeeklyRestOfWorldOneYearGift.fullPrice,
+	promotion: guardianWeeklyRestOfWorldOneYearGift.promotion,
+};
 
 const homeDeliveryEverydayPlus = getTestPricesAndPromotion(
 	'HomeDelivery',
