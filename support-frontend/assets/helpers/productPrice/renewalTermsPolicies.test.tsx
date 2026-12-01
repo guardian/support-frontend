@@ -123,6 +123,14 @@ const expectPolicy = (
 };
 
 describe('getRenewalTermPolicyCopy', () => {
+	beforeEach(() => {
+		jest.useFakeTimers().setSystemTime(new Date(2026, 10, 30)); // Static test date for tests
+	});
+
+	afterEach(() => {
+		jest.useRealTimers();
+	});
+
 	it.each([
 		['Contribution', 'Monthly', contributionMonthly],
 		['Contribution', 'Annual', contributionAnnual],
