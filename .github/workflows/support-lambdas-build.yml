@@ -97,7 +97,7 @@ jobs:
         run: ./script/ci
         working-directory: cdk
 
-      - run: pnpm --filter bigquery-acquisitions-publisher tsc --noEmit
+      - run: pnpm --filter bigquery-acquisitions-publisher typecheck
 
       - run: pnpm --filter bigquery-acquisitions-publisher prettier
 
@@ -147,7 +147,7 @@ jobs:
         run: ./script/ci
         working-directory: cdk
 
-      - run: pnpm --filter play-secret-rotation tsc
+      - run: pnpm --filter play-secret-rotation typecheck
 
       - run: pnpm --filter play-secret-rotation prettier
 
