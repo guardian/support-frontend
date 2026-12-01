@@ -51,7 +51,11 @@ with some usage of vitest. We use ScalaTest for testing Scala code.
 
 ## Verification
 
-Run tests for TypeScript code with `pnpm --filter <workspace> test`.
+After making changes to TypeScript code:
+
+Run tests with `pnpm --filter <workspace> test`.
+Run the type checker with `pnpm --filter <workspace> typecheck`.
+Fix any linting errors with `pnpm --filter <workspace> lint:fix`.
 
 ## PRs
 
