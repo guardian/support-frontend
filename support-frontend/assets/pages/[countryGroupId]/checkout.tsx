@@ -278,7 +278,7 @@ export function Checkout({
 		supportRegionId,
 	);
 
-	const dmcc = useDmccLayout(productKey);
+	const dmcc = useDmccLayout(productKey, ratePlanKey);
 
 	return (
 		<ThemeProvider theme={theme}>

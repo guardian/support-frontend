@@ -1,6 +1,9 @@
 import { useFeatureSwitches } from 'contexts/FeatureSwitchesContext';
 import { Country } from 'helpers/internationalisation/classes/country';
-import type { ActiveProductKey } from 'helpers/productCatalog';
+import type {
+	ActiveProductKey,
+	ActiveRatePlanKey,
+} from 'helpers/productCatalog';
 import {
 	isDMCCPrintProduct,
 	isPrintProduct,
@@ -10,12 +13,15 @@ export type DmccLayouts = {
 	isDigitalDmcc: boolean;
 	isPrintDmcc: boolean;
 };
-export const useDmccLayout = (productKey: ActiveProductKey): DmccLayouts => {
+export const useDmccLayout = (
+	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
+): DmccLayouts => {
 	const { enableDMCCLayoutDigital, enableDMCCLayoutPrint } =
 		useFeatureSwitches();
 	const isPrintDmcc =
 		Boolean(enableDMCCLayoutPrint) &&
-		isDMCCPrintProduct(productKey) &&
+		isDMCCPrintProduct(productKey, ratePlanKey) &&
 		Country.detect() === 'GB';
 	const isDigitalDmcc =
 		Boolean(enableDMCCLayoutDigital) &&

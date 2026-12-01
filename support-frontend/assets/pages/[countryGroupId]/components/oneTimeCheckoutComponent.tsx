@@ -1318,6 +1318,7 @@ export function OneTimeCheckoutComponent({
 							<FinePrint mobileTheme={'dark'}>
 								<FooterTsAndCs
 									productKey={'OneTimeContribution'}
+									ratePlanKey={'OneTime'}
 									countryGroupId={countryGroupId}
 								/>
 							</FinePrint>

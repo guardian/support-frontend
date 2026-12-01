@@ -1,7 +1,10 @@
 import type { CountryCode } from '@modules/internationalisation/country';
 import { useFeatureSwitches } from 'contexts/FeatureSwitchesContext';
 import { Country } from 'helpers/internationalisation/classes/country';
-import type { ActiveProductKey } from 'helpers/productCatalog';
+import type {
+	ActiveProductKey,
+	ActiveRatePlanKey,
+} from 'helpers/productCatalog';
 import { useDmccLayout } from './useDMCCLayout';
 
 jest.mock('contexts/FeatureSwitchesContext', () => ({
@@ -17,60 +20,73 @@ describe('useDMCCLayout (Print & Digital)', () => {
 	});
 
 	it.each`
-		country | productKey                     | enableDMCCLayoutDigital | expected
-		${'GB'} | ${'GuardianAdLite'}            | ${true}                 | ${true}
-		${'GB'} | ${'Contribution'}              | ${true}                 | ${true}
-		${'GB'} | ${'SupporterPlus'}             | ${true}                 | ${true}
-		${'GB'} | ${'SupporterPlus'}             | ${false}                | ${false}
-		${'GB'} | ${'DigitalSubscription'}       | ${true}                 | ${true}
-		${'GB'} | ${'GuardianWeeklyDomestic'}    | ${true}                 | ${false}
-		${'US'} | ${'GuardianWeeklyRestOfWorld'} | ${true}                 | ${false}
-		${'GB'} | ${'HomeDelivery'}              | ${true}                 | ${false}
-		${'GB'} | ${'SubscriptionCard'}          | ${true}                 | ${false}
-		${'US'} | ${'SupporterPlus'}             | ${true}                 | ${false}
-		${'US'} | ${'SupporterPlus'}             | ${false}                | ${false}
-		${'IE'} | ${'SupporterPlus'}             | ${true}                 | ${false}
-		${'AU'} | ${'SupporterPlus'}             | ${true}                 | ${false}
+		country | productKey                     | ratePlanKey       | enableDMCCLayoutDigital | expected
+		${'GB'} | ${'GuardianAdLite'}            | ${'Monthly'}      | ${true}                 | ${true}
+		${'GB'} | ${'Contribution'}              | ${'Annual'}       | ${true}                 | ${true}
+		${'GB'} | ${'SupporterPlus'}             | ${'Monthly'}      | ${true}                 | ${true}
+		${'GB'} | ${'SupporterPlus'}             | ${'Monthly'}      | ${false}                | ${false}
+		${'GB'} | ${'DigitalSubscription'}       | ${'Monthly'}      | ${true}                 | ${true}
+		${'GB'} | ${'GuardianWeeklyDomestic'}    | ${'MonthlyPlus'}  | ${true}                 | ${false}
+		${'GB'} | ${'GuardianWeeklyDomestic'}    | ${'MonthlyPlus'}  | ${true}                 | ${false}
+		${'US'} | ${'GuardianWeeklyRestOfWorld'} | ${'MonthlyPlus'}  | ${true}                 | ${false}
+		${'GB'} | ${'HomeDelivery'}              | ${'SaturdayPlus'} | ${true}                 | ${false}
+		${'GB'} | ${'SubscriptionCard'}          | ${'SaturdayPlus'} | ${true}                 | ${false}
+		${'US'} | ${'SupporterPlus'}             | ${'Monthly'}      | ${true}                 | ${false}
+		${'US'} | ${'SupporterPlus'}             | ${'Monthly'}      | ${false}                | ${false}
+		${'IE'} | ${'SupporterPlus'}             | ${'Monthly'}      | ${true}                 | ${false}
+		${'AU'} | ${'SupporterPlus'}             | ${'Monthly'}      | ${true}                 | ${false}
 	`(
-		'should return $expected for country:$country when enableDMCCLayoutDigital',
-		({ country, productKey, enableDMCCLayoutDigital, expected }) => {
+		'enableDMCCLayoutDigital should return $expected for country:$country productKey:$productKey, ratePlan:$ratePlanKey',
+		({
+			country,
+			productKey,
+			ratePlanKey,
+			enableDMCCLayoutDigital,
+			expected,
+		}) => {
 			useFeatureSwitchesMock.mockReturnValue({
 				enableDMCCLayoutDigital: enableDMCCLayoutDigital as boolean,
 			} as ReturnType<typeof useFeatureSwitches>);
 			jest.spyOn(Country, 'detect').mockReturnValue(country as CountryCode);
-			expect(useDmccLayout(productKey as ActiveProductKey).isDigitalDmcc).toBe(
-				expected,
-			);
+			expect(
+				useDmccLayout(
+					productKey as ActiveProductKey,
+					ratePlanKey as ActiveRatePlanKey,
+				).isDigitalDmcc,
+			).toBe(expected);
 		},
 	);
 
 	it.each`
-		country | productKey                     | enableDMCCLayoutPrint | expected
-		${'GB'} | ${'GuardianAdLite'}            | ${true}               | ${false}
-		${'GB'} | ${'Contribution'}              | ${true}               | ${false}
-		${'GB'} | ${'SupporterPlus'}             | ${true}               | ${false}
-		${'GB'} | ${'DigitalSubscription'}       | ${true}               | ${false}
-		${'GB'} | ${'GuardianWeeklyDomestic'}    | ${true}               | ${true}
-		${'GB'} | ${'GuardianWeeklyDomestic'}    | ${false}              | ${false}
-		${'GB'} | ${'HomeDelivery'}              | ${true}               | ${true}
-		${'GB'} | ${'SubscriptionCard'}          | ${true}               | ${true}
-		${'US'} | ${'GuardianWeeklyRestOfWorld'} | ${true}               | ${false}
-		${'US'} | ${'GuardianWeeklyRestOfWorld'} | ${false}              | ${false}
-		${'IE'} | ${'GuardianWeeklyRestOfWorld'} | ${true}               | ${false}
-		${'AU'} | ${'GuardianWeeklyRestOfWorld'} | ${true}               | ${false}
-		${'US'} | ${'GuardianWeeklyDomestic'}    | ${true}               | ${false}
-		${'IE'} | ${'GuardianWeeklyDomestic'}    | ${true}               | ${false}
-		${'AU'} | ${'GuardianWeeklyDomestic'}    | ${true}               | ${false}
+		country | productKey                     | ratePlanKey        | enableDMCCLayoutPrint | expected
+		${'GB'} | ${'GuardianAdLite'}            | ${'Monthly'}       | ${true}               | ${false}
+		${'GB'} | ${'Contribution'}              | ${'Annual'}        | ${true}               | ${false}
+		${'GB'} | ${'SupporterPlus'}             | ${'Monthly'}       | ${true}               | ${false}
+		${'GB'} | ${'DigitalSubscription'}       | ${'Monthly'}       | ${true}               | ${false}
+		${'GB'} | ${'GuardianWeeklyDomestic'}    | ${'MonthlyPlus'}   | ${true}               | ${true}
+		${'GB'} | ${'GuardianWeeklyDomestic'}    | ${'MonthlyPlus'}   | ${false}              | ${false}
+		${'GB'} | ${'HomeDelivery'}              | ${'WeekendPlus'}   | ${true}               | ${true}
+		${'GB'} | ${'SubscriptionCard'}          | ${'WeekendPlus'}   | ${true}               | ${true}
+		${'US'} | ${'GuardianWeeklyRestOfWorld'} | ${'MonthlyPlus'}   | ${true}               | ${false}
+		${'US'} | ${'GuardianWeeklyRestOfWorld'} | ${'MonthlyPlus'}   | ${false}              | ${false}
+		${'IE'} | ${'GuardianWeeklyRestOfWorld'} | ${'QuarterlyPlus'} | ${true}               | ${false}
+		${'AU'} | ${'GuardianWeeklyRestOfWorld'} | ${'AnnualPlus'}    | ${true}               | ${false}
+		${'US'} | ${'GuardianWeeklyDomestic'}    | ${'MonthlyPlus'}   | ${true}               | ${false}
+		${'IE'} | ${'GuardianWeeklyDomestic'}    | ${'QuarterlyPlus'} | ${true}               | ${false}
+		${'AU'} | ${'GuardianWeeklyDomestic'}    | ${'AnnualPlus'}    | ${true}               | ${false}
 	`(
-		'should return $expected for country:$country when enableDMCCLayoutPrint',
-		({ country, productKey, enableDMCCLayoutPrint, expected }) => {
+		'enableDMCCLayoutPrint should return $expected for country:$country productKey:$productKey, ratePlan:$ratePlanKey',
+		({ country, productKey, ratePlanKey, enableDMCCLayoutPrint, expected }) => {
 			useFeatureSwitchesMock.mockReturnValue({
 				enableDMCCLayoutPrint: enableDMCCLayoutPrint as boolean,
 			} as ReturnType<typeof useFeatureSwitches>);
 			jest.spyOn(Country, 'detect').mockReturnValue(country as CountryCode);
-			expect(useDmccLayout(productKey as ActiveProductKey).isPrintDmcc).toBe(
-				expected,
-			);
+			expect(
+				useDmccLayout(
+					productKey as ActiveProductKey,
+					ratePlanKey as ActiveRatePlanKey,
+				).isPrintDmcc,
+			).toBe(expected);
 		},
 	);
 });

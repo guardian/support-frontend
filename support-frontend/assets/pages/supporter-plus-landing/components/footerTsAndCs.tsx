@@ -28,14 +28,14 @@ const marginTop = css`
 interface FooterTsAndCsProps {
 	productKey: ActiveProductKey;
 	countryGroupId: CountryGroupId;
-	ratePlanKey?: ActiveRatePlanKey;
+	ratePlanKey: ActiveRatePlanKey;
 }
 export function FooterTsAndCs({
 	productKey,
 	countryGroupId,
 	ratePlanKey,
 }: FooterTsAndCsProps) {
-	const { isPrintDmcc } = useDmccLayout(productKey);
+	const { isPrintDmcc } = useDmccLayout(productKey, ratePlanKey);
 	const privacy = <a href={privacyLink}>Privacy Policy</a>;
 	const getProductNameSummary = (): string => {
 		switch (productKey) {
@@ -76,8 +76,7 @@ export function FooterTsAndCs({
 			{textLink('Customer Service', getHelpCentreUrl())}.
 		</>
 	);
-	const isWeeklyGift =
-		ratePlanKey && isGuardianWeeklyGiftProduct(productKey, ratePlanKey);
+	const isWeeklyGift = isGuardianWeeklyGiftProduct(productKey, ratePlanKey);
 	return (
 		<div css={marginTop}>
 			By proceeding, you are agreeing to {getProductNameSummary()}{' '}

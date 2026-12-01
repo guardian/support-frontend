@@ -151,7 +151,7 @@ export function PaymentTsAndCs({
 	promotion,
 	thresholdAmount = 0,
 }: PaymentTsAndCsProps): JSX.Element {
-	const { isDigitalDmcc, isPrintDmcc } = useDmccLayout(productKey);
+	const { isDigitalDmcc, isPrintDmcc } = useDmccLayout(productKey, ratePlanKey);
 	// Display for AUS Students who are on a subscription basis
 	const isStudentOneYearRatePlan = ratePlanKey === 'OneYearStudent';
 	const billingPeriod = ratePlanToBillingPeriod(ratePlanKey);
