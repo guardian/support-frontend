@@ -42,14 +42,17 @@ const paperSubscriptionMonthly = (
 type SummaryTsAndCs = Partial<
 	Record<ActiveProductKey, Partial<Record<ActiveRatePlanKey, string>>>
 >;
-
 function getSummaryTsAndCs(
+	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
-	startDate: Date,
+	startDate?: Date,
 	ratePlanDescription?: string,
-): SummaryTsAndCs {
+): string | undefined {
+	if (!startDate) {
+		return undefined;
+	}
 	const ratePlanName = ratePlanDescription ?? ratePlanKey;
-	return {
+	const summaryTsAndCs: SummaryTsAndCs = {
 		GuardianWeeklyDomestic: {
 			MonthlyPlus: weekly(startDate),
 			QuarterlyPlus: weekly(startDate),
@@ -79,6 +82,7 @@ function getSummaryTsAndCs(
 			Sunday: paperDeliveryMonthly(ratePlanName, startDate),
 		},
 	};
+	return summaryTsAndCs[productKey]?.[ratePlanKey] ?? undefined;
 }
 
 interface OrderSummaryTsAndCsDmccaProps {
@@ -99,11 +103,12 @@ export function OrderSummaryTsAndCsDmcca({
 				productKey,
 				ratePlanKey as ActivePaperProductOptions,
 		  );
-	const summaryTsAndCs = deliveryStart
-		? getSummaryTsAndCs(ratePlanKey, deliveryStart, ratePlanDescription)[
-				productKey
-		  ]?.[ratePlanKey]
-		: undefined;
+	const summaryTsAndCs = getSummaryTsAndCs(
+		productKey,
+		ratePlanKey,
+		deliveryStart,
+		ratePlanDescription,
+	);
 	const digitalBenefits =
 		isPrintProduct(productKey) &&
 		!isGuardianWeeklyGiftProduct(productKey, ratePlanKey) ? (
