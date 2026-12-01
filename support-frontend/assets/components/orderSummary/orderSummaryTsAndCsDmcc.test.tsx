@@ -100,6 +100,14 @@ describe('orderSummaryTs&Cs Dmcc Snapshot comparison', () => {
 			undefined,
 			mockObserverSubscriptionCopy,
 		],
+		['NationalDelivery', 'SixdayPlus', 'six day', undefined, mockDeliveryCopy],
+		[
+			'NationalDelivery',
+			'Sunday',
+			'Observer',
+			undefined,
+			mockObserverDeliveryCopy,
+		],
 		['HomeDelivery', 'SixdayPlus', 'six day', undefined, mockDeliveryCopy],
 		['HomeDelivery', 'Sunday', 'Observer', undefined, mockObserverDeliveryCopy],
 	];

@@ -64,6 +64,13 @@ function getSummaryTsAndCs(
 			SaturdayPlus: paperSubscriptionMonthly(ratePlanName, startDate),
 			Sunday: paperSubscriptionMonthly(ratePlanName, startDate),
 		},
+		NationalDelivery: {
+			EverydayPlus: paperDeliveryMonthly(ratePlanName, startDate),
+			SixdayPlus: paperDeliveryMonthly(ratePlanName, startDate),
+			WeekendPlus: paperDeliveryMonthly(ratePlanName, startDate),
+			SaturdayPlus: paperDeliveryMonthly(ratePlanName, startDate),
+			Sunday: paperDeliveryMonthly(ratePlanName, startDate),
+		},
 		HomeDelivery: {
 			EverydayPlus: paperDeliveryMonthly(ratePlanName, startDate),
 			SixdayPlus: paperDeliveryMonthly(ratePlanName, startDate),
