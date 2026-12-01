@@ -27,9 +27,11 @@ describe('useDMCCLayout (Print & Digital)', () => {
 		${'GB'} | ${'SupporterPlus'}             | ${'Monthly'}      | ${false}                | ${false}
 		${'GB'} | ${'DigitalSubscription'}       | ${'Monthly'}      | ${true}                 | ${true}
 		${'GB'} | ${'GuardianWeeklyDomestic'}    | ${'MonthlyPlus'}  | ${true}                 | ${false}
-		${'GB'} | ${'GuardianWeeklyDomestic'}    | ${'MonthlyPlus'}  | ${true}                 | ${false}
+		${'US'} | ${'GuardianWeeklyDomestic'}    | ${'MonthlyPlus'}  | ${true}                 | ${false}
+		${'GB'} | ${'GuardianWeeklyRestOfWorld'} | ${'MonthlyPlus'}  | ${true}                 | ${false}
 		${'US'} | ${'GuardianWeeklyRestOfWorld'} | ${'MonthlyPlus'}  | ${true}                 | ${false}
 		${'GB'} | ${'HomeDelivery'}              | ${'SaturdayPlus'} | ${true}                 | ${false}
+		${'GB'} | ${'NationalDelivery'}          | ${'SaturdayPlus'} | ${true}                 | ${false}
 		${'GB'} | ${'SubscriptionCard'}          | ${'SaturdayPlus'} | ${true}                 | ${false}
 		${'US'} | ${'SupporterPlus'}             | ${'Monthly'}      | ${true}                 | ${false}
 		${'US'} | ${'SupporterPlus'}             | ${'Monthly'}      | ${false}                | ${false}
@@ -66,12 +68,15 @@ describe('useDMCCLayout (Print & Digital)', () => {
 		${'GB'} | ${'GuardianWeeklyDomestic'}    | ${'MonthlyPlus'}   | ${true}               | ${true}
 		${'GB'} | ${'GuardianWeeklyDomestic'}    | ${'MonthlyPlus'}   | ${false}              | ${false}
 		${'GB'} | ${'HomeDelivery'}              | ${'WeekendPlus'}   | ${true}               | ${true}
+		${'GB'} | ${'NationalDelivery'}          | ${'WeekendPlus'}   | ${true}               | ${true}
 		${'GB'} | ${'SubscriptionCard'}          | ${'WeekendPlus'}   | ${true}               | ${true}
+		${'GB'} | ${'GuardianWeeklyRestOfWorld'} | ${'QuarterlyPlus'} | ${true}               | ${false}
 		${'US'} | ${'GuardianWeeklyRestOfWorld'} | ${'MonthlyPlus'}   | ${true}               | ${false}
 		${'US'} | ${'GuardianWeeklyRestOfWorld'} | ${'MonthlyPlus'}   | ${false}              | ${false}
 		${'IE'} | ${'GuardianWeeklyRestOfWorld'} | ${'QuarterlyPlus'} | ${true}               | ${false}
 		${'AU'} | ${'GuardianWeeklyRestOfWorld'} | ${'AnnualPlus'}    | ${true}               | ${false}
 		${'US'} | ${'GuardianWeeklyDomestic'}    | ${'MonthlyPlus'}   | ${true}               | ${false}
+		${'US'} | ${'GuardianWeeklyDomestic'}    | ${'MonthlyPlus'}   | ${false}              | ${false}
 		${'IE'} | ${'GuardianWeeklyDomestic'}    | ${'QuarterlyPlus'} | ${true}               | ${false}
 		${'AU'} | ${'GuardianWeeklyDomestic'}    | ${'AnnualPlus'}    | ${true}               | ${false}
 	`(
