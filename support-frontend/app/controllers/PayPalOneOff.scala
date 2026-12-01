@@ -134,12 +134,9 @@ class PayPalOneOff(
 
   def stripeReturnURL(
       country: String,
-      email: String,
       payment_intent: String,
       redirect_status: String,
       stripePublicKey: String,
-      currency: String,
-      amount: Double,
   ): Action[AnyContent] =
     MaybeAuthenticatedActionOnFormSubmission.async { implicit request =>
       if (redirect_status != "succeeded") {
@@ -147,13 +144,6 @@ class PayPalOneOff(
         Future.successful(Redirect(routes.PayPalOneOff.paypalError()))
       } else {
         val acquisitionData = getAquisitionData(request.cookies)
-
-        val paymentDataJSON = Json.obj(
-          "email" -> email,
-          "currency" -> currency,
-          "amount" -> amount,
-          "stripePaymentMethod" -> "StripePaypal",
-        )
 
         val similarProductsConsentCookie = request.cookies.get("gu_similar_products_consent")
 
@@ -166,7 +156,6 @@ class PayPalOneOff(
         paymentAPIService
           .completeStripePaypalPayment(
             payment_intent,
-            paymentDataJSON,
             acquisitionData,
             stripePublicKey,
             isTestUser,

@@ -49,7 +49,6 @@ case class ExecutePaymentBody(
 
 case class CompleteStripePaypalPaymentBody(
     paymentIntentId: String,
-    paymentData: JsObject,
     acquisitionData: JsValue,
     publicKey: String,
     similarProductsConsent: Option[Boolean],
@@ -127,7 +126,6 @@ class PaymentAPIService(wsClient: WSClient, val paymentAPIUrl: String)(implicit 
 
   def completeStripePaypalPayment(
       paymentIntentId: String,
-      paymentData: JsObject,
       acquisitionData: JsValue,
       publicKey: String,
       isTestUser: Boolean,
@@ -135,7 +133,7 @@ class PaymentAPIService(wsClient: WSClient, val paymentAPIUrl: String)(implicit 
       similarProductsConsent: Option[Boolean],
   )(implicit ec: ExecutionContext): EitherT[Future, PaymentAPIResponseError[PayPalError], PayPalSuccess] = {
     val data =
-      CompleteStripePaypalPaymentBody(paymentIntentId, paymentData, acquisitionData, publicKey, similarProductsConsent)
+      CompleteStripePaypalPaymentBody(paymentIntentId, acquisitionData, publicKey, similarProductsConsent)
     postPaypalData(stripePaypalCompletePaymentEndpoint, data, isTestUser, userAgent).subflatMap(
       decodePaymentAPIResponse[PayPalError, PayPalSuccess],
     )

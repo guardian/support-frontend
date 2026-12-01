@@ -1,7 +1,6 @@
 // ----- Routes ----- //
 import type { CountryGroupId } from '@modules/internationalisation/countryGroup';
 import { countryGroups } from '@modules/internationalisation/countryGroup';
-import type { CurrencyCode } from '@modules/internationalisation/currency';
 import type { BillingPeriod } from '@modules/product/billingPeriod';
 import type {
 	FulfilmentOptions,
@@ -197,16 +196,13 @@ function payPalReturnUrl(
 
 function stripePayPalReturnUrl(
 	cgId: CountryGroupId,
-	email: string,
 	stripePublicKey: string,
-	currency: CurrencyCode,
-	amount: number,
 ): string {
 	return `${getOrigin()}/${countryPath(
 		cgId,
-	)}/stripe/paypal/returnOneTime?email=${encodeURIComponent(
-		email,
-	)}&stripePublicKey=${stripePublicKey}&currency=${currency}&amount=${amount}`;
+	)}/stripe/paypal/returnOneTime?stripePublicKey=${encodeURIComponent(
+		stripePublicKey,
+	)}`;
 }
 
 // ----- Exports ----- //
