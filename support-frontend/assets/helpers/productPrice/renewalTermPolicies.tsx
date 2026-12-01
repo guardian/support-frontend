@@ -511,14 +511,21 @@ function getRenewalTerm(
 			QuarterlyPlus: printQuarterly(productKey, ratePlanKey, fullPrice),
 			AnnualPlus: printAnnual(productKey, ratePlanKey, fullPrice),
 		},
-		SubscriptionCard: {
+		HomeDelivery: {
 			EverydayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
 			SixdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
 			WeekendPlus: printMonthly(productKey, ratePlanKey, fullPrice),
 			SaturdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
 			Sunday: printMonthly(productKey, ratePlanKey, fullPrice),
 		},
-		HomeDelivery: {
+		NationalDelivery: {
+			EverydayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+			SixdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+			WeekendPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+			SaturdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+			Sunday: printMonthly(productKey, ratePlanKey, fullPrice),
+		},
+		SubscriptionCard: {
 			EverydayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
 			SixdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
 			WeekendPlus: printMonthly(productKey, ratePlanKey, fullPrice),
@@ -594,9 +601,16 @@ function getPromotionalRenewalTerm(
 		GuardianWeeklyRestOfWorld: {
 			MonthlyPlus: promotionPrintMonthlyTerms,
 			QuarterlyPlus: promotionPrintQuarterlyTerms,
-			AnnualPlus: promotionDigitalAnnualTerms,
+			AnnualPlus: promotionPrintAnnualTerms,
 		},
 		HomeDelivery: {
+			EverydayPlus: promotionPrintMonthlyTerms,
+			SixdayPlus: promotionPrintMonthlyTerms,
+			WeekendPlus: promotionPrintMonthlyTerms,
+			SaturdayPlus: promotionPrintMonthlyTerms,
+			Sunday: promotionPrintMonthlyTerms,
+		},
+		NationalDelivery: {
 			EverydayPlus: promotionPrintMonthlyTerms,
 			SixdayPlus: promotionPrintMonthlyTerms,
 			WeekendPlus: promotionPrintMonthlyTerms,

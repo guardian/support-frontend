@@ -142,11 +142,19 @@ describe('getRenewalTermPolicyCopy', () => {
 		['GuardianWeeklyDomestic', 'MonthlyPlus', printMonthly],
 		['GuardianWeeklyDomestic', 'QuarterlyPlus', printQuarterly],
 		['GuardianWeeklyDomestic', 'AnnualPlus', printAnnual],
+		['GuardianWeeklyRestOfWorld', 'MonthlyPlus', printMonthly],
+		['GuardianWeeklyRestOfWorld', 'QuarterlyPlus', printQuarterly],
+		['GuardianWeeklyRestOfWorld', 'AnnualPlus', printAnnual],
 		['HomeDelivery', 'EverydayPlus', printMonthly],
 		['HomeDelivery', 'SixdayPlus', printMonthly],
 		['HomeDelivery', 'WeekendPlus', printMonthly],
 		['HomeDelivery', 'SaturdayPlus', printMonthly],
 		['HomeDelivery', 'Sunday', printMonthly],
+		['NationalDelivery', 'EverydayPlus', printMonthly],
+		['NationalDelivery', 'SixdayPlus', printMonthly],
+		['NationalDelivery', 'WeekendPlus', printMonthly],
+		['NationalDelivery', 'SaturdayPlus', printMonthly],
+		['NationalDelivery', 'Sunday', printMonthly],
 		['SubscriptionCard', 'EverydayPlus', printMonthly],
 		['SubscriptionCard', 'SixdayPlus', printMonthly],
 		['SubscriptionCard', 'WeekendPlus', printMonthly],
@@ -190,11 +198,19 @@ describe('getRenewalTermPolicyCopy', () => {
 		['GuardianWeeklyDomestic', 'MonthlyPlus', promoPrintMonthly],
 		['GuardianWeeklyDomestic', 'QuarterlyPlus', promoPrintQuarterly],
 		['GuardianWeeklyDomestic', 'AnnualPlus', promoPrintAnnual],
+		['GuardianWeeklyRestOfWorld', 'MonthlyPlus', promoPrintMonthly],
+		['GuardianWeeklyRestOfWorld', 'QuarterlyPlus', promoPrintQuarterly],
+		['GuardianWeeklyRestOfWorld', 'AnnualPlus', promoPrintAnnual],
 		['HomeDelivery', 'EverydayPlus', promoPrintMonthly],
 		['HomeDelivery', 'SixdayPlus', promoPrintMonthly],
 		['HomeDelivery', 'WeekendPlus', promoPrintMonthly],
 		['HomeDelivery', 'SaturdayPlus', promoPrintMonthly],
 		['HomeDelivery', 'Sunday', promoPrintMonthly],
+		['NationalDelivery', 'EverydayPlus', promoPrintMonthly],
+		['NationalDelivery', 'SixdayPlus', promoPrintMonthly],
+		['NationalDelivery', 'WeekendPlus', promoPrintMonthly],
+		['NationalDelivery', 'SaturdayPlus', promoPrintMonthly],
+		['NationalDelivery', 'Sunday', promoPrintMonthly],
 		['SubscriptionCard', 'EverydayPlus', promoPrintMonthly],
 		['SubscriptionCard', 'SixdayPlus', promoPrintMonthly],
 		['SubscriptionCard', 'WeekendPlus', promoPrintMonthly],
@@ -241,6 +257,45 @@ describe('getRenewalTermPolicyCopy', () => {
 					deliveryDate,
 				}),
 			);
+		},
+	);
+
+	it.each([
+		['SupporterPlus', 'OneYearStudent'],
+		['GuardianWeeklyDomestic', 'ThreeMonthGift'],
+		['GuardianWeeklyDomestic', 'OneYearGift'],
+		['GuardianWeeklyRestOfWorld', 'ThreeMonthGift'],
+		['GuardianWeeklyRestOfWorld', 'OneYearGift'],
+	] as const)(
+		'returns renewal term undefined for unsupported productKey:%s with ratePlan:%s',
+		(product, ratePlan) => {
+			const { fullPrice } = getTestPricesAndPromotion(product, ratePlan);
+			const result = getRenewalTermPolicy(product, ratePlan, fullPrice);
+			expect(result).toBe(undefined);
+		},
+	);
+
+	it.each([
+		['Contribution', 'Monthly'],
+		['Contribution', 'Annual'],
+		['GuardianWeeklyDomestic', 'ThreeMonthGift'],
+		['GuardianWeeklyDomestic', 'OneYearGift'],
+		['GuardianWeeklyRestOfWorld', 'ThreeMonthGift'],
+		['GuardianWeeklyRestOfWorld', 'OneYearGift'],
+	] as const)(
+		'returns renewal term undefined for unsupported promotional productKey:%s with ratePlan:%s',
+		(product, ratePlan) => {
+			const { fullPrice, promotion } = getTestPricesAndPromotion(
+				product,
+				ratePlan,
+			);
+			const result = getRenewalTermPolicy(
+				product,
+				ratePlan,
+				fullPrice,
+				promotion,
+			);
+			expect(result).toBe(undefined);
 		},
 	);
 
@@ -319,11 +374,19 @@ describe('getRenewalTermPolicyCopy', () => {
 			['GuardianWeeklyDomestic', 'MonthlyPlus', weeklySixMonths],
 			['GuardianWeeklyDomestic', 'QuarterlyPlus', weeklySixMonths],
 			['GuardianWeeklyDomestic', 'AnnualPlus', weeklyAnnual],
+			['GuardianWeeklyRestOfWorld', 'MonthlyPlus', weeklySixMonths],
+			['GuardianWeeklyRestOfWorld', 'QuarterlyPlus', weeklySixMonths],
+			['GuardianWeeklyRestOfWorld', 'AnnualPlus', weeklyAnnual],
 			['HomeDelivery', 'EverydayPlus', homeDeliveryMon],
 			['HomeDelivery', 'SixdayPlus', homeDeliveryMon],
 			['HomeDelivery', 'WeekendPlus', homeDeliverySat],
 			['HomeDelivery', 'SaturdayPlus', homeDeliverySat],
 			['HomeDelivery', 'Sunday', homeDeliverySun],
+			['NationalDelivery', 'EverydayPlus', homeDeliveryMon],
+			['NationalDelivery', 'SixdayPlus', homeDeliveryMon],
+			['NationalDelivery', 'WeekendPlus', homeDeliverySat],
+			['NationalDelivery', 'SaturdayPlus', homeDeliverySat],
+			['NationalDelivery', 'Sunday', homeDeliverySun],
 			['SubscriptionCard', 'EverydayPlus', subsCardMon],
 			['SubscriptionCard', 'SixdayPlus', subsCardMon],
 			['SubscriptionCard', 'WeekendPlus', subsCardSat],
