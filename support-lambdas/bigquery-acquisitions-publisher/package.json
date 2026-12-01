@@ -4,7 +4,7 @@
 	"main": "index.js",
 	"license": "MIT",
 	"scripts": {
-		"tsc": "tsc --noEmit",
+		"typecheck": "tsc --noEmit",
 		"test": "vitest --run",
 		"test-watch": "vitest",
 		"build": "node esbuild.config.mjs",
