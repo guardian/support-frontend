@@ -16,6 +16,16 @@ exports[`getCancellationPolicy cancellation policy for product: GuardianWeeklyDo
 
 exports[`getCancellationPolicy cancellation policy for product: GuardianWeeklyDomestic ratePlan: ThreeMonthGift 1`] = `"This subscription does not auto-renew. If you cancel within 14 days of sign-up, you'll receive a full refund and your subscription will stop immediately. To cancel, contact Customer Service."`;
 
+exports[`getCancellationPolicy cancellation policy for product: GuardianWeeklyRestOfWorld ratePlan: AnnualPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine: see more detail here."`;
+
+exports[`getCancellationPolicy cancellation policy for product: GuardianWeeklyRestOfWorld ratePlan: MonthlyPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine: see more detail here."`;
+
+exports[`getCancellationPolicy cancellation policy for product: GuardianWeeklyRestOfWorld ratePlan: OneYearGift 1`] = `"This subscription does not auto-renew. If you cancel within 14 days of sign-up, you'll receive a full refund and your subscription will stop immediately. To cancel, contact Customer Service."`;
+
+exports[`getCancellationPolicy cancellation policy for product: GuardianWeeklyRestOfWorld ratePlan: QuarterlyPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine: see more detail here."`;
+
+exports[`getCancellationPolicy cancellation policy for product: GuardianWeeklyRestOfWorld ratePlan: ThreeMonthGift 1`] = `"This subscription does not auto-renew. If you cancel within 14 days of sign-up, you'll receive a full refund and your subscription will stop immediately. To cancel, contact Customer Service."`;
+
 exports[`getCancellationPolicy cancellation policy for product: HomeDelivery ratePlan: EverydayPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper: see more detail here."`;
 
 exports[`getCancellationPolicy cancellation policy for product: HomeDelivery ratePlan: SaturdayPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper: see more detail here."`;
@@ -25,6 +35,16 @@ exports[`getCancellationPolicy cancellation policy for product: HomeDelivery rat
 exports[`getCancellationPolicy cancellation policy for product: HomeDelivery ratePlan: Sunday 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue and receive a full refund. See more about your cooling-off rights in your full pre-contract information here."`;
 
 exports[`getCancellationPolicy cancellation policy for product: HomeDelivery ratePlan: WeekendPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper: see more detail here."`;
+
+exports[`getCancellationPolicy cancellation policy for product: NationalDelivery ratePlan: EverydayPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper: see more detail here."`;
+
+exports[`getCancellationPolicy cancellation policy for product: NationalDelivery ratePlan: SaturdayPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper: see more detail here."`;
+
+exports[`getCancellationPolicy cancellation policy for product: NationalDelivery ratePlan: SixdayPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper: see more detail here."`;
+
+exports[`getCancellationPolicy cancellation policy for product: NationalDelivery ratePlan: Sunday 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue and receive a full refund. See more about your cooling-off rights in your full pre-contract information here."`;
+
+exports[`getCancellationPolicy cancellation policy for product: NationalDelivery ratePlan: WeekendPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper: see more detail here."`;
 
 exports[`getCancellationPolicy cancellation policy for product: SubscriptionCard ratePlan: EverydayPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper: see more detail here."`;
 
@@ -58,6 +78,16 @@ exports[`getCancellationPolicy promotional cancellation policy for product: Guar
 
 exports[`getCancellationPolicy promotional cancellation policy for product: GuardianWeeklyDomestic ratePlan: ThreeMonthGift 1`] = `"This subscription does not auto-renew. If you cancel within 14 days of sign-up, you'll receive a full refund and your subscription will stop immediately. To cancel, contact Customer Service."`;
 
+exports[`getCancellationPolicy promotional cancellation policy for product: GuardianWeeklyRestOfWorld ratePlan: AnnualPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: GuardianWeeklyRestOfWorld ratePlan: MonthlyPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: GuardianWeeklyRestOfWorld ratePlan: OneYearGift 1`] = `"This subscription does not auto-renew. If you cancel within 14 days of sign-up, you'll receive a full refund and your subscription will stop immediately. To cancel, contact Customer Service."`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: GuardianWeeklyRestOfWorld ratePlan: QuarterlyPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: GuardianWeeklyRestOfWorld ratePlan: ThreeMonthGift 1`] = `"This subscription does not auto-renew. If you cancel within 14 days of sign-up, you'll receive a full refund and your subscription will stop immediately. To cancel, contact Customer Service."`;
+
 exports[`getCancellationPolicy promotional cancellation policy for product: HomeDelivery ratePlan: EverydayPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
 
 exports[`getCancellationPolicy promotional cancellation policy for product: HomeDelivery ratePlan: SaturdayPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
@@ -67,6 +97,16 @@ exports[`getCancellationPolicy promotional cancellation policy for product: Home
 exports[`getCancellationPolicy promotional cancellation policy for product: HomeDelivery ratePlan: Sunday 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue and receive a full refund. See more about your cooling-off rights in your full pre-contract information here."`;
 
 exports[`getCancellationPolicy promotional cancellation policy for product: HomeDelivery ratePlan: WeekendPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: NationalDelivery ratePlan: EverydayPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: NationalDelivery ratePlan: SaturdayPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: NationalDelivery ratePlan: SixdayPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: NationalDelivery ratePlan: Sunday 1`] = `"Cancel anytime, via your account. Cancel within 14 days of receiving your first issue and receive a full refund. See more about your cooling-off rights in your full pre-contract information here."`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: NationalDelivery ratePlan: WeekendPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
 
 exports[`getCancellationPolicy promotional cancellation policy for product: SubscriptionCard ratePlan: EverydayPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
 
