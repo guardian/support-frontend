@@ -233,7 +233,7 @@ export default function CheckoutSummary({
 								ratePlanDescription={ratePlanDetail.label}
 								weeklyGiftDeliveryDate={weeklyDeliveryDate}
 							/>
-						) : undefined
+						) : null
 					}
 					headerButton={
 						showBackButton && (
