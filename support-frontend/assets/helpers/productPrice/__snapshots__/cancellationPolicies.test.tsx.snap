@@ -68,7 +68,7 @@ exports[`getCancellationPolicy promotional cancellation policy for product: Digi
 
 exports[`getCancellationPolicy promotional cancellation policy for product: GuardianAdLite ratePlan: Monthly 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up: see more detail here."`;
 
-exports[`getCancellationPolicy promotional cancellation policy for product: GuardianWeeklyDomestic ratePlan: AnnualPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
+exports[`getCancellationPolicy promotional cancellation policy for product: GuardianWeeklyDomestic ratePlan: AnnualPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine and within 14 days of your first higher payment: see more detail here."`;
 
 exports[`getCancellationPolicy promotional cancellation policy for product: GuardianWeeklyDomestic ratePlan: MonthlyPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
 
@@ -78,7 +78,7 @@ exports[`getCancellationPolicy promotional cancellation policy for product: Guar
 
 exports[`getCancellationPolicy promotional cancellation policy for product: GuardianWeeklyDomestic ratePlan: ThreeMonthGift 1`] = `"This subscription does not auto-renew. If you cancel within 14 days of sign-up, you'll receive a full refund and your subscription will stop immediately. To cancel, contact Customer Service."`;
 
-exports[`getCancellationPolicy promotional cancellation policy for product: GuardianWeeklyRestOfWorld ratePlan: AnnualPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
+exports[`getCancellationPolicy promotional cancellation policy for product: GuardianWeeklyRestOfWorld ratePlan: AnnualPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine and within 14 days of your first higher payment: see more detail here."`;
 
 exports[`getCancellationPolicy promotional cancellation policy for product: GuardianWeeklyRestOfWorld ratePlan: MonthlyPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
 

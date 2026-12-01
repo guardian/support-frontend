@@ -97,7 +97,7 @@ const weeklyGift = (): JSX.Element => (
 	</>
 );
 
-const promotionWeekly = (
+const promotionWeeklyMonthlyQuarterly = (
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
 ): JSX.Element => {
@@ -110,7 +110,19 @@ const promotionWeekly = (
 		</>
 	);
 };
-
+const promotionWeeklyAnnual = (
+	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
+): JSX.Element => {
+	return (
+		<>
+			Cooling-off rights: you can cancel with immediate effect anytime from
+			sign-up until 14 days after you receive your first magazine and within 14
+			days of your first higher payment: see more detail{' '}
+			{getTerms('here', productKey, ratePlanKey)}.
+		</>
+	);
+};
 const promotionPaper = (
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
@@ -220,16 +232,16 @@ const promotionalCancellation = (
 			Annual: digitalMonthlyAnnual(productKey, ratePlanKey),
 		},
 		GuardianWeeklyDomestic: {
-			MonthlyPlus: promotionWeekly(productKey, ratePlanKey),
-			QuarterlyPlus: promotionWeekly(productKey, ratePlanKey),
-			AnnualPlus: promotionWeekly(productKey, ratePlanKey),
+			MonthlyPlus: promotionWeeklyMonthlyQuarterly(productKey, ratePlanKey),
+			QuarterlyPlus: promotionWeeklyMonthlyQuarterly(productKey, ratePlanKey),
+			AnnualPlus: promotionWeeklyAnnual(productKey, ratePlanKey),
 			ThreeMonthGift: weeklyGift(),
 			OneYearGift: weeklyGift(),
 		},
 		GuardianWeeklyRestOfWorld: {
-			MonthlyPlus: promotionWeekly(productKey, ratePlanKey),
-			QuarterlyPlus: promotionWeekly(productKey, ratePlanKey),
-			AnnualPlus: promotionWeekly(productKey, ratePlanKey),
+			MonthlyPlus: promotionWeeklyMonthlyQuarterly(productKey, ratePlanKey),
+			QuarterlyPlus: promotionWeeklyMonthlyQuarterly(productKey, ratePlanKey),
+			AnnualPlus: promotionWeeklyAnnual(productKey, ratePlanKey),
 			ThreeMonthGift: weeklyGift(),
 			OneYearGift: weeklyGift(),
 		},

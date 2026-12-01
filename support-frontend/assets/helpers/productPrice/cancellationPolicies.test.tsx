@@ -23,8 +23,10 @@ const weekly =
 const paper =
 	'Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper: see more detail here.';
 const weeklyGift = `This subscription does not auto-renew. If you cancel within 14 days of sign-up, you'll receive a full refund and your subscription will stop immediately. To cancel, contact Customer Service.`;
-const promotionWeekly =
+const promotionWeeklyMonthlyQuarterly =
 	'Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here.';
+const promotionWeeklyAnnual =
+	'Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine and within 14 days of your first higher payment: see more detail here.';
 const promotionPaper = `Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here.`;
 const sundayObserver =
 	'Cancel anytime, via your account. Cancel within 14 days of receiving your first issue and receive a full refund. See more about your cooling-off rights in your full pre-contract information here.';
@@ -92,21 +94,21 @@ const policyCases: PolicyCase[] = [
 		'GuardianWeeklyDomestic',
 		'MonthlyPlus',
 		weekly,
-		promotionWeekly,
+		promotionWeeklyMonthlyQuarterly,
 		guardianWeeklyTermsLink,
 	],
 	[
 		'GuardianWeeklyDomestic',
 		'QuarterlyPlus',
 		weekly,
-		promotionWeekly,
+		promotionWeeklyMonthlyQuarterly,
 		guardianWeeklyTermsLink,
 	],
 	[
 		'GuardianWeeklyDomestic',
 		'AnnualPlus',
 		weekly,
-		promotionWeekly,
+		promotionWeeklyAnnual,
 		guardianWeeklyTermsLink,
 	],
 	[
@@ -121,21 +123,21 @@ const policyCases: PolicyCase[] = [
 		'GuardianWeeklyRestOfWorld',
 		'MonthlyPlus',
 		weekly,
-		promotionWeekly,
+		promotionWeeklyMonthlyQuarterly,
 		guardianWeeklyTermsLink,
 	],
 	[
 		'GuardianWeeklyRestOfWorld',
 		'QuarterlyPlus',
 		weekly,
-		promotionWeekly,
+		promotionWeeklyMonthlyQuarterly,
 		guardianWeeklyTermsLink,
 	],
 	[
 		'GuardianWeeklyRestOfWorld',
 		'AnnualPlus',
 		weekly,
-		promotionWeekly,
+		promotionWeeklyAnnual,
 		guardianWeeklyTermsLink,
 	],
 	[
