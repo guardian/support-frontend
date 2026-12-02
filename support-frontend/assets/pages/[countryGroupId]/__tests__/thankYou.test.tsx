@@ -2,6 +2,7 @@ import { storage } from '@guardian/libs';
 import { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import { render, waitFor } from '@testing-library/react';
+import { act } from 'react-dom/test-utils';
 import { useFeatureSwitches } from 'contexts/FeatureSwitchesContext';
 import type * as ProductCatalogFixture from 'fixtures/productCatalogFixture';
 import type { LandingPageVariant } from 'helpers/globalsAndSwitches/landingPageSettings';
@@ -13,6 +14,7 @@ import type * as MParticleConversions from 'helpers/tracking/mparticleConversion
 import {
 	getGtmOrderIdResolver,
 	getThankYouOrder,
+	setThankYouOrder,
 } from '../checkout/helpers/sessionStorage';
 import OnboardingComponent from '../components/onboardingComponent';
 import { ThankYouComponent } from '../components/thankYouComponent';
@@ -70,6 +72,7 @@ jest.mock('helpers/tracking/mparticleConversions', () => ({
 
 jest.mock('../checkout/helpers/sessionStorage', () => ({
 	getThankYouOrder: jest.fn(),
+	setThankYouOrder: jest.fn(),
 	getGtmOrderIdResolver: jest.fn(),
 }));
 
@@ -262,6 +265,119 @@ describe('ThankYou conversion tracking', () => {
 			expect(trackMParticleConversion).not.toHaveBeenCalled();
 		},
 	);
+
+	describe('continuing a pending subscription', () => {
+		const trackingUri = '/support-workers/status?jobId=checkout-job';
+		const pending = {
+			...successfulOrder,
+			status: 'pending' as const,
+			transactionId: undefined,
+			trackingUri,
+		};
+		const originalFetch = global.fetch;
+		const fetchStatus = jest.fn<
+			ReturnType<typeof fetch>,
+			Parameters<typeof fetch>
+		>();
+
+		beforeEach(() => {
+			jest.useFakeTimers();
+			fetchStatus.mockReset();
+			global.fetch = fetchStatus;
+			jest.mocked(getThankYouOrder).mockReturnValue(pending);
+		});
+
+		afterEach(() => {
+			global.fetch = originalFetch;
+			jest.useRealTimers();
+		});
+
+		it.each([
+			{ onboarding: true, native: true },
+			{ onboarding: true, native: false },
+			{ onboarding: false, native: true },
+			{ onboarding: false, native: false },
+		])(
+			'sends one confirmed purchase (onboarding=$onboarding, native=$native)',
+			async ({ onboarding, native }) => {
+				fetchStatus
+					.mockResolvedValueOnce(Response.json({ status: 'pending' }))
+					.mockResolvedValueOnce(
+						Response.json({ status: 'success', transactionId: 'A-S001' }),
+					);
+				jest.mocked(useFeatureSwitches).mockReturnValue({
+					enableThankYouOnboarding: onboarding,
+					enableMParticleConversions: native,
+				} as ReturnType<typeof useFeatureSwitches>);
+				render(
+					<ThankYou
+						supportRegionId={SupportRegionId.UK}
+						appConfig={{ ...appConfig, mParticleConversions: webConfig }}
+						landingPageSettings={landingPageSettings}
+					/>,
+				);
+				await act(() => jest.advanceTimersByTimeAsync(0));
+				expect(successfulContributionConversion).not.toHaveBeenCalled();
+				await act(() => jest.runOnlyPendingTimersAsync());
+				expect(setThankYouOrder).toHaveBeenCalledWith({
+					...pending,
+					status: 'success',
+					transactionId: 'A-S001',
+					trackingUri: undefined,
+				});
+				expect(
+					jest.mocked(successfulContributionConversion).mock.calls,
+				).toEqual([
+					[
+						20,
+						'MONTHLY',
+						'GBP',
+						'Stripe',
+						'SupporterPlus',
+						native ? 'mparticle' : 'gtm',
+						'A-S001',
+					],
+				]);
+				expect(fetchStatus.mock.calls.map(([url]) => url)).toEqual([
+					trackingUri,
+					trackingUri,
+				]);
+			},
+		);
+
+		it('stops polling after a terminal failure', async () => {
+			fetchStatus.mockResolvedValue(Response.json({ status: 'failure' }));
+			renderThankYou();
+			await act(() => jest.advanceTimersByTimeAsync(0));
+			await act(() => jest.runOnlyPendingTimersAsync());
+			expect(setThankYouOrder).toHaveBeenCalledWith({
+				...pending,
+				trackingUri: undefined,
+			});
+			expect(fetchStatus.mock.calls).toHaveLength(1);
+			expect(successfulContributionConversion).not.toHaveBeenCalled();
+			expect(trackMParticleConversion).not.toHaveBeenCalled();
+		});
+
+		it('aborts on unmount and ignores a late successful response', async () => {
+			let finish: ((response: Response) => void) | undefined;
+			fetchStatus.mockReturnValue(
+				new Promise((resolve) => {
+					finish = resolve;
+				}),
+			);
+			const { unmount } = renderThankYou();
+			const signal = fetchStatus.mock.calls[0]?.[1]?.signal;
+			expect(signal?.aborted).toBe(false);
+			unmount();
+			expect(signal?.aborted).toBe(true);
+			finish?.(Response.json({ status: 'success', transactionId: 'late' }));
+			await act(() => jest.advanceTimersByTimeAsync(0));
+			expect(setThankYouOrder).not.toHaveBeenCalled();
+			expect(successfulContributionConversion).not.toHaveBeenCalled();
+			expect(trackMParticleConversion).not.toHaveBeenCalled();
+		});
+	});
 
 	it.each(['PayPal', 'Stripe'] as const)(
 		'tracks only the matching confirmed %s redirect',
