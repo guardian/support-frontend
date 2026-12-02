@@ -1,5 +1,6 @@
 import { BillingPeriod } from '@modules/product/billingPeriod';
 import { render, screen } from '@testing-library/react';
+import dayjs from 'dayjs';
 import type {
 	ActiveProductKey,
 	ActiveRatePlanKey,
@@ -12,6 +13,7 @@ import {
 	getFirstDeliveryDateInclDigitalSubscription,
 	getPromotionExpiryDate,
 	getRenewalTermPolicy,
+	promotionExpiryDateFormat,
 } from './renewalTermPolicies';
 
 type RenewalTestProps = {
@@ -235,12 +237,10 @@ describe('getRenewalTermPolicyCopy', () => {
 				fullPrice,
 				promotion,
 			);
-			const expiryDate = formatUserDate(
-				getPromotionExpiryDate(
-					product,
-					ratePlan,
-					promotion.discount?.durationMonths ?? 0,
-				),
+			const expiryDate = getPromotionExpiryDate(
+				product,
+				ratePlan,
+				promotion.discount?.durationMonths ?? 0,
 			);
 			const deliveryDate = formatUserDate(
 				getFirstDeliveryDateInclDigitalSubscription(
@@ -311,12 +311,10 @@ describe('getRenewalTermPolicyCopy', () => {
 			if (!promotion) {
 				throw new Error(`Missing promotion for SupporterPlus ${ratePlan}`);
 			}
-			const expiryDate = formatUserDate(
-				getPromotionExpiryDate(
-					'SupporterPlus',
-					ratePlan,
-					promotion.discount?.durationMonths ?? 0,
-				),
+			const expiryDate = getPromotionExpiryDate(
+				'SupporterPlus',
+				ratePlan,
+				promotion.discount?.durationMonths ?? 0,
 			);
 			const deliveryDate = formatUserDate(
 				getFirstDeliveryDateInclDigitalSubscription(
@@ -343,23 +341,26 @@ describe('getRenewalTermPolicyCopy', () => {
 		},
 	);
 
+	const formatExpiry = (date: string) =>
+		dayjs(date).format(promotionExpiryDateFormat);
+
 	describe('getPromotionExpiryDate', () => {
-		const startDate = new Date(2026, 11, 1);
-		const sixMonths = new Date(2027, 5, 1);
-		const sixMonthsPlus15days = new Date(2027, 5, 16);
-		const oneYear = new Date(2027, 11, 1);
-		const oneYearPlus15days = new Date(2027, 11, 16);
-		const weeklySixMonths = new Date(2027, 5, 11);
-		const weeklyAnnual = new Date(2027, 11, 11);
-		const homeDeliveryMon = new Date(2027, 5, 4);
-		const homeDeliverySat = new Date(2027, 5, 5);
-		const homeDeliverySun = new Date(2027, 5, 6);
-		const subsCardMon = new Date(2027, 5, 10);
-		const subsCardSat = new Date(2027, 5, 12);
-		const subsCardSun = new Date(2027, 5, 13);
+		const startDate = dayjs('2026-12-01');
+		const sixMonths = formatExpiry('2027-06-01');
+		const sixMonthsPlus15days = formatExpiry('2027-06-16');
+		const oneYear = formatExpiry('2027-12-01');
+		const oneYearPlus15days = formatExpiry('2027-12-16');
+		const weeklySixMonths = formatExpiry('2027-06-11');
+		const weeklyAnnual = formatExpiry('2027-12-11');
+		const homeDeliveryMon = formatExpiry('2027-06-04');
+		const homeDeliverySat = formatExpiry('2027-06-05');
+		const homeDeliverySun = formatExpiry('2027-06-06');
+		const subsCardMon = formatExpiry('2027-06-10');
+		const subsCardSat = formatExpiry('2027-06-12');
+		const subsCardSun = formatExpiry('2027-06-13');
 
 		beforeEach(() => {
-			jest.useFakeTimers().setSystemTime(startDate);
+			jest.useFakeTimers().setSystemTime(startDate.toDate());
 		});
 
 		afterEach(() => {
@@ -406,16 +407,16 @@ describe('getRenewalTermPolicyCopy', () => {
 					ratePlan,
 					promotion.discount?.durationMonths ?? 0,
 				);
-				expect(result).toEqual(promoExpiryDate);
+				expect(result).toBe(promoExpiryDate);
 			},
 		);
 	});
 	describe('getPromotionExpiryDate (month end)', () => {
-		const monthEndDate = new Date(2026, 7, 31);
-		const sixMonths = new Date(2027, 1, 28);
+		const monthEndDate = dayjs('2026-08-31');
+		const sixMonths = formatExpiry('2027-02-28');
 
 		beforeEach(() => {
-			jest.useFakeTimers().setSystemTime(monthEndDate);
+			jest.useFakeTimers().setSystemTime(monthEndDate.toDate());
 		});
 
 		afterEach(() => {
@@ -435,7 +436,7 @@ describe('getRenewalTermPolicyCopy', () => {
 					ratePlan,
 					promotion.discount?.durationMonths ?? 0,
 				);
-				expect(result).toEqual(promoExpiryDate);
+				expect(result).toBe(promoExpiryDate);
 			},
 		);
 	});
