@@ -3,9 +3,10 @@ import { Elements } from '@stripe/react-stripe-js';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '__mocks__/settingsMock';
 import { AbParticipationsProvider } from 'contexts/AbParticipationsContext';
+import { FeatureSwitchesProvider } from 'contexts/FeatureSwitchesContext';
 import { fallBackLandingPageSelection } from 'helpers/abTests/landingPageAbTests';
-import type { PaymentResult } from 'helpers/forms/paymentIntegrations/oneOffContributions';
-import { postOneOffPayPalCreatePaymentRequest } from 'helpers/forms/paymentIntegrations/oneOffContributions';
+import type * as Fetch from 'helpers/async/fetch';
+import { fetchJson } from 'helpers/async/fetch';
 import {
 	clearThankYouOrder,
 	getThankYouOrder,
@@ -13,8 +14,9 @@ import {
 } from '../checkout/helpers/sessionStorage';
 import { OneTimeCheckoutComponent } from './oneTimeCheckoutComponent';
 
-jest.mock('helpers/forms/paymentIntegrations/oneOffContributions', () => ({
-	postOneOffPayPalCreatePaymentRequest: jest.fn(),
+jest.mock('helpers/async/fetch', () => ({
+	...jest.requireActual<typeof Fetch>('helpers/async/fetch'),
+	fetchJson: jest.fn(),
 }));
 
 jest.mock('../checkout/components/PersonalEmailFields', () => ({
@@ -44,32 +46,34 @@ afterEach(() => {
 	clearThankYouOrder();
 });
 
-function submitPayPalCheckout(result: PaymentResult) {
-	jest.mocked(postOneOffPayPalCreatePaymentRequest).mockResolvedValue(result);
+function submitPayPalCheckout(result: Record<string, unknown>) {
+	jest.mocked(fetchJson).mockResolvedValue(result);
 	render(
-		<Elements stripe={null}>
-			<AbParticipationsProvider participations={{}}>
-				<OneTimeCheckoutComponent
-					supportRegionId={SupportRegionId.UK}
-					appConfig={{ ...window.guardian, user: { id: 'supporter', email } }}
-					stripePublicKey="unused"
-					countryId="GB"
-					useStripeExpressCheckout={false}
-					landingPageSettings={fallBackLandingPageSelection}
-					oneTimeCheckoutSettings={{
-						name: 'CONTROL',
-						heading: 'Support just once',
-						subheading: '',
-						amounts: {
-							amounts: [amount],
-							defaultAmount: amount,
-							hideChooseYourAmount: false,
-						},
-					}}
-					userAttributes={{}}
-				/>
-			</AbParticipationsProvider>
-		</Elements>,
+		<FeatureSwitchesProvider>
+			<Elements stripe={null}>
+				<AbParticipationsProvider participations={{}}>
+					<OneTimeCheckoutComponent
+						supportRegionId={SupportRegionId.UK}
+						appConfig={{ ...window.guardian, user: { id: 'supporter', email } }}
+						stripePublicKey="unused"
+						countryId="GB"
+						useStripeExpressCheckout={false}
+						landingPageSettings={fallBackLandingPageSelection}
+						oneTimeCheckoutSettings={{
+							name: 'CONTROL',
+							heading: 'Support just once',
+							subheading: '',
+							amounts: {
+								amounts: [amount],
+								defaultAmount: amount,
+								hideChooseYourAmount: false,
+							},
+						}}
+						userAttributes={{}}
+					/>
+				</AbParticipationsProvider>
+			</Elements>
+		</FeatureSwitchesProvider>,
 	);
 	fireEvent.click(screen.getByRole('radio', { name: 'PayPal' }));
 	fireEvent.click(screen.getByRole('button', { name: /with PayPal/ }));
@@ -78,12 +82,13 @@ function submitPayPalCheckout(result: PaymentResult) {
 it('stores the pending order before redirecting to PayPal for approval', async () => {
 	const approvalUrl = 'https://paypal.example.com/approve';
 	submitPayPalCheckout({
-		type: 'paypal',
-		result: { type: 'success', data: { approvalUrl } },
+		type: 'success',
+		data: { approvalUrl, paymentId: 'pay-123' },
 	});
 
 	await waitFor(() => expect(redirect).toHaveBeenCalledTimes(1));
 	expect(redirect).toHaveBeenCalledWith(approvalUrl, {
+		paymentReference: 'pay-123',
 		firstName: '',
 		email,
 		paymentMethod: 'PayPal',
@@ -100,8 +105,8 @@ it('clears the previous order if PayPal payment creation fails', async () => {
 		status: 'success',
 	});
 	submitPayPalCheckout({
-		type: 'paypal',
-		result: { type: 'error', error: { message: 'Payment unavailable' } },
+		type: 'error',
+		error: { message: 'Payment unavailable' },
 	});
 
 	await screen.findByText('Sorry, something went wrong.');

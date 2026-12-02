@@ -132,7 +132,10 @@ class StripeBackend(
             case "requires_confirmation" =>
               // Used for paypal
               EitherT.fromEither(
-                Right(StripePaymentIntentsApiResponse.RequiresConfirmation(paymentIntent.getClientSecret)),
+                Right(
+                  StripePaymentIntentsApiResponse
+                    .RequiresConfirmation(paymentIntent.getClientSecret, paymentIntent.getId),
+                ),
               )
 
             case "succeeded" =>

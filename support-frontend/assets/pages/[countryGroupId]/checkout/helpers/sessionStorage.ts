@@ -61,6 +61,7 @@ export function clearSourceContext() {
 const orderKey = 'thankYouOrder';
 const OrderSchema = z.object({
 	transactionId: z.string().optional(),
+	paymentReference: z.string().optional(),
 	trackingUri: z.string().optional(),
 	firstName: z.string(),
 	email: z.string(),

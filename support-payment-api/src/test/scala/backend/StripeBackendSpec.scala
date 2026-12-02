@@ -515,6 +515,17 @@ class StripeBackendSpec
           StripePaymentIntentsApiResponse.RequiresAction("a_secret")
       }
 
+      "return the PaymentIntent reference for PayPal approval" in new StripeBackendFixture {
+        when(paymentIntentMock.getStatus).thenReturn("requires_confirmation")
+        when(paymentIntentMock.getId).thenReturn("pi_checkout")
+        when(paymentIntentMock.getClientSecret).thenReturn("confirmation_secret")
+        when(mockStripeService.createPaymentIntent(createPaymentIntent)).thenReturn(paymentServiceIntentResponse)
+        when(mockRecaptchaService.verify(recaptchaToken)).thenReturn(recaptchaServiceSuccess)
+
+        stripeBackend.createPaymentIntent(createPaymentIntent, clientBrowserInfo).futureRight mustBe
+          StripePaymentIntentsApiResponse.RequiresConfirmation("confirmation_secret", "pi_checkout")
+      }
+
       // Helper for recordFailedPayment tests below
       def failWithDeclineCode(fixture: StripeBackendFixture, declineCode: Option[String]): StripeApiError = {
         val error =

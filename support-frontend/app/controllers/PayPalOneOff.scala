@@ -64,14 +64,13 @@ class PayPalOneOff(
     }
   }
 
-  def resultFromPaypalSuccess(success: PayPalSuccess, country: String, thankyou: String)(implicit
-      request: RequestHeader,
+  def resultFromPaypalSuccess(success: PayPalSuccess, country: String, thankyou: String, paymentReference: String)(
+      implicit request: RequestHeader,
   ): Result = {
     logger.info(s"One-off contribution for Paypal payment is successful")
-    val transactionIdQuery = success.transactionId
-      .map(id => s"&transactionId=${java.net.URLEncoder.encode(id, "UTF-8")}")
-      .getOrElse("")
-    val redirect = Redirect(s"/$country/$thankyou?paymentStatus=success$transactionIdQuery")
+    val query = Map("paymentStatus" -> Seq("success"), "paymentReference" -> Seq(paymentReference)) ++
+      success.transactionId.map(id => "transactionId" -> Seq(id))
+    val redirect = Redirect(s"/$country/$thankyou", query)
     success.guestAccountCreationToken.fold {
       logger.info("Redirecting to thank you page without guestAccountCreationToken")
       redirect
@@ -119,7 +118,7 @@ class PayPalOneOff(
 
       paymentAPIService
         .executePaypalPayment(paymentJSON, acquisitionData, email, isTestUser, userAgent, similarProductsConsent)
-        .fold(resultFromPaymentAPIError, success => resultFromPaypalSuccess(success, country, thankyou))
+        .fold(resultFromPaymentAPIError, success => resultFromPaypalSuccess(success, country, thankyou, paymentId))
     }
 
   def stripeReturnURL(
@@ -163,7 +162,10 @@ class PayPalOneOff(
             userAgent,
             similarProductsConsent,
           )
-          .fold(resultFromPaymentAPIError, success => resultFromPaypalSuccess(success, country, "thank-you"))
+          .fold(
+            resultFromPaymentAPIError,
+            success => resultFromPaypalSuccess(success, country, "thank-you", payment_intent),
+          )
       }
     }
 }

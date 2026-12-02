@@ -259,6 +259,55 @@ describe('ThankYou conversion tracking', () => {
 		},
 	);
 
+	it.each(['PayPal', 'Stripe'] as const)(
+		'tracks only the matching confirmed %s redirect',
+		(paymentMethod) => {
+			const pending = {
+				...successfulOrder,
+				status: 'pending' as const,
+				transactionId: undefined,
+				paymentMethod,
+				paymentReference: 'attempt-b',
+				finalAmount: 35,
+			};
+			jest.mocked(getThankYouOrder).mockReturnValue(pending);
+			jest.mocked(useFeatureSwitches).mockReturnValue({
+				enableMParticleConversions: true,
+			} as ReturnType<typeof useFeatureSwitches>);
+			for (const query of [
+				'paymentStatus=success&paymentReference=attempt-a&transactionId=old',
+				'paymentStatus=success&transactionId=old',
+				'transactionId=old',
+				'paymentStatus=failure&paymentReference=attempt-b&transactionId=old',
+			]) {
+				window.history.replaceState({}, '', '/?' + query);
+				renderThankYou().unmount();
+				expect(successfulContributionConversion).not.toHaveBeenCalled();
+				expect(trackMParticleConversion).not.toHaveBeenCalled();
+			}
+			window.history.replaceState(
+				{},
+				'',
+				'/?paymentStatus=success&paymentReference=attempt-b&transactionId=confirmed-b',
+			);
+			render(
+				<ThankYou
+					supportRegionId={SupportRegionId.UK}
+					appConfig={{ ...appConfig, mParticleConversions: webConfig }}
+					landingPageSettings={landingPageSettings}
+				/>,
+			);
+			expect(
+				jest.mocked(trackMParticleConversion).mock.calls[0]?.[1](),
+			).toMatchObject({
+				orderId: 'confirmed-b',
+				email: pending.email,
+				value: 35,
+				paymentMethod,
+			});
+		},
+	);
+
 	it('uses the GTM conversion route when mParticle consent is denied', () => {
 		jest
 			.mocked(trackMParticleConversion)

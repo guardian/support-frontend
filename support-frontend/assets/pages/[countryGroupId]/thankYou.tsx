@@ -75,12 +75,18 @@ function ThankYouConversionTracking({
 	const email = order?.email;
 	const queryTransactionId = getQueryParameter('transactionId');
 	const paymentStatus = getQueryParameter('paymentStatus');
-	const transactionId =
-		order?.transactionId ?? (queryTransactionId || undefined);
-	const hasSuccessfulOrder =
-		order?.status === 'success' ||
-		((paymentStatus === 'success' || Boolean(queryTransactionId)) &&
-			!order?.trackingUri);
+	const paymentReference = getQueryParameter('paymentReference');
+	const isPaymentReturn = Boolean(
+		paymentStatus || paymentReference || queryTransactionId,
+	);
+	const hasSuccessfulOrder = isPaymentReturn
+		? paymentStatus === 'success' &&
+		  Boolean(paymentReference) &&
+		  paymentReference === order?.paymentReference
+		: order?.status === 'success';
+	const transactionId = isPaymentReturn
+		? queryTransactionId || undefined
+		: order?.transactionId;
 	const conversionValue = order?.finalAmount ?? payment.finalAmount;
 	const paymentMethod =
 		order?.paymentMethod === 'StripeExpressCheckoutElement'

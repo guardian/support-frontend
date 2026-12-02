@@ -655,7 +655,16 @@ export function OneTimeCheckoutComponent({
 
 				const handlePaypal = (
 					clientSecret: string,
+					paymentReference?: string,
 				): Promise<{ error: StripeError }> => {
+					setThankYouOrder({
+						firstName: '',
+						email,
+						paymentMethod,
+						paymentReference,
+						status: 'pending',
+						finalAmount,
+					});
 					trackComponentLoad('stripe-Paypal');
 					return stripe.confirmPayment({
 						elements,
@@ -732,13 +741,6 @@ export function OneTimeCheckoutComponent({
 							'acquisition_data',
 							encodeURIComponent(JSON.stringify(stripeData.acquisitionData)),
 						);
-						setThankYouOrder({
-							firstName: '',
-							email: email,
-							paymentMethod: paymentMethod,
-							status: 'pending',
-							finalAmount,
-						});
 
 						// If we successfully create a Payment Intent then this call will redirect to the paypal confirmation page.
 						// In this case paymentResult will not be set and it will not continue past this point.
@@ -771,6 +773,11 @@ export function OneTimeCheckoutComponent({
 				);
 				if (nextStepRoute) {
 					setThankYouOrder({
+						paymentReference:
+							paymentResult.type === 'paypal' &&
+							paymentResult.result.type === 'success'
+								? paymentResult.result.data.paymentId
+								: undefined,
 						transactionId:
 							paymentResult.type === 'stripe'
 								? paymentResult.result.transactionId ?? undefined
