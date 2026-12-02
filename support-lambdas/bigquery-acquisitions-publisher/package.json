@@ -4,12 +4,13 @@
 	"main": "index.js",
 	"license": "MIT",
 	"scripts": {
-		"tsc": "tsc --noEmit",
+		"typecheck": "tsc --noEmit",
 		"test": "vitest --run",
 		"test-watch": "vitest",
 		"build": "node esbuild.config.mjs",
 		"prettier": "prettier --check typescript/*.ts",
-		"lint": "eslint **/*.ts"
+		"lint": "eslint **/*.ts",
+		"lint:fix": "eslint --fix **/*.ts"
 	},
 	"devDependencies": {
 		"@guardian/prettier": "8.0.1",
