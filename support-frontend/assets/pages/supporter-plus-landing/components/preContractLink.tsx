@@ -1,7 +1,11 @@
 import { css } from '@emotion/react';
 import { neutral, space } from '@guardian/source/foundations';
 import { observerLinks, preContractLinks } from 'helpers/legal';
-import type { ActiveProductKey } from 'helpers/productCatalog';
+import type {
+	ActiveProductKey,
+	ActiveRatePlanKey,
+} from 'helpers/productCatalog';
+import { isObserverProduct } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
 
 const preContractLinkStyle = css`
 	border-top: 1px solid ${neutral[73]};
@@ -23,24 +27,22 @@ const preContractLinkByProduct = {
 
 export function getPreContractLinkByProduct(
 	productKey: ActiveProductKey,
-	isObserver: boolean,
+	ratePlanKey: ActiveRatePlanKey,
 ): string | undefined {
-	if (isObserver) {
-		return observerLinks.PRE_CONTRACT;
-	}
-	return preContractLinkByProduct[productKey];
-}
-
-interface PreContractLinkProps {
-	productKey: ActiveProductKey;
-	isObserver: boolean;
+	return isObserverProduct(productKey, ratePlanKey)
+		? observerLinks.PRE_CONTRACT
+		: preContractLinkByProduct[productKey];
 }
 
 export default function PreContractLink({
 	productKey,
-	isObserver,
-}: PreContractLinkProps): JSX.Element | null {
-	const preContractLink = getPreContractLinkByProduct(productKey, isObserver);
+	ratePlanKey,
+}: {
+	productKey: ActiveProductKey;
+	ratePlanKey: ActiveRatePlanKey;
+}): JSX.Element | null {
+	const isObserver = isObserverProduct(productKey, ratePlanKey);
+	const preContractLink = getPreContractLinkByProduct(productKey, ratePlanKey);
 
 	if (!preContractLink) {
 		return null;

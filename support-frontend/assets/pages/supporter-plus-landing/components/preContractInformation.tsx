@@ -80,7 +80,7 @@ export function PreContractInformation({
 					<PriceRisePolicy productKey={productKey} ratePlanKey={ratePlanKey} />
 				</>
 			)}
-			<PreContractLink productKey={productKey} isObserver={isObserver} />
+			<PreContractLink productKey={productKey} ratePlanKey={ratePlanKey} />
 		</div>
 	);
 }
