@@ -38,6 +38,7 @@ function setup() {
 		setConsent: jest.fn(),
 		setOptOut: jest.fn(),
 		preparePurchase: jest.fn(),
+		hasActiveGoogleAdsKit: jest.fn(() => true),
 		logPurchase: jest.fn(),
 		upload: jest.fn(),
 	};
@@ -132,6 +133,30 @@ describe('mParticle conversions', () => {
 			expect(sdk.upload).toHaveBeenCalledTimes(1);
 		},
 	);
+
+	it('keeps GTM ownership when the SDK becomes ready without the Ads kit', async () => {
+		const { tracker, sdk, consent } = setup();
+		sdk.hasActiveGoogleAdsKit.mockReturnValue(false);
+		const onRouteSelected = jest.fn();
+		tracker.trackMParticleConversion(config, () => purchase, onRouteSelected);
+		consent(true);
+		await flushDispatchPromises();
+		expect(onRouteSelected.mock.calls).toEqual([['gtm']]);
+		expect(sdk.logPurchase).not.toHaveBeenCalled();
+	});
+
+	it('checks the kit after consent activates its destination', async () => {
+		const { tracker, sdk, consent } = setup();
+		sdk.hasActiveGoogleAdsKit.mockImplementation(
+			() => sdk.setConsent.mock.calls.length > 0,
+		);
+		const onRouteSelected = jest.fn();
+		tracker.trackMParticleConversion(config, () => purchase, onRouteSelected);
+		consent(true);
+		await flushDispatchPromises();
+		expect(onRouteSelected.mock.calls).toEqual([['mparticle']]);
+		expect(sdk.logPurchase).toHaveBeenCalledWith(purchase);
+	});
 
 	it('waits for permission and sends one purchase across remounts', async () => {
 		const { tracker, loader, sdk, consent } = setup();

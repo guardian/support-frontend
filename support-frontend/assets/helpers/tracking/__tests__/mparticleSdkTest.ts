@@ -12,6 +12,7 @@ const mockUser = {
 const mockProduct = { Name: 'SupporterPlus', Sku: 'SupporterPlus', Price: 6 };
 const mockTransaction = { Id: 'purchase-123', Revenue: 6 };
 const mockSdk = {
+	_getActiveForwarders: jest.fn(),
 	init: jest.fn<void, [string, SDKInitConfig]>(),
 	ready: jest.fn<void, [() => void]>(),
 	setOptOut: jest.fn(),
@@ -65,6 +66,20 @@ describe('mParticle SDK adapter', () => {
 
 	afterEach(() => {
 		jest.useRealTimers();
+	});
+
+	it('requires the initialized Google Ads kit among the active destinations', () => {
+		mockSdk._getActiveForwarders.mockReturnValue([]);
+		expect(adapter.hasActiveGoogleAdsKit()).toBe(false);
+		mockSdk._getActiveForwarders.mockReturnValue([
+			{ id: 1, initialized: true },
+			{ id: 82, initialized: false },
+		]);
+		expect(adapter.hasActiveGoogleAdsKit()).toBe(false);
+		mockSdk._getActiveForwarders.mockReturnValue([
+			{ id: 82, initialized: true },
+		]);
+		expect(adapter.hasActiveGoogleAdsKit()).toBe(true);
 	});
 
 	it('loads the packages without initializing or registering the kit', () => {

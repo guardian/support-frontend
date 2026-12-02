@@ -23,6 +23,7 @@ export type Purchase = {
 };
 
 export type MParticleSdk = {
+	hasActiveGoogleAdsKit: () => boolean;
 	initialize: (config: MParticleSdkConfig) => Promise<void>;
 	setConsent: (granted: boolean) => void;
 	setOptOut: (isOptingOut: boolean) => void;
@@ -45,7 +46,12 @@ type TransactionAttributes = { Id: string | number; Revenue?: string | number };
 // types. Keep that incomplete part of the package boundary explicitly typed.
 type RuntimeSdk = Pick<
 	MParticleWebSDK,
-	'init' | 'ready' | 'setOptOut' | 'upload' | 'ProductActionType'
+	| 'init'
+	| 'ready'
+	| 'setOptOut'
+	| 'upload'
+	| 'ProductActionType'
+	| '_getActiveForwarders'
 > & {
 	Identity: { getCurrentUser: () => ConsentUser | null };
 	Consent: {
@@ -103,7 +109,15 @@ export async function loadMParticleSdk(): Promise<MParticleSdk> {
 		preparedPurchases.set(purchase, { product, transaction });
 	};
 
+	// The Google Ads kit registers as module 82 in the pinned Web SDK.
+	const googleAdsModuleId = 82;
 	return {
+		hasActiveGoogleAdsKit: () =>
+			sdk
+				._getActiveForwarders()
+				.some(
+					(kit) => kit.id === googleAdsModuleId && kit.initialized === true,
+				),
 		initialize: ({ apiKey, isDevelopmentMode }) =>
 			new Promise<void>((resolve, reject) => {
 				let failed = false;

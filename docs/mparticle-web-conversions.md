@@ -4,7 +4,7 @@ The shared generic checkout thank-you tracker can send purchases through the mPa
 
 The browser sends the commerce event to mParticle and the Google Ads Kit sends the conversion to Google. Native forwarding appears in mParticle's dashboard. Posting an event with curl does not execute this browser kit. See the [mParticle Google Ads web integration](https://docs.mparticle.com/integrations/google-ads/event/#web-integration).
 
-`SuccessfulConversion` uses `googleAdsConversionSource: 'mparticle'` for the native route and `'gtm'` for the GTM route. Other GTM consumers remain available when GTM consent allows them. The exception in GTM suppresses the GTM Google Ads conversion after Support Frontend commits to the native route. GTM can take over before native dispatch starts. After that point, a retry could count the purchase twice.
+`SuccessfulConversion` uses `googleAdsConversionSource: 'mparticle'` for the native route and `'gtm'` for the GTM route. Other GTM consumers remain available when GTM consent allows them. The exception in GTM suppresses the GTM Google Ads conversion after Support Frontend commits to the native route. GTM can take over before native dispatch starts, including when the SDK becomes ready without an active Google Ads kit. After that point, a retry could count the purchase twice.
 
 **Configure the destinations before enabling the switch**
 

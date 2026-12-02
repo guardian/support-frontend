@@ -176,6 +176,10 @@ async function dispatch(): Promise<void> {
 		sdk.preparePurchase(purchase);
 		sdk.setOptOut(false);
 		sdk.setConsent(true);
+		if (!sdk.hasActiveGoogleAdsKit()) {
+			selectGtmRoute(conversion, true, true);
+			return;
+		}
 		pending = undefined;
 		// Once the native event is committed, a thrown error cannot prove it was not sent.
 		if (conversion.orderId) {
