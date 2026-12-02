@@ -10,7 +10,10 @@ import { productCatalog } from 'helpers/productCatalog';
 import { successfulContributionConversion } from 'helpers/tracking/googleTagManager';
 import { trackMParticleConversion } from 'helpers/tracking/mparticleConversions';
 import type * as MParticleConversions from 'helpers/tracking/mparticleConversions';
-import { getThankYouOrder } from '../checkout/helpers/sessionStorage';
+import {
+	getGtmOrderIdResolver,
+	getThankYouOrder,
+} from '../checkout/helpers/sessionStorage';
 import OnboardingComponent from '../components/onboardingComponent';
 import { ThankYouComponent } from '../components/thankYouComponent';
 import { ThankYou } from '../thankYou';
@@ -67,6 +70,7 @@ jest.mock('helpers/tracking/mparticleConversions', () => ({
 
 jest.mock('../checkout/helpers/sessionStorage', () => ({
 	getThankYouOrder: jest.fn(),
+	getGtmOrderIdResolver: jest.fn(),
 }));
 
 jest.mock('../components/onboardingComponent', () => ({
@@ -307,6 +311,26 @@ describe('ThankYou conversion tracking', () => {
 			});
 		},
 	);
+
+	it('sends an ID-less confirmed purchase only to GTM with a deferred purchase ID', () => {
+		const resolveId = jest.fn(() => 'legacy-order');
+		jest.mocked(getGtmOrderIdResolver).mockReturnValue(resolveId);
+		jest
+			.mocked(getThankYouOrder)
+			.mockReturnValue({ ...successfulOrder, transactionId: undefined });
+		renderThankYou();
+		expect(successfulContributionConversion).toHaveBeenCalledWith(
+			20,
+			'MONTHLY',
+			'GBP',
+			'Stripe',
+			'SupporterPlus',
+			'gtm',
+			resolveId,
+		);
+		expect(resolveId).not.toHaveBeenCalled();
+		expect(trackMParticleConversion).not.toHaveBeenCalled();
+	});
 
 	it('uses the GTM conversion route when mParticle consent is denied', () => {
 		jest

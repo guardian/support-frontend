@@ -61,6 +61,7 @@ export function clearSourceContext() {
 const orderKey = 'thankYouOrder';
 const OrderSchema = z.object({
 	transactionId: z.string().optional(),
+	gtmOrderId: z.string().optional(),
 	paymentReference: z.string().optional(),
 	trackingUri: z.string().optional(),
 	firstName: z.string(),
@@ -94,13 +95,42 @@ const OrderSchema = z.object({
 		.optional(),
 });
 type OrderSchemaType = z.infer<typeof OrderSchema>;
+let currentPurchase: { gtmOrderId?: string } = {};
+
 export function setThankYouOrder(order: OrderSchemaType) {
 	storage.session.set(orderKey, order);
+	currentPurchase = {};
 }
 export function clearThankYouOrder() {
 	storage.session.remove(orderKey);
+	currentPurchase = {};
 }
 export function getThankYouOrder(): OrderSchemaType | undefined {
 	const parsedOrder = OrderSchema.safeParse(storage.session.get(orderKey));
 	return parsedOrder.success ? parsedOrder.data : undefined;
+}
+
+// GTM can grant consent after another checkout has replaced this receipt.
+export function getGtmOrderIdResolver(order: OrderSchemaType): () => string {
+	const purchase = currentPurchase;
+	return () => {
+		if (!purchase.gtmOrderId) {
+			purchase.gtmOrderId =
+				order.gtmOrderId ??
+				Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+					byte.toString(16).padStart(2, '0'),
+				).join('');
+			if (
+				!order.gtmOrderId &&
+				purchase === currentPurchase &&
+				JSON.stringify(getThankYouOrder()) === JSON.stringify(order)
+			) {
+				storage.session.set(orderKey, {
+					...order,
+					gtmOrderId: purchase.gtmOrderId,
+				});
+			}
+		}
+		return purchase.gtmOrderId;
+	};
 }

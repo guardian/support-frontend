@@ -34,6 +34,7 @@ import type { LandingPageVariant } from '../../helpers/globalsAndSwitches/landin
 import { setHideSupportMessaginCookie } from '../../helpers/storage/contributionsCookies';
 import { getSupportRegionIdConfig } from '../supportRegionConfig';
 import {
+	getGtmOrderIdResolver,
 	getThankYouOrder,
 	setThankYouOrder,
 } from './checkout/helpers/sessionStorage';
@@ -180,7 +181,7 @@ function ThankYouConversionTracking({
 	}, [order]);
 
 	useEffect(() => {
-		if (!hasSuccessfulOrder) {
+		if (!hasSuccessfulOrder || !order) {
 			return undefined;
 		}
 		const sendSuccessfulConversionToGtm = (source?: 'gtm' | 'mparticle') => {
@@ -195,7 +196,7 @@ function ThankYouConversionTracking({
 			successfulContributionConversion(
 				...conversionData,
 				source ?? 'gtm',
-				transactionId,
+				transactionId ?? getGtmOrderIdResolver(order),
 			);
 		};
 		if (!transactionId) {

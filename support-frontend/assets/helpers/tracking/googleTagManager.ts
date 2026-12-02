@@ -16,7 +16,7 @@ type ConversionData = {
 	contributionType: ContributionType;
 	productType: ActiveProductKey;
 	googleAdsConversionSource: 'gtm' | 'mparticle';
-	orderId?: string;
+	orderId?: string | (() => string);
 };
 
 // these values match the keys used by @guardian/consent-management-platform
@@ -109,6 +109,9 @@ function getData(
 		return {
 			...commonData,
 			...conversionData,
+			...(typeof conversionData.orderId === 'function' && {
+				orderId: conversionData.orderId(),
+			}),
 		};
 	}
 
@@ -133,6 +136,9 @@ function sendData(event: EventType, conversionData?: ConversionData) {
 }
 
 function processQueues() {
+	if (!userConsentsToGTM) {
+		return;
+	}
 	while (googleAnalyticsEventQueue.length > 0) {
 		const queuedEvent = googleAnalyticsEventQueue.shift();
 		queuedEvent?.();
@@ -229,7 +235,7 @@ function successfulContributionConversion(
 	paymentMethod: PaymentMethod,
 	productKey: ActiveProductKey,
 	googleAdsConversionSource: 'gtm' | 'mparticle' = 'gtm',
-	orderId?: string,
+	orderId?: string | (() => string),
 ): void {
 	const contributionConversionData: ConversionData = {
 		value: amount,

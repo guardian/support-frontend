@@ -107,6 +107,26 @@ describe('googleTagManager', () => {
 			),
 		).toHaveLength(1);
 
+		updateConsent?.({});
+		const fallbackId = jest.fn(() => 'purchase-fallback');
+		successfulContributionConversion(
+			7,
+			'ONE_OFF',
+			'GBP',
+			DirectDebit,
+			'Contribution',
+			'gtm',
+			fallbackId,
+		);
+		script?.onload?.(new Event('load'));
+		expect(fallbackId).not.toHaveBeenCalled();
+		updateConsent?.({ 'google-tag-manager': true });
+		expect(window.googleTagManagerDataLayer?.at(-1)).toMatchObject({
+			event: 'SuccessfulConversion',
+			value: 7,
+			orderId: 'purchase-fallback',
+		});
+
 		const transactionId = 'ch_123';
 
 		successfulContributionConversion(

@@ -54,7 +54,7 @@ The native route waits for permission for both the `mparticle` and `remarketing`
 
 The checkout email is included as an event attribute so it is visible alongside the purchase in Live Stream; it is not used to set or alias an mParticle user identity. The SDK still collects browser/device/session and page URL metadata and may reuse an identity already persisted by an earlier SDK session. Use a fresh browser profile when validating anonymous behaviour. Do not treat this as a promise that the SDK transmits no personal data.
 
-The thank-you page uses the transaction identifier returned by the payment backend as `orderId` in both the Web SDK and GTM `SuccessfulConversion` data layer. This is the same identifier used by the acquisition publisher for that checkout, so consumers can match the browser and server events without a separate client-generated ID. A confirmed Stripe or PayPal payment returns its payment identifier; a recurring checkout returns its Zuora subscription number.
+The thank-you page uses the transaction identifier returned by the payment backend as `orderId` in both the Web SDK and GTM `SuccessfulConversion` data layer. This is the same identifier used by the acquisition publisher for that checkout, so consumers can match the browser and server events without a separate client-generated ID. For a confirmed checkout without a backend ID, only GTM handles the purchase. With consent, GTM assigns an ID to the stored order and reuses it on reload. A confirmed Stripe or PayPal payment returns its payment identifier; a recurring checkout returns its Zuora subscription number.
 
 **Validate using local or CODE test checkout**
 
