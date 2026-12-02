@@ -40,7 +40,7 @@ export function OrderSummaryTsAndCs({
 	thresholdAmount = 0,
 	deliveryDate,
 }: OrderSummaryTsAndCsProps): JSX.Element {
-	const { isPrintDmcc } = useDmccLayout(productKey);
+	const { isPrintDmcc } = useDmccLayout(productKey, ratePlanKey);
 	const billingPeriod = ratePlanToBillingPeriod(ratePlanKey);
 	const periodNoun = getBillingPeriodNoun(billingPeriod);
 	// Display for AUS Students who are on a subscription basis
