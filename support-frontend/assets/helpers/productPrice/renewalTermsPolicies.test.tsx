@@ -151,17 +151,14 @@ describe('getRenewalTermPolicyCopy', () => {
 		['HomeDelivery', 'SixdayPlus', printMonthly],
 		['HomeDelivery', 'WeekendPlus', printMonthly],
 		['HomeDelivery', 'SaturdayPlus', printMonthly],
-		['HomeDelivery', 'Sunday', printMonthly],
 		['NationalDelivery', 'EverydayPlus', printMonthly],
 		['NationalDelivery', 'SixdayPlus', printMonthly],
 		['NationalDelivery', 'WeekendPlus', printMonthly],
 		['NationalDelivery', 'SaturdayPlus', printMonthly],
-		['NationalDelivery', 'Sunday', printMonthly],
 		['SubscriptionCard', 'EverydayPlus', printMonthly],
 		['SubscriptionCard', 'SixdayPlus', printMonthly],
 		['SubscriptionCard', 'WeekendPlus', printMonthly],
 		['SubscriptionCard', 'SaturdayPlus', printMonthly],
-		['SubscriptionCard', 'Sunday', printMonthly],
 	] as const)(
 		'renewal term for product:%s ratePlan:%s',
 		(product, ratePlan, policy) => {
@@ -204,17 +201,14 @@ describe('getRenewalTermPolicyCopy', () => {
 		['HomeDelivery', 'SixdayPlus', promoPrintMonthly],
 		['HomeDelivery', 'WeekendPlus', promoPrintMonthly],
 		['HomeDelivery', 'SaturdayPlus', promoPrintMonthly],
-		['HomeDelivery', 'Sunday', promoPrintMonthly],
 		['NationalDelivery', 'EverydayPlus', promoPrintMonthly],
 		['NationalDelivery', 'SixdayPlus', promoPrintMonthly],
 		['NationalDelivery', 'WeekendPlus', promoPrintMonthly],
 		['NationalDelivery', 'SaturdayPlus', promoPrintMonthly],
-		['NationalDelivery', 'Sunday', promoPrintMonthly],
 		['SubscriptionCard', 'EverydayPlus', promoPrintMonthly],
 		['SubscriptionCard', 'SixdayPlus', promoPrintMonthly],
 		['SubscriptionCard', 'WeekendPlus', promoPrintMonthly],
 		['SubscriptionCard', 'SaturdayPlus', promoPrintMonthly],
-		['SubscriptionCard', 'Sunday', promoPrintMonthly],
 	] as const)(
 		'promotional renewal term for product:%s ratePlan:%s',
 		(product, ratePlan, policy) => {
@@ -260,6 +254,9 @@ describe('getRenewalTermPolicyCopy', () => {
 		['GuardianWeeklyDomestic', 'OneYearGift'],
 		['GuardianWeeklyRestOfWorld', 'ThreeMonthGift'],
 		['GuardianWeeklyRestOfWorld', 'OneYearGift'],
+		['HomeDelivery', 'Sunday'],
+		['NationalDelivery', 'Sunday'],
+		['SubscriptionCard', 'Sunday'],
 	] as const)(
 		'returns renewal term undefined for unsupported productKey:%s with ratePlan:%s',
 		(product, ratePlan) => {
@@ -276,6 +273,9 @@ describe('getRenewalTermPolicyCopy', () => {
 		['GuardianWeeklyDomestic', 'OneYearGift'],
 		['GuardianWeeklyRestOfWorld', 'ThreeMonthGift'],
 		['GuardianWeeklyRestOfWorld', 'OneYearGift'],
+		['HomeDelivery', 'Sunday'],
+		['NationalDelivery', 'Sunday'],
+		['SubscriptionCard', 'Sunday'],
 	] as const)(
 		'returns renewal term undefined for unsupported promotional productKey:%s with ratePlan:%s',
 		(product, ratePlan) => {

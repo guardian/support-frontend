@@ -3,7 +3,6 @@ import {
 	digitalPlusTermsLink,
 	guardianAdLiteTermsLink,
 	guardianWeeklyTermsLink,
-	observerLinks,
 	paperTermsLink,
 	supporterPlusTermsLink,
 } from 'helpers/legal';
@@ -28,10 +27,6 @@ const promotionWeeklyMonthlyQuarterly =
 const promotionWeeklyAnnual =
 	'Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine and within 14 days of your first higher payment: see more detail here.';
 const promotionPaper = `Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here.`;
-const sundayDelivery =
-	'Cancel anytime, via your account. Cancel within 14 days of receiving your first issue and receive a full refund. See more about your cooling-off rights in your full pre-contract information here.';
-const sundaySubscriptionCard =
-	'Cancel anytime, via your account. Cancel within 14 days of receiving your subscription card and receive a full refund. See more about your cooling-off rights in your full pre-contract information here.';
 
 type PolicyCase = readonly [
 	product: ActiveProductKey,
@@ -158,35 +153,14 @@ const policyCases: PolicyCase[] = [
 	['HomeDelivery', 'SixdayPlus', paper, promotionPaper, paperTermsLink],
 	['HomeDelivery', 'WeekendPlus', paper, promotionPaper, paperTermsLink],
 	['HomeDelivery', 'SaturdayPlus', paper, promotionPaper, paperTermsLink],
-	[
-		'HomeDelivery',
-		'Sunday',
-		sundayDelivery,
-		sundayDelivery,
-		observerLinks.TERMS,
-	],
 	['NationalDelivery', 'EverydayPlus', paper, promotionPaper, paperTermsLink],
 	['NationalDelivery', 'SixdayPlus', paper, promotionPaper, paperTermsLink],
 	['NationalDelivery', 'WeekendPlus', paper, promotionPaper, paperTermsLink],
 	['NationalDelivery', 'SaturdayPlus', paper, promotionPaper, paperTermsLink],
-	[
-		'NationalDelivery',
-		'Sunday',
-		sundayDelivery,
-		sundayDelivery,
-		observerLinks.TERMS,
-	],
 	['SubscriptionCard', 'EverydayPlus', paper, promotionPaper, paperTermsLink],
 	['SubscriptionCard', 'SixdayPlus', paper, promotionPaper, paperTermsLink],
 	['SubscriptionCard', 'WeekendPlus', paper, promotionPaper, paperTermsLink],
 	['SubscriptionCard', 'SaturdayPlus', paper, promotionPaper, paperTermsLink],
-	[
-		'SubscriptionCard',
-		'Sunday',
-		sundaySubscriptionCard,
-		sundaySubscriptionCard,
-		observerLinks.TERMS,
-	],
 ];
 
 const expectPolicy = (
