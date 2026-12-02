@@ -67,7 +67,7 @@ const studentAnnual = (
 		{getTerms('Terms', productKey, ratePlanKey)}.
 	</>
 );
-const weekly = (
+const guardianWeekly = (
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
 ): JSX.Element => (
@@ -88,7 +88,7 @@ const paperMonthly = (
 		.
 	</>
 );
-const weeklyGift = (): JSX.Element => (
+const guardianWeeklyGift = (): JSX.Element => (
 	<>
 		This subscription does not auto-renew. If you cancel within 14 days of
 		sign-up, you'll receive a full refund and your subscription will stop
@@ -97,7 +97,7 @@ const weeklyGift = (): JSX.Element => (
 	</>
 );
 
-const promotionWeeklyMonthlyQuarterly = (
+const promotionGuardianWeeklyMonthlyQuarterly = (
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
 ): JSX.Element => {
@@ -110,7 +110,7 @@ const promotionWeeklyMonthlyQuarterly = (
 		</>
 	);
 };
-const promotionWeeklyAnnual = (
+const promotionGuardianWeeklyAnnual = (
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
 ): JSX.Element => {
@@ -174,18 +174,18 @@ const getCancellation = (
 			Annual: digitalMonthlyAnnual(productKey, ratePlanKey),
 		},
 		GuardianWeeklyDomestic: {
-			MonthlyPlus: weekly(productKey, ratePlanKey),
-			QuarterlyPlus: weekly(productKey, ratePlanKey),
-			AnnualPlus: weekly(productKey, ratePlanKey),
-			ThreeMonthGift: weeklyGift(),
-			OneYearGift: weeklyGift(),
+			MonthlyPlus: guardianWeekly(productKey, ratePlanKey),
+			QuarterlyPlus: guardianWeekly(productKey, ratePlanKey),
+			AnnualPlus: guardianWeekly(productKey, ratePlanKey),
+			ThreeMonthGift: guardianWeeklyGift(),
+			OneYearGift: guardianWeeklyGift(),
 		},
 		GuardianWeeklyRestOfWorld: {
-			MonthlyPlus: weekly(productKey, ratePlanKey),
-			QuarterlyPlus: weekly(productKey, ratePlanKey),
-			AnnualPlus: weekly(productKey, ratePlanKey),
-			ThreeMonthGift: weeklyGift(),
-			OneYearGift: weeklyGift(),
+			MonthlyPlus: guardianWeekly(productKey, ratePlanKey),
+			QuarterlyPlus: guardianWeekly(productKey, ratePlanKey),
+			AnnualPlus: guardianWeekly(productKey, ratePlanKey),
+			ThreeMonthGift: guardianWeeklyGift(),
+			OneYearGift: guardianWeeklyGift(),
 		},
 		SubscriptionCard: {
 			EverydayPlus: paperMonthly(productKey, ratePlanKey),
@@ -232,18 +232,30 @@ const promotionalCancellation = (
 			Annual: digitalMonthlyAnnual(productKey, ratePlanKey),
 		},
 		GuardianWeeklyDomestic: {
-			MonthlyPlus: promotionWeeklyMonthlyQuarterly(productKey, ratePlanKey),
-			QuarterlyPlus: promotionWeeklyMonthlyQuarterly(productKey, ratePlanKey),
-			AnnualPlus: promotionWeeklyAnnual(productKey, ratePlanKey),
-			ThreeMonthGift: weeklyGift(),
-			OneYearGift: weeklyGift(),
+			MonthlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
+				productKey,
+				ratePlanKey,
+			),
+			QuarterlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
+				productKey,
+				ratePlanKey,
+			),
+			AnnualPlus: promotionGuardianWeeklyAnnual(productKey, ratePlanKey),
+			ThreeMonthGift: guardianWeeklyGift(),
+			OneYearGift: guardianWeeklyGift(),
 		},
 		GuardianWeeklyRestOfWorld: {
-			MonthlyPlus: promotionWeeklyMonthlyQuarterly(productKey, ratePlanKey),
-			QuarterlyPlus: promotionWeeklyMonthlyQuarterly(productKey, ratePlanKey),
-			AnnualPlus: promotionWeeklyAnnual(productKey, ratePlanKey),
-			ThreeMonthGift: weeklyGift(),
-			OneYearGift: weeklyGift(),
+			MonthlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
+				productKey,
+				ratePlanKey,
+			),
+			QuarterlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
+				productKey,
+				ratePlanKey,
+			),
+			AnnualPlus: promotionGuardianWeeklyAnnual(productKey, ratePlanKey),
+			ThreeMonthGift: guardianWeeklyGift(),
+			OneYearGift: guardianWeeklyGift(),
 		},
 		SubscriptionCard: {
 			EverydayPlus: promotionPaper(productKey, ratePlanKey),
