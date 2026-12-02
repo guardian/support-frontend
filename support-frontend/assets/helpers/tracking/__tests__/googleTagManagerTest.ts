@@ -57,6 +57,7 @@ describe('googleTagManager', () => {
 		).toBeNull();
 
 		updateConsent?.({ 'google-tag-manager': true });
+		updateConsent?.({ 'google-tag-manager': true });
 		expect(window.googleTagManagerDataLayer).not.toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({ event: 'SuccessfulConversion' }),
@@ -67,8 +68,14 @@ describe('googleTagManager', () => {
 			'script[src*="googletagmanager.com/gtm.js"]',
 		);
 		expect(script).not.toBeNull();
-		// Simulate script readiness without loading GTM.
+		updateConsent?.({});
 		script?.onload?.(new Event('load'));
+		expect(window.googleTagManagerDataLayer).not.toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({ event: 'SuccessfulConversion' }),
+			]),
+		);
+		updateConsent?.({ 'google-tag-manager': true });
 
 		const conversion = window.googleTagManagerDataLayer?.find(
 			(event) => event.event === 'SuccessfulConversion',
@@ -154,12 +161,15 @@ describe('googleTagManager', () => {
 			'gtm',
 			transactionId,
 		);
-		expect(window.googleTagManagerDataLayer?.at(-1)).toEqual(
+		expect(
+			window.googleTagManagerDataLayer?.filter(
+				(event) => event.orderId === transactionId,
+			),
+		).toEqual([
 			expect.objectContaining({
-				event: 'SuccessfulConversion',
-				googleAdsConversionSource: 'gtm',
+				googleAdsConversionSource: 'mparticle',
 				orderId: transactionId,
 			}),
-		);
+		]);
 	});
 });

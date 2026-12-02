@@ -31,7 +31,10 @@ import {
 	extractPersonalDataFromForm,
 } from '../checkout/helpers/formDataExtractors';
 import { buildProductInformation } from '../checkout/helpers/productInformation';
-import { setThankYouOrder } from '../checkout/helpers/sessionStorage';
+import {
+	newOrderReference,
+	setThankYouOrder,
+} from '../checkout/helpers/sessionStorage';
 import { stripeCreateCheckoutSession } from '../checkout/helpers/stripe';
 import {
 	deleteFormDetails,
@@ -295,7 +298,12 @@ const buildThankYouPageUrl = (
 	accountNumber?: string,
 	weeklyGiftDeliveryDate?: Date,
 ) => {
+	const checkoutReference = newOrderReference();
 	const order = {
+		checkoutReference,
+		productKey,
+		ratePlanKey,
+		supportRegionId,
 		firstName: personalData.firstName,
 		email: personalData.email,
 		accountNumber,
@@ -308,6 +316,7 @@ const buildThankYouPageUrl = (
 	};
 	setThankYouOrder(order);
 	const thankYouUrlSearchParams = new URLSearchParams();
+	thankYouUrlSearchParams.set('checkoutReference', checkoutReference);
 	thankYouUrlSearchParams.set('product', productKey);
 	thankYouUrlSearchParams.set('ratePlan', ratePlanKey);
 	promoCode && thankYouUrlSearchParams.set('promoCode', promoCode);

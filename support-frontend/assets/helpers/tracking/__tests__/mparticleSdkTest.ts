@@ -68,18 +68,35 @@ describe('mParticle SDK adapter', () => {
 		jest.useRealTimers();
 	});
 
-	it('requires the initialized Google Ads kit among the active destinations', () => {
+	it('requires the initialized Google Ads kit for the exact conversion key', () => {
+		const monthly = {
+			id: 82,
+			initialized: true,
+			filteringEventAttributeValue: {
+				eventAttributeName: '1694513545',
+				eventAttributeValue: '942188777',
+				includeOnMatch: true,
+			},
+		};
 		mockSdk._getActiveForwarders.mockReturnValue([]);
-		expect(adapter.hasActiveGoogleAdsKit()).toBe(false);
+		expect(adapter.hasActiveGoogleAdsKit(purchase)).toBe(false);
 		mockSdk._getActiveForwarders.mockReturnValue([
 			{ id: 1, initialized: true },
-			{ id: 82, initialized: false },
+			{ ...monthly, initialized: false },
 		]);
-		expect(adapter.hasActiveGoogleAdsKit()).toBe(false);
+		expect(adapter.hasActiveGoogleAdsKit(purchase)).toBe(false);
+		mockSdk._getActiveForwarders.mockReturnValue([monthly]);
+		expect(
+			adapter.hasActiveGoogleAdsKit({ ...purchase, ratePlan: 'Annual' }),
+		).toBe(false);
+		expect(adapter.hasActiveGoogleAdsKit(purchase)).toBe(true);
 		mockSdk._getActiveForwarders.mockReturnValue([
+			monthly,
 			{ id: 82, initialized: true },
 		]);
-		expect(adapter.hasActiveGoogleAdsKit()).toBe(true);
+		expect(adapter.hasActiveGoogleAdsKit(purchase)).toBe(false);
+		mockSdk._getActiveForwarders.mockReturnValue([monthly, monthly]);
+		expect(adapter.hasActiveGoogleAdsKit(purchase)).toBe(false);
 	});
 
 	it('loads the packages without initializing or registering the kit', () => {

@@ -506,9 +506,14 @@ class CreateSubscriptionController(
       case Right(createSubscriptionResponse) =>
         logDetailedMessage("create succeeded")
         cookies(product, userEmail).map { cookies =>
-          Accepted(createSubscriptionResponse.asJson)
+          val response = Accepted(createSubscriptionResponse.asJson)
             .withCookies(cookies: _*)
             .discardingCookies(discardIncompleteCheckoutCookie)
+          createSubscriptionResponse match {
+            case subscription: CreateSubscriptionResponse =>
+              SupportWorkersStatus.rememberJob(response, subscription.trackingUri)
+            case _ => response
+          }
         }
     }
   }

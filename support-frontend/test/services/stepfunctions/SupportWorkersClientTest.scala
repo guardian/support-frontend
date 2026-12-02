@@ -10,7 +10,10 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatestplus.mockito.MockitoSugar
 import services.stepfunctions.StepFunctionExecutionStatus._
 import software.amazon.awssdk.awscore.exception.AwsServiceException
-import software.amazon.awssdk.services.sfn.model.StateExitedEventDetails
+import software.amazon.awssdk.services.sfn.model.{HistoryEventType, StateExitedEventDetails}
+import controllers.SupportWorkersStatus
+import play.api.mvc.{Results, Session}
+import play.api.test.FakeRequest
 
 import scala.util.{Failure, Success}
 
@@ -76,6 +79,30 @@ class SupportWorkersClientTest extends AnyFlatSpec with Matchers with MockitoSug
         "tracking123",
       )
     actual shouldBe StatusResults.failure(CheckoutFailureReasons.Unknown)
+  }
+
+  it should "return terminal failure for aborted, timed-out and failed executions without a checkout state" in {
+    List(HistoryEventType.EXECUTION_ABORTED, HistoryEventType.EXECUTION_TIMED_OUT, HistoryEventType.EXECUTION_FAILED)
+      .foreach { eventType =>
+        val executionFailed = isExecutionFailure(eventType)
+        checkoutStatus(Nil, mockStateWrapper, "tracking123", executionFailed).status shouldBe Status.Failure
+      }
+    isExecutionFailure(HistoryEventType.EXECUTION_STARTED) shouldBe false
+  }
+
+  it should "only disclose the subscription number to sessions that started the job" in {
+    val noSession = FakeRequest()
+    val result = SupportWorkersStatus.rememberJob(Results.Accepted, "tracking123")(noSession)
+    val owner = noSession.withSession(result.newSession.getOrElse(Session()).data.toSeq: _*)
+    val otherResult = SupportWorkersStatus.rememberJob(Results.Accepted, "different")(noSession)
+    val anotherCheckout = noSession.withSession(otherResult.newSession.getOrElse(Session()).data.toSeq: _*)
+
+    SupportWorkersStatus.visibleStatus(StatusResults.success, owner) shouldBe StatusResults.success
+    List(noSession, anotherCheckout).foreach { request =>
+      val visible = SupportWorkersStatus.visibleStatus(StatusResults.success, request)
+      visible.status shouldBe Status.Success
+      visible.transactionId shouldBe None
+    }
   }
 
   "generateExecutionName" should "generate a valid name" in {

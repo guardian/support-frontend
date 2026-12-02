@@ -1,4 +1,5 @@
 import { storage } from '@guardian/libs';
+import { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import { z } from 'zod';
 import * as zm from 'zod/mini';
 import { dateTimeSchema } from 'helpers/globalsAndSwitches/window';
@@ -60,6 +61,10 @@ export function clearSourceContext() {
  */
 const orderKey = 'thankYouOrder';
 const OrderSchema = z.object({
+	checkoutReference: z.string().optional(),
+	productKey: z.string().optional(),
+	ratePlanKey: z.string().optional(),
+	supportRegionId: z.enum(SupportRegionId).optional(),
 	transactionId: z.string().optional(),
 	gtmOrderId: z.string().optional(),
 	paymentReference: z.string().optional(),
@@ -110,23 +115,33 @@ export function getThankYouOrder(): OrderSchemaType | undefined {
 	return parsedOrder.success ? parsedOrder.data : undefined;
 }
 
+export function newOrderReference(): string {
+	return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+		byte.toString(16).padStart(2, '0'),
+	).join('');
+}
+
 // GTM can grant consent after another checkout has replaced this receipt.
 export function getGtmOrderIdResolver(order: OrderSchemaType): () => string {
 	const purchase = currentPurchase;
 	return () => {
 		if (!purchase.gtmOrderId) {
+			const stored =
+				purchase === currentPurchase ? getThankYouOrder() : undefined;
+			const matchesReceipt =
+				stored &&
+				(order.checkoutReference
+					? stored.checkoutReference === order.checkoutReference
+					: order.paymentReference
+					? stored.paymentReference === order.paymentReference
+					: JSON.stringify(stored) === JSON.stringify(order));
 			purchase.gtmOrderId =
+				(matchesReceipt ? stored.gtmOrderId : undefined) ??
 				order.gtmOrderId ??
-				Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
-					byte.toString(16).padStart(2, '0'),
-				).join('');
-			if (
-				!order.gtmOrderId &&
-				purchase === currentPurchase &&
-				JSON.stringify(getThankYouOrder()) === JSON.stringify(order)
-			) {
+				newOrderReference();
+			if (matchesReceipt && !stored.gtmOrderId) {
 				storage.session.set(orderKey, {
-					...order,
+					...stored,
 					gtmOrderId: purchase.gtmOrderId,
 				});
 			}

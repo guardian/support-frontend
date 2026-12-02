@@ -51,6 +51,7 @@ function setup() {
 		mparticle = allowed,
 		remarketing = allowed,
 		googleTagManager = allowed,
+		withTcf = true,
 	) => {
 		cmp.getConsentFor.mockImplementation((vendor: string) => {
 			if (vendor === 'mparticle') {
@@ -62,7 +63,12 @@ function setup() {
 			return remarketing;
 		});
 		const callback = cmp.onConsentChange.mock.calls[0]?.[0];
-		callback?.({ canTarget: allowed } as ConsentState);
+		callback?.({
+			canTarget: allowed,
+			...(withTcf && {
+				tcfv2: { gdprApplies: true, tcString: 'test-tcf-consent' },
+			}),
+		} as ConsentState);
 	};
 	return { tracker, loader, sdk, consent };
 }
@@ -313,17 +319,9 @@ describe('mParticle conversions', () => {
 		consent(false);
 		expect(sdk.setConsent).toHaveBeenLastCalledWith(false);
 		expect(sdk.setOptOut).toHaveBeenLastCalledWith(true);
-		expect(gtag).toHaveBeenCalledWith('consent', 'update', {
-			ad_storage: 'denied',
-			ad_user_data: 'denied',
-			ad_personalization: 'denied',
-		});
 		consent(true);
-		expect(gtag).toHaveBeenCalledWith('consent', 'update', {
-			ad_storage: 'granted',
-			ad_user_data: 'granted',
-			ad_personalization: 'granted',
-		});
+		expect(gtag).not.toHaveBeenCalled();
+		expect(window.gtag_enable_tcf_support).toBe(true);
 	});
 
 	it('stops mParticle until reload without changing Google consent when only mParticle is withdrawn', async () => {
@@ -345,13 +343,18 @@ describe('mParticle conversions', () => {
 		await flushDispatchPromises();
 		expect(sdk.logPurchase).toHaveBeenCalledTimes(1);
 		expect(sdk.setOptOut).toHaveBeenLastCalledWith(true);
-		// A later Google withdrawal is still observed while mParticle is stopped.
 		consent(false);
-		expect(gtag).toHaveBeenCalledWith('consent', 'update', {
-			ad_storage: 'denied',
-			ad_user_data: 'denied',
-			ad_personalization: 'denied',
-		});
+		expect(gtag).not.toHaveBeenCalled();
+	});
+
+	it('keeps GTM ownership when TCF consent is unavailable', async () => {
+		const { tracker, sdk, consent } = setup();
+		const onRouteSelected = jest.fn();
+		tracker.trackMParticleConversion(config, () => purchase, onRouteSelected);
+		consent(true, true, true, true, false);
+		await flushDispatchPromises();
+		expect(onRouteSelected).toHaveBeenCalledWith('gtm');
+		expect(sdk.initialize).not.toHaveBeenCalled();
 	});
 
 	it('uses GTM once when the SDK fails to load', async () => {

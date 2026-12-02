@@ -159,6 +159,7 @@ it('stores the pending order before redirecting to PayPal for approval', async (
 		email,
 		paymentMethod: 'PayPal',
 		status: 'pending',
+		supportRegionId: SupportRegionId.UK,
 		finalAmount: amount,
 	});
 });
@@ -210,6 +211,7 @@ it('stores the public Stripe payment intent on the receipt before confirming Pay
 			email,
 			paymentMethod: 'Stripe',
 			status: 'pending',
+			supportRegionId: SupportRegionId.UK,
 			finalAmount: amount,
 		}),
 	);

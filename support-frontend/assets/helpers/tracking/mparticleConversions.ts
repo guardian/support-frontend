@@ -24,7 +24,6 @@ export function canUseMParticleConversions(
 
 let observingConsent = false;
 let hasConsent = false;
-let hasGoogleConsent = false;
 let hasGoogleTagManagerConsent = false;
 let stoppedUntilReload = false;
 let pending: PendingConversion | undefined;
@@ -38,18 +37,6 @@ function isCurrent(conversion: PendingConversion): boolean {
 	return (
 		hasConsent && pending === conversion && conversion.route === 'mparticle'
 	);
-}
-
-function updateGoogleConsent(granted: boolean): void {
-	// The kit's opt-out does not unload Google's script, so update the shared signals.
-	const google = window as Window & {
-		gtag?: (...args: unknown[]) => void;
-	};
-	google.gtag?.('consent', 'update', {
-		ad_storage: granted ? 'granted' : 'denied',
-		ad_user_data: granted ? 'granted' : 'denied',
-		ad_personalization: granted ? 'granted' : 'denied',
-	});
 }
 
 function selectGtmRoute(
@@ -162,6 +149,8 @@ async function dispatch(): Promise<void> {
 		if (!isCurrent(conversion)) {
 			return;
 		}
+		// The Google tag reads the individual signals from Sourcepoint's TCF state.
+		window.gtag_enable_tcf_support = true;
 		initialization ??= sdk.initialize(conversion.config);
 		await initialization;
 		initialized = true;
@@ -176,7 +165,7 @@ async function dispatch(): Promise<void> {
 		sdk.preparePurchase(purchase);
 		sdk.setOptOut(false);
 		sdk.setConsent(true);
-		if (!sdk.hasActiveGoogleAdsKit()) {
+		if (!sdk.hasActiveGoogleAdsKit(purchase)) {
 			selectGtmRoute(conversion, true, true);
 			return;
 		}
@@ -219,12 +208,16 @@ export function trackMParticleConversion(
 		try {
 			onConsentChange((state) => {
 				const previouslyGranted = hasConsent;
-				const previouslyGoogleGranted = hasGoogleConsent;
-				hasGoogleConsent = getConsentFor('remarketing', state);
+				const hasGoogleConsent = getConsentFor('remarketing', state);
+				const hasTcfConsent =
+					state.tcfv2?.gdprApplies === true && Boolean(state.tcfv2.tcString);
 				hasGoogleTagManagerConsent = getConsentFor('google-tag-manager', state);
 				const hasMParticleConsent = getConsentFor('mparticle', state);
 				hasConsent =
-					!stoppedUntilReload && hasGoogleConsent && hasMParticleConsent;
+					!stoppedUntilReload &&
+					hasTcfConsent &&
+					hasGoogleConsent &&
+					hasMParticleConsent;
 				if (!hasConsent && previouslyGranted) {
 					// The kit caches Google consent separately. Do not resume with a
 					// stale cache after withdrawal; a reload starts a fresh lifecycle.
@@ -233,9 +226,6 @@ export function trackMParticleConversion(
 					if (pending) {
 						selectGtmRoute(pending, true);
 					}
-				}
-				if (initialization && previouslyGoogleGranted !== hasGoogleConsent) {
-					updateGoogleConsent(hasGoogleConsent);
 				}
 				if (pending) {
 					selectRoute(pending);

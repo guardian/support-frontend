@@ -637,7 +637,8 @@ class Application(
     val promotions = getPromotions(isTestUser, queryPromos, CountryGroup.byId(countryGroupId))
     val checkoutNudgePromotions = getCheckoutNudgePromotions(isTestUser, CountryGroup.byId(countryGroupId))
 
-    Ok(
+    val paymentConfirmation = PayPalOneOff.confirmation(request)
+    val result = Ok(
       views.html.router(
         geoData = geoData,
         serversideTests = serversideTests,
@@ -662,8 +663,11 @@ class Application(
         tickerData = tickerService.getTickers(),
         homeDeliveryPostcodes = Some(PaperValidation.M25_POSTCODE_PREFIXES),
         mParticleConversionsConfig = mParticleConversionsConfigProvider.get(isTestUser),
+        paymentConfirmation = paymentConfirmation,
       ),
     ).withSettingsSurrogateKey
+    if (request.getQueryString("paymentReference").isDefined) result.withHeaders(CACHE_CONTROL -> "private, no-store")
+    else result
   }
 
   def invitationPageRouter(countryGroupId: String, code: String) = productCheckoutRouter(countryGroupId)

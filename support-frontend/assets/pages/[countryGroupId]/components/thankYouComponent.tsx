@@ -1,5 +1,4 @@
 import { css, ThemeProvider } from '@emotion/react';
-import { storage } from '@guardian/libs';
 import { from } from '@guardian/source/foundations';
 import type { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import { BillingPeriod } from '@modules/product/billingPeriod';
@@ -41,10 +40,8 @@ import type { LandingPageVariant } from '../../../helpers/globalsAndSwitches/lan
 import type { ActivePaperProductOptions } from '../../../helpers/productCatalogToProductOption';
 import { getSupportRegionIdConfig } from '../../supportRegionConfig';
 import { filterBenefits } from '../checkout/helpers/benefitsChecklist';
-import {
-	getReturnAddress,
-	getThankYouOrder,
-} from '../checkout/helpers/sessionStorage';
+import type { getThankYouOrder } from '../checkout/helpers/sessionStorage';
+import { getReturnAddress } from '../checkout/helpers/sessionStorage';
 import getObserver from '../helpers/getObserver';
 import GuardianPageLayout from './GuardianPageLayout';
 import ThankYouNavLinks from './ThankYouNavLinks';
@@ -67,6 +64,7 @@ export type CheckoutComponentProps = {
 	ratePlanKey?: ActiveRatePlanKey;
 	promotion?: PromoWithCatalogInformation;
 	identityUserType: UserType;
+	order: ReturnType<typeof getThankYouOrder>;
 	landingPageSettings: LandingPageVariant;
 };
 
@@ -79,18 +77,14 @@ export function ThankYouComponent({
 	promotion,
 	identityUserType,
 	landingPageSettings,
+	order,
 }: CheckoutComponentProps) {
 	const countryId = Country.codeFromString(get('GU_country') ?? 'GB') ?? 'GB';
 
 	const { countryGroupId, currencyKey } =
 		getSupportRegionIdConfig(supportRegionId);
-	// Session storage order (from Checkout)
-	const order = getThankYouOrder();
 	if (!order) {
-		const sessionStorageOrder = storage.session.get('thankYouOrder');
-		return (
-			<div>Unable to read your order {JSON.stringify(sessionStorageOrder)}</div>
-		);
+		return <div>Unable to read your order</div>;
 	}
 	const isPending = order.status === 'pending';
 

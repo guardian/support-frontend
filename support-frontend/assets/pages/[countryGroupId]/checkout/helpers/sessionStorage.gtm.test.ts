@@ -44,3 +44,23 @@ it('keeps queued conversions scoped to their original purchase', () => {
 	expect(later()).not.toBe(firstId);
 	expect(getThankYouOrder()?.gtmOrderId).toBe(later());
 });
+
+it('reuses the GTM ID for a server-confirmed PayPal receipt without a transaction ID', () => {
+	const receipt = {
+		...order,
+		status: 'pending' as const,
+		paymentReference: 'pay_123',
+	};
+	setThankYouOrder(receipt);
+	const confirmed = () => ({
+		...(getThankYouOrder() ?? receipt),
+		status: 'success' as const,
+	});
+	const id = getGtmOrderIdResolver(confirmed())();
+	expect(getThankYouOrder()).toEqual({ ...receipt, gtmOrderId: id });
+	jest.isolateModules(() => {
+		const reloaded =
+			jest.requireActual<typeof SessionStorage>('./sessionStorage');
+		expect(reloaded.getGtmOrderIdResolver(confirmed())()).toBe(id);
+	});
+});

@@ -62,6 +62,12 @@ const PaymentConfigSchema = z.object({
 	paymentApiUrl: z.string(),
 	csrf: z.object({ token: z.string() }),
 	guestAccountCreationToken: z.optional(z.string()),
+	paymentConfirmation: z
+		.object({
+			paymentReference: z.string(),
+			transactionId: z.string().optional(),
+		})
+		.nullish(),
 	recaptchaEnabled: z.boolean(),
 	v2recaptchaPublicKey: z.string(),
 	user: z.optional(

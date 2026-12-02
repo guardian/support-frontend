@@ -138,6 +138,10 @@ const catalogConversions = recurringProducts.flatMap((productType) => {
 });
 
 const successfulOrder = {
+	checkoutReference: 'checkout-reference',
+	productKey: 'SupporterPlus',
+	ratePlanKey: 'Monthly',
+	supportRegionId: SupportRegionId.UK,
 	transactionId: 'server-transaction-123',
 	firstName: 'Example Supporter',
 	email: 'supporter@example.com',
@@ -166,7 +170,7 @@ describe('ThankYou conversion tracking', () => {
 		window.history.replaceState(
 			{},
 			'',
-			'/?product=SupporterPlus&ratePlan=Monthly',
+			'/?checkoutReference=checkout-reference&product=SupporterPlus&ratePlan=Monthly',
 		);
 		Object.defineProperty(window, 'guardian', {
 			configurable: true,
@@ -318,7 +322,7 @@ describe('ThankYou conversion tracking', () => {
 				);
 				await act(() => jest.advanceTimersByTimeAsync(0));
 				expect(successfulContributionConversion).not.toHaveBeenCalled();
-				await act(() => jest.runOnlyPendingTimersAsync());
+				await act(() => jest.advanceTimersByTimeAsync(7500));
 				expect(setThankYouOrder).toHaveBeenCalledWith({
 					...pending,
 					status: 'success',
@@ -338,6 +342,21 @@ describe('ThankYou conversion tracking', () => {
 						'A-S001',
 					],
 				]);
+				const updatedOrder = {
+					...pending,
+					status: 'success',
+					transactionId: 'A-S001',
+					trackingUri: undefined,
+				};
+				if (onboarding) {
+					expect(
+						jest.mocked(OnboardingComponent).mock.lastCall?.[0].order,
+					).toEqual(updatedOrder);
+				} else {
+					expect(
+						jest.mocked(ThankYouComponent).mock.lastCall?.[0].order,
+					).toEqual(updatedOrder);
+				}
 				expect(fetchStatus.mock.calls.map(([url]) => url)).toEqual([
 					trackingUri,
 					trackingUri,
@@ -349,12 +368,36 @@ describe('ThankYou conversion tracking', () => {
 			fetchStatus.mockResolvedValue(Response.json({ status: 'failure' }));
 			renderThankYou();
 			await act(() => jest.advanceTimersByTimeAsync(0));
-			await act(() => jest.runOnlyPendingTimersAsync());
+			await act(() => jest.advanceTimersByTimeAsync(7500));
 			expect(setThankYouOrder).toHaveBeenCalledWith({
 				...pending,
 				trackingUri: undefined,
 			});
 			expect(fetchStatus.mock.calls).toHaveLength(1);
+			expect(successfulContributionConversion).not.toHaveBeenCalled();
+			expect(trackMParticleConversion).not.toHaveBeenCalled();
+		});
+
+		it('stops polling when the deadline expires', async () => {
+			fetchStatus.mockResolvedValue(Response.json({ status: 'pending' }));
+			renderThankYou();
+			await act(() => jest.advanceTimersByTimeAsync(120_000));
+			const requests = fetchStatus.mock.calls.length;
+			expect(requests).toBeGreaterThan(1);
+			expect(fetchStatus.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+			await act(() => jest.advanceTimersByTimeAsync(60_000));
+			expect(fetchStatus.mock.calls).toHaveLength(requests);
+			expect(successfulContributionConversion).not.toHaveBeenCalled();
+		});
+
+		it('does not poll or track the stored receipt on a different checkout URL', () => {
+			window.history.replaceState(
+				{},
+				'',
+				'/?checkoutReference=old&product=SupporterPlus&ratePlan=Monthly',
+			);
+			renderThankYou();
+			expect(fetchStatus.mock.calls).toHaveLength(0);
 			expect(successfulContributionConversion).not.toHaveBeenCalled();
 			expect(trackMParticleConversion).not.toHaveBeenCalled();
 		});
@@ -398,7 +441,7 @@ describe('ThankYou conversion tracking', () => {
 				'paymentStatus=success&paymentReference=attempt-a&transactionId=old',
 				'paymentStatus=success&transactionId=old',
 				'transactionId=old',
-				'paymentStatus=failure&paymentReference=attempt-b&transactionId=old',
+				'paymentStatus=success&paymentReference=attempt-b&transactionId=unverified',
 			]) {
 				window.history.replaceState({}, '', '/?' + query);
 				renderThankYou().unmount();
@@ -408,12 +451,19 @@ describe('ThankYou conversion tracking', () => {
 			window.history.replaceState(
 				{},
 				'',
-				'/?paymentStatus=success&paymentReference=attempt-b&transactionId=confirmed-b',
+				'/?paymentReference=attempt-b&transactionId=unverified',
 			);
 			render(
 				<ThankYou
 					supportRegionId={SupportRegionId.UK}
-					appConfig={{ ...appConfig, mParticleConversions: webConfig }}
+					appConfig={{
+						...appConfig,
+						mParticleConversions: webConfig,
+						paymentConfirmation: {
+							paymentReference: 'attempt-b',
+							transactionId: 'confirmed-b',
+						},
+					}}
 					landingPageSettings={landingPageSettings}
 				/>,
 			);
@@ -541,10 +591,15 @@ describe('ThankYou conversion tracking', () => {
 	it.each(catalogConversions)(
 		'sends $productType/$ratePlan with its exact plan, billing period and amount',
 		({ productType, ratePlan, value, billingPeriod }) => {
+			jest.mocked(getThankYouOrder).mockReturnValue({
+				...successfulOrder,
+				productKey: productType,
+				ratePlanKey: ratePlan,
+			});
 			window.history.replaceState(
 				{},
 				'',
-				`/?product=${productType}&ratePlan=${ratePlan}&contribution=7`,
+				`/?checkoutReference=checkout-reference&product=${productType}&ratePlan=${ratePlan}&contribution=7`,
 			);
 			jest.mocked(useFeatureSwitches).mockReturnValue({
 				enableMParticleConversions: true,
@@ -584,7 +639,17 @@ describe('ThankYou conversion tracking', () => {
 	);
 
 	it('sends a one-time contribution without product or rate-plan query parameters', () => {
-		window.history.replaceState({}, '', '/?contribution=7.5');
+		window.history.replaceState(
+			{},
+			'',
+			'/?checkoutReference=checkout-reference&contribution=7.5',
+		);
+		jest.mocked(getThankYouOrder).mockReturnValue({
+			...successfulOrder,
+			productKey: 'Contribution',
+			ratePlanKey: 'OneTime',
+			supportRegionId: SupportRegionId.EU,
+		});
 		jest.mocked(useFeatureSwitches).mockReturnValue({
 			enableMParticleConversions: true,
 		} as ReturnType<typeof useFeatureSwitches>);
@@ -614,7 +679,7 @@ describe('ThankYou conversion tracking', () => {
 		window.history.replaceState(
 			{},
 			'',
-			'/?product=SupporterPlus&ratePlan=Monthly&contribution=3&promoCode=THANK_YOU_TEST',
+			'/?checkoutReference=checkout-reference&product=SupporterPlus&ratePlan=Monthly&contribution=3&promoCode=THANK_YOU_TEST',
 		);
 		const promotion: PromoWithCatalogInformation = {
 			promoCode: 'THANK_YOU_TEST',
@@ -633,6 +698,7 @@ describe('ThankYou conversion tracking', () => {
 		jest.mocked(getThankYouOrder).mockReturnValue({
 			...successfulOrder,
 			paymentMethod: 'StripeExpressCheckoutElement',
+			supportRegionId: SupportRegionId.US,
 		});
 		jest.mocked(useFeatureSwitches).mockReturnValue({
 			enableMParticleConversions: true,

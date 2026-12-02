@@ -18,6 +18,7 @@ trait Paypal {
   type PaypalResult[A] = EitherT[Future, PaypalApiError, A]
   def createPayment(createPaypalPaymentData: CreatePaypalPaymentData): PaypalResult[Payment]
   def executePayment(executePaymentData: ExecutePaypalPaymentData): PaypalResult[Payment]
+  def getCompletedPayment(executePaymentData: ExecutePaymentData): PaypalResult[Payment]
   def validateWebhookEvent(headers: Map[String, String], body: String): PaypalResult[Unit]
 }
 
@@ -60,6 +61,9 @@ class PaypalService(config: PaypalConfig)(implicit pool: PaypalThreadPool) exten
       payment <- executePayment(executePaymentData.paymentData.paymentId, executePaymentData.paymentData.payerId)
       validatedPayment <- validatePayment(payment)
     } yield validatedPayment).toEitherT[Future]
+
+  def getCompletedPayment(data: ExecutePaymentData): PaypalResult[Payment] =
+    getPayment(data.paymentId).flatMap(payment => PaypalService.verifyCompletedPayment(payment, data)).toEitherT[Future]
 
   def validateWebhookEvent(headers: Map[String, String], body: String): PaypalResult[Unit] = {
     Either
@@ -188,6 +192,26 @@ class PaypalService(config: PaypalConfig)(implicit pool: PaypalThreadPool) exten
 }
 
 object PaypalService {
+
+  private[services] def verifyCompletedPayment(
+      payment: Payment,
+      data: ExecutePaymentData,
+  ): Either[PaypalApiError, Payment] = {
+    val payerMatches = Option(payment.getPayer)
+      .flatMap(payer => Option(payer.getPayerInfo))
+      .flatMap(info => Option(info.getPayerId))
+      .contains(data.payerId)
+    val completedSale = Option(payment.getTransactions).toList
+      .flatMap(_.asScala)
+      .flatMap(transaction => Option(transaction.getRelatedResources).toList.flatMap(_.asScala))
+      .flatMap(resource => Option(resource.getSale))
+      .exists(sale => "completed".equalsIgnoreCase(sale.getState))
+    Either.cond(
+      "approved".equalsIgnoreCase(payment.getState) && payment.getId == data.paymentId && payerMatches && completedSale,
+      payment,
+      PaypalApiError.fromString("Unable to verify completed PayPal sale"),
+    )
+  }
 
   def fromPaypalConfig(config: PaypalConfig)(implicit pool: PaypalThreadPool): PaypalService =
     new PaypalService(config)

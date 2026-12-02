@@ -3,7 +3,7 @@ import type { SupportRegionId } from '@modules/internationalisation/countryGroup
 import type { CurrencyCode } from '@modules/internationalisation/currency';
 import { BillingPeriod } from '@modules/product/billingPeriod';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useFeatureSwitches } from 'contexts/FeatureSwitchesContext';
 import type { StatusResponse } from 'helpers/forms/paymentIntegrations/readerRevenueApis';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
@@ -56,7 +56,10 @@ function getSupportWorkersStatusPath(trackingUri: string): string | undefined {
 	}
 }
 
+type Order = ReturnType<typeof getThankYouOrder>;
+
 type ThankYouConversionTrackingProps = {
+	order: Order;
 	payment: { finalAmount: number };
 	productKey?: ActiveProductKey;
 	ratePlanKey?: ActiveRatePlanKey;
@@ -65,6 +68,7 @@ type ThankYouConversionTrackingProps = {
 };
 
 function ThankYouConversionTracking({
+	order,
 	payment,
 	productKey,
 	ratePlanKey,
@@ -72,35 +76,155 @@ function ThankYouConversionTracking({
 	mParticleConfig,
 }: ThankYouConversionTrackingProps) {
 	const { enableMParticleConversions } = useFeatureSwitches();
-	const [order, setOrder] = useState(getThankYouOrder);
-	const email = order?.email;
-	const queryTransactionId = getQueryParameter('transactionId');
-	const paymentStatus = getQueryParameter('paymentStatus');
-	const paymentReference = getQueryParameter('paymentReference');
-	const isPaymentReturn = Boolean(
-		paymentStatus || paymentReference || queryTransactionId,
-	);
-	const hasSuccessfulOrder = isPaymentReturn
-		? paymentStatus === 'success' &&
-		  Boolean(paymentReference) &&
-		  paymentReference === order?.paymentReference
-		: order?.status === 'success';
-	const transactionId = isPaymentReturn
-		? queryTransactionId || undefined
-		: order?.transactionId;
+	const { email, transactionId } = order ?? {};
 	const conversionValue = order?.finalAmount ?? payment.finalAmount;
 	const paymentMethod =
 		order?.paymentMethod === 'StripeExpressCheckoutElement'
 			? 'Stripe'
-			: order?.paymentMethod ??
-			  (paymentStatus === 'success' ? 'PayPal' : undefined);
+			: order?.paymentMethod ?? 'None';
 	const billingPeriod = ratePlanToBillingPeriod(ratePlanKey ?? 'OneTime');
 	const conversionProductKey = productKey ?? 'Contribution';
 	const contributionType =
 		billingPeriodToContributionType(billingPeriod) ?? 'MONTHLY';
 
 	useEffect(() => {
-		if (order?.status !== 'pending' || !order.trackingUri) {
+		if (order?.status !== 'success') {
+			return undefined;
+		}
+		const sendSuccessfulConversionToGtm = (source?: 'gtm' | 'mparticle') => {
+			const conversionData = [
+				conversionValue,
+				contributionType,
+				currencyKey,
+				paymentMethod,
+				conversionProductKey,
+			] as const;
+
+			successfulContributionConversion(
+				...conversionData,
+				source ?? 'gtm',
+				transactionId ?? getGtmOrderIdResolver(order),
+			);
+		};
+		if (!transactionId) {
+			sendSuccessfulConversionToGtm();
+			return undefined;
+		}
+
+		if (
+			mParticleConfig &&
+			canUseMParticleConversions(enableMParticleConversions, mParticleConfig)
+		) {
+			return trackMParticleConversion(
+				mParticleConfig,
+				() => ({
+					orderId: transactionId,
+					email,
+					value: conversionValue,
+					currency: currencyKey,
+					paymentMethod: paymentMethod,
+					contributionType:
+						billingPeriod === BillingPeriod.Quarterly
+							? 'QUARTERLY'
+							: contributionType,
+					productType: conversionProductKey,
+					ratePlan: ratePlanKey ?? 'OneTime',
+					billingPeriod,
+				}),
+				(source) => sendSuccessfulConversionToGtm(source),
+				transactionId,
+			);
+		}
+		sendSuccessfulConversionToGtm();
+		return undefined;
+	}, [
+		billingPeriod,
+		contributionType,
+		enableMParticleConversions,
+		mParticleConfig,
+		conversionProductKey,
+		currencyKey,
+		order,
+		conversionValue,
+		transactionId,
+		email,
+		paymentMethod,
+		ratePlanKey,
+	]);
+
+	return null;
+}
+
+type ThankYouProps = {
+	supportRegionId: SupportRegionId;
+	appConfig: AppConfig;
+	landingPageSettings: LandingPageVariant;
+};
+
+export function ThankYou({
+	supportRegionId,
+	appConfig,
+	landingPageSettings,
+}: ThankYouProps) {
+	const { currencyKey } = getSupportRegionIdConfig(supportRegionId);
+	const { enableThankYouOnboarding } = useFeatureSwitches();
+
+	const searchParams = new URLSearchParams(window.location.search);
+	const csrf = { token: window.guardian.csrf.token };
+	const [order, setOrder] = useState(getThankYouOrder);
+	const checkoutReference = searchParams.get('checkoutReference');
+	const paymentReference = searchParams.get('paymentReference');
+	const isPaymentReturn =
+		paymentReference !== null ||
+		searchParams.has('paymentStatus') ||
+		searchParams.has('transactionId');
+	const confirmation = appConfig.paymentConfirmation;
+	const matchesPaymentReturn =
+		paymentReference !== null &&
+		confirmation?.paymentReference === paymentReference &&
+		order?.paymentReference === paymentReference &&
+		(!order.supportRegionId || order.supportRegionId === supportRegionId) &&
+		!searchParams.has('product') &&
+		!searchParams.has('ratePlan');
+	// product
+	const productParam = searchParams.get('product');
+	const productKey =
+		productParam && isProductKey(productParam) ? productParam : undefined;
+	const product = productKey && productCatalog[productKey];
+	// ratePlan
+	const ratePlanParam = searchParams.get('ratePlan');
+	const ratePlanKey =
+		ratePlanParam && product && ratePlanParam in product.ratePlans
+			? (ratePlanParam as ActiveRatePlanKey)
+			: undefined;
+	const ratePlan =
+		ratePlanKey && product ? product.ratePlans[ratePlanKey] : undefined;
+	const matchesCheckout =
+		!isPaymentReturn &&
+		checkoutReference !== null &&
+		checkoutReference === order?.checkoutReference &&
+		order.supportRegionId === supportRegionId &&
+		order.productKey === (productKey ?? 'Contribution') &&
+		order.ratePlanKey === (ratePlanKey ?? 'OneTime') &&
+		(!searchParams.has('product') || productKey !== undefined) &&
+		(!searchParams.has('ratePlan') || ratePlanKey !== undefined);
+	const confirmedTransactionId = confirmation?.transactionId;
+	const matchedOrder = useMemo(() => {
+		if (matchesPaymentReturn) {
+			return {
+				...order,
+				status: 'success' as const,
+				transactionId: confirmedTransactionId,
+			};
+		}
+		return matchesCheckout ? order : undefined;
+	}, [matchesPaymentReturn, matchesCheckout, confirmedTransactionId, order]);
+	const visibleOrder =
+		matchedOrder ??
+		(!order?.checkoutReference && !order?.paymentReference ? order : undefined);
+
+	useEffect(() => {
+		if (!matchesCheckout || order.status !== 'pending' || !order.trackingUri) {
 			return undefined;
 		}
 		const statusPath = getSupportWorkersStatusPath(order.trackingUri);
@@ -110,7 +234,12 @@ function ThankYouConversionTracking({
 
 		const abortController = new AbortController();
 		let cancelled = false;
-		const isCancelled = (): boolean => cancelled;
+		const deadline = Date.now() + 120_000;
+		const isCancelled = (): boolean => cancelled || Date.now() >= deadline;
+		const deadlineTimer = window.setTimeout(() => {
+			abortController.abort();
+			window.clearTimeout(timeout);
+		}, 120_000);
 		let inFlight = false;
 		let timeout: number | undefined;
 		let interval = 5000;
@@ -119,7 +248,11 @@ function ThankYouConversionTracking({
 			setOrder(updatedOrder);
 		};
 		const poll = async () => {
-			if (isCancelled() || inFlight) {
+			if (
+				isCancelled() ||
+				inFlight ||
+				getThankYouOrder()?.checkoutReference !== order.checkoutReference
+			) {
 				return;
 			}
 			if (document.visibilityState === 'hidden') {
@@ -136,7 +269,10 @@ function ThankYouConversionTracking({
 					throw new Error('Could not retrieve subscription status');
 				}
 				const status = (await response.json()) as StatusResponse;
-				if (isCancelled()) {
+				if (
+					isCancelled() ||
+					getThankYouOrder()?.checkoutReference !== order.checkoutReference
+				) {
 					return;
 				}
 				if (status.status === 'success') {
@@ -176,108 +312,11 @@ function ThankYouConversionTracking({
 			cancelled = true;
 			abortController.abort();
 			window.clearTimeout(timeout);
+			window.clearTimeout(deadlineTimer);
 			document.removeEventListener('visibilitychange', onVisibilityChange);
 		};
-	}, [order]);
+	}, [matchesCheckout, order]);
 
-	useEffect(() => {
-		if (!hasSuccessfulOrder || !order) {
-			return undefined;
-		}
-		const sendSuccessfulConversionToGtm = (source?: 'gtm' | 'mparticle') => {
-			const conversionData = [
-				conversionValue,
-				contributionType,
-				currencyKey,
-				paymentMethod ?? 'None',
-				conversionProductKey,
-			] as const;
-
-			successfulContributionConversion(
-				...conversionData,
-				source ?? 'gtm',
-				transactionId ?? getGtmOrderIdResolver(order),
-			);
-		};
-		if (!transactionId) {
-			sendSuccessfulConversionToGtm();
-			return undefined;
-		}
-
-		if (
-			mParticleConfig &&
-			canUseMParticleConversions(enableMParticleConversions, mParticleConfig)
-		) {
-			return trackMParticleConversion(
-				mParticleConfig,
-				() => ({
-					orderId: transactionId,
-					email,
-					value: conversionValue,
-					currency: currencyKey,
-					paymentMethod: paymentMethod ?? 'None',
-					contributionType:
-						billingPeriod === BillingPeriod.Quarterly
-							? 'QUARTERLY'
-							: contributionType,
-					productType: conversionProductKey,
-					ratePlan: ratePlanKey ?? 'OneTime',
-					billingPeriod,
-				}),
-				(source) => sendSuccessfulConversionToGtm(source),
-				transactionId,
-			);
-		}
-		sendSuccessfulConversionToGtm();
-		return undefined;
-	}, [
-		billingPeriod,
-		contributionType,
-		enableMParticleConversions,
-		mParticleConfig,
-		conversionProductKey,
-		currencyKey,
-		hasSuccessfulOrder,
-		order,
-		conversionValue,
-		transactionId,
-		email,
-		paymentMethod,
-		ratePlanKey,
-	]);
-
-	return null;
-}
-
-type ThankYouProps = {
-	supportRegionId: SupportRegionId;
-	appConfig: AppConfig;
-	landingPageSettings: LandingPageVariant;
-};
-
-export function ThankYou({
-	supportRegionId,
-	appConfig,
-	landingPageSettings,
-}: ThankYouProps) {
-	const { currencyKey } = getSupportRegionIdConfig(supportRegionId);
-	const { enableThankYouOnboarding } = useFeatureSwitches();
-
-	const searchParams = new URLSearchParams(window.location.search);
-	const csrf = { token: window.guardian.csrf.token };
-	// product
-	const productParam = searchParams.get('product');
-	const productKey =
-		productParam && isProductKey(productParam) ? productParam : undefined;
-	const product = productKey && productCatalog[productKey];
-	// ratePlan
-	const ratePlanParam = searchParams.get('ratePlan');
-	const ratePlanKey =
-		ratePlanParam && product && ratePlanParam in product.ratePlans
-			? (ratePlanParam as ActiveRatePlanKey)
-			: undefined;
-	const ratePlan =
-		ratePlanKey && product ? product.ratePlans[ratePlanKey] : undefined;
 	// contributionAmount
 	const contributionParam = searchParams.get('contribution');
 	const contributionAmount = contributionParam
@@ -297,7 +336,7 @@ export function ThankYou({
 
 	if (!productParam && !ratePlanParam) {
 		/* OneTime product */
-		const finalAmount = contributionAmount ?? 0;
+		const finalAmount = matchedOrder?.finalAmount ?? contributionAmount ?? 0;
 		payment = {
 			originalAmount: finalAmount,
 			finalAmount: finalAmount,
@@ -361,6 +400,7 @@ export function ThankYou({
 
 	const conversionTracking = (
 		<ThankYouConversionTracking
+			order={matchedOrder}
 			payment={payment}
 			productKey={productKey}
 			ratePlanKey={ratePlanKey}
@@ -380,6 +420,7 @@ export function ThankYou({
 				{conversionTracking}
 				<AnalyticsProfileCacheProvider>
 					<OnboardingComponent
+						order={visibleOrder}
 						supportRegionId={supportRegionId}
 						csrf={csrf}
 						payment={payment}
@@ -398,6 +439,7 @@ export function ThankYou({
 		<>
 			{conversionTracking}
 			<ThankYouComponent
+				order={visibleOrder}
 				supportRegionId={supportRegionId}
 				csrf={csrf}
 				payment={payment}

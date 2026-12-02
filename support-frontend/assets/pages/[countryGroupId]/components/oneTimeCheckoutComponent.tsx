@@ -114,6 +114,7 @@ import { getSupportRegionIdConfig } from '../../supportRegionConfig';
 import { PersonalEmailFields } from '../checkout/components/PersonalEmailFields';
 import {
 	clearThankYouOrder,
+	newOrderReference,
 	setThankYouOrder,
 } from '../checkout/helpers/sessionStorage';
 import getConsentValue from '../helpers/getConsentValue';
@@ -663,6 +664,7 @@ export function OneTimeCheckoutComponent({
 						paymentMethod,
 						paymentReference,
 						status: 'pending',
+						supportRegionId,
 						finalAmount,
 					});
 					trackComponentLoad('stripe-Paypal');
@@ -759,6 +761,14 @@ export function OneTimeCheckoutComponent({
 
 			if (paymentResult) {
 				const thankYouUrlSearchParams = new URLSearchParams();
+				const checkoutReference =
+					paymentResult.type === 'stripe' &&
+					paymentResult.result.paymentStatus === 'success'
+						? newOrderReference()
+						: undefined;
+				if (checkoutReference) {
+					thankYouUrlSearchParams.set('checkoutReference', checkoutReference);
+				}
 				thankYouUrlSearchParams.set('contribution', finalAmount.toString());
 				paymentResult.type === 'stripe' &&
 					paymentResult.result.userType &&
@@ -773,6 +783,11 @@ export function OneTimeCheckoutComponent({
 				);
 				if (nextStepRoute) {
 					setThankYouOrder({
+						...(paymentResult.type === 'stripe' && {
+							checkoutReference,
+							productKey: 'Contribution',
+							ratePlanKey: 'OneTime',
+						}),
 						paymentReference:
 							paymentResult.type === 'paypal' &&
 							paymentResult.result.type === 'success'
@@ -786,6 +801,7 @@ export function OneTimeCheckoutComponent({
 						email,
 						paymentMethod,
 						status: paymentResult.type === 'paypal' ? 'pending' : 'success',
+						supportRegionId,
 						finalAmount,
 					});
 					window.location.href = nextStepRoute;

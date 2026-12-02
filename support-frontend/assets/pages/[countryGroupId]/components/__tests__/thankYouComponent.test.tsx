@@ -16,7 +16,6 @@ jest.mock('pages/aus-moment-map/hooks/useWindowWidth', () => ({
 	}),
 }));
 jest.mock('../../checkout/helpers/sessionStorage', () => ({
-	getThankYouOrder: () => 'order',
 	getReturnAddress: () => 'adress',
 }));
 
@@ -28,6 +27,12 @@ const defaultProps: CheckoutComponentProps = {
 		finalAmount: 12,
 	},
 	identityUserType: 'current',
+	order: {
+		firstName: 'Reader',
+		email: 'reader@example.com',
+		paymentMethod: 'Stripe',
+		status: 'success',
+	},
 	landingPageSettings: fallBackLandingPageSelection,
 };
 

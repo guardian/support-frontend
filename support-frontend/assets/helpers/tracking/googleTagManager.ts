@@ -51,6 +51,7 @@ let scriptAdded = false;
 let scriptReady = false;
 // We store tracking events in these queues when userConsentsToGTM is false
 const googleTagManagerDataQueue: Array<() => void> = [];
+const sentOrders = new Set<string>();
 const googleAnalyticsEventQueue: Array<() => void> = [];
 
 // ----- Functions ----- //
@@ -121,7 +122,16 @@ function getData(
 function sendData(event: EventType, conversionData?: ConversionData) {
 	const pushDataToGTM = () => {
 		const dataToPush = getData(event, conversionData);
-		push(dataToPush);
+		const orderId = dataToPush.orderId;
+		if (event === 'SuccessfulConversion' && typeof orderId === 'string') {
+			if (sentOrders.has(orderId)) {
+				return;
+			}
+			push(dataToPush);
+			sentOrders.add(orderId);
+		} else {
+			push(dataToPush);
+		}
 	};
 
 	/**
@@ -136,7 +146,7 @@ function sendData(event: EventType, conversionData?: ConversionData) {
 }
 
 function processQueues() {
-	if (!userConsentsToGTM) {
+	if (!userConsentsToGTM || !scriptReady) {
 		return;
 	}
 	while (googleAnalyticsEventQueue.length > 0) {

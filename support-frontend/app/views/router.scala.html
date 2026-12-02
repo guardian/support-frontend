@@ -27,6 +27,7 @@
   tickerData: Option[Tickers],
   homeDeliveryPostcodes: Option[List[String]] = None,
   mParticleConversionsConfig: Option[MParticleConversionsConfig] = None,
+  paymentConfirmation: Option[Map[String, String]] = None,
 )(implicit assets: AssetsResolver, request: RequestHeader, settings: AllSettings)
 
 @main(
@@ -49,6 +50,7 @@
     window.guardian.checkoutNudgePromotions = @Html(outputJson(checkoutNudgePromotions))
     window.guardian.tickerData = @Html(outputJson(tickerData))
     window.guardian.mParticleConversions = @Html(outputJson(mParticleConversionsConfig).replace("<", "\\u003c"))
+    window.guardian.paymentConfirmation = @Html(outputJson(paymentConfirmation).replace("<", "\\u003c"))
   </script>
 
   @homeDeliveryPostcodes.map { postcodes =>
