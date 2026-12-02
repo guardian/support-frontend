@@ -50,14 +50,6 @@ class SwitchesSpec extends AnyWordSpec with Matchers {
           |        "description" : "Stripe - Credit/Debit card",
           |        "state" : "On"
           |      },
-          |      "stripeApplePay" : {
-          |        "description" : "Stripe - Apple Pay",
-          |        "state" : "On"
-          |      },
-          |      "stripePaymentRequestButton" : {
-          |        "description" : "Stripe - Payment Request Button",
-          |        "state" : "On"
-          |      },
           |      "stripeExpressCheckout" : {
           |        "description" : "Stripe - Payment Request Button",
           |        "state" : "On"
@@ -72,6 +64,10 @@ class SwitchesSpec extends AnyWordSpec with Matchers {
           |      },
           |      "stripeHostedCheckout" : {
           |        "description" : "Stripe - Hosted Checkout",
+          |        "state" : "Off"
+          |      },
+          |      "stripeExpressCheckoutUK" : {
+          |        "description" : "Stripe - Express Checkout UK",
           |        "state" : "Off"
           |      }
           |    }
@@ -140,9 +136,13 @@ class SwitchesSpec extends AnyWordSpec with Matchers {
           |        "description" : "Enable StudentBeans Australia and Europe (Germany, France, Spain, Ireland, Holland)",
           |        "state" : "Off"
           |      },
-          |      "enableDMCCLayout" : {
-          |        "description" : "Enable DMCC layout for GB users",
-          |        "state" : "On"
+          |      "enableDMCCLayoutDigital" : {
+          |        "description" : "Enable DMCC Digital Product layout for GB users",
+          |        "state" : "Off"
+          |      },
+          |      "enableDMCCLayoutPrint" : {
+          |        "description" : "Enable DMCC Print Product layout for GB users",
+          |        "state" : "Off"
           |      }
           |    }
           |  },
@@ -180,12 +180,11 @@ class SwitchesSpec extends AnyWordSpec with Matchers {
           oneOffPaymentMethods = OneOffPaymentMethodSwitches(Some(On), Some(On), Some(On)),
           recurringPaymentMethods = RecurringPaymentMethodSwitches(
             stripe = Some(On),
-            stripeApplePay = Some(On),
-            stripePaymentRequestButton = Some(On),
             stripeExpressCheckout = Some(On),
             payPal = Some(On),
             directDebit = Some(On),
             stripeHostedCheckout = Some(Off),
+            stripeExpressCheckoutUK = Some(Off),
           ),
           subscriptionsSwitches = SubscriptionsSwitches(Some(On), Some(On)),
           featureSwitches = FeatureSwitches(
@@ -200,7 +199,8 @@ class SwitchesSpec extends AnyWordSpec with Matchers {
             Some(Off),
             Some(Off),
             Some(Off),
-            Some(On),
+            Some(Off),
+            Some(Off),
           ),
           campaignSwitches = CampaignSwitches(Some(Off), Some(Off)),
           recaptchaSwitches = RecaptchaSwitches(Some(On), Some(On)),

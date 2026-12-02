@@ -113,7 +113,7 @@ class CreateSubscriptionController(
         implicit val settings: AllSettings = settingsProvider.getAllSettings()
 
         logDetailedMessage("attempting to create")
-        val json = request.body.copy(debugInfo = None).asJson
+        val json = request.body.copy(debugInfo = None, cmpConsentSnapshot = None).asJson
         logDetailedMessage(json.toString)
 
         // Only Direct Debit requests include a recaptchaToken.
@@ -159,6 +159,8 @@ class CreateSubscriptionController(
       referer: Option[String],
       requestBody: CreateSupportWorkersRequest,
   ): EitherT[Future, CreateSubscriptionError, CreateStripeCheckoutSessionResponse] = {
+    logger.info(s"Attempting to create checkout session with referer: ${referer.getOrElse("none")}")
+
     val urls = for {
       referer <- referer
       successUrl <- StripeCheckoutSessionService.buildSuccessUrl(referer)
@@ -192,7 +194,7 @@ class CreateSubscriptionController(
         implicit val settings: AllSettings = settingsProvider.getAllSettings()
 
         logDetailedMessage("attempting to initiate Stripe checkout session")
-        val json = request.body.copy(debugInfo = None).asJson
+        val json = request.body.copy(debugInfo = None, cmpConsentSnapshot = None).asJson
         logDetailedMessage(json.toString)
         val stripePublicKey = request.body.paymentFields match {
           case stripeHosted: StripeHostedPaymentFields => stripeHosted.stripePublicKey
