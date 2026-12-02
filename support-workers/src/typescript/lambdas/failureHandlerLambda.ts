@@ -9,11 +9,14 @@ import type { CheckoutFailureState } from '../model/checkoutFailureState';
 import type { FailureHandlerState } from '../model/failureHandlerState';
 import { stageFromEnvironment } from '../model/stage';
 import type { WrappedState } from '../model/stateSchemas';
+import { stringifyWithCmpConsentRedacted } from '../util/logging';
 import { getIfDefined } from '../util/nullAndUndefined';
 
 const stage = stageFromEnvironment();
 
-function getDataExtensionName(product: ProductKey): DataExtensionName {
+function getDataExtensionName(
+	product: ProductKey,
+): DataExtensionName | undefined {
 	switch (product) {
 		case 'DigitalSubscription':
 			return DataExtensionNames.failedCheckoutEmails.digitalSubscription;
@@ -32,8 +35,18 @@ function getDataExtensionName(product: ProductKey): DataExtensionName {
 			return DataExtensionNames.failedCheckoutEmails.tierThree;
 		case 'GuardianAdLite':
 			return DataExtensionNames.failedCheckoutEmails.guardianAdLite;
-		default:
-			throw new Error(`Unknown product type: ${product}`);
+		case 'Patron':
+			console.log('Skipping failure email for Patrons');
+			return;
+		case 'GuardianPatron':
+		case 'GuardianWeeklyZoneA':
+		case 'GuardianWeeklyZoneB':
+		case 'GuardianWeeklyZoneC':
+		case 'NewspaperVoucher':
+		case 'OneTimeContribution':
+		case 'PartnerMembership':
+		case 'SupporterMembership':
+			throw new Error(`No failed checkout email for product type: ${product}`);
 	}
 }
 
@@ -41,14 +54,17 @@ async function sendFailureEmail(state: FailureHandlerState) {
 	const dataExtensionName = getDataExtensionName(
 		state.productInformation.product,
 	);
-	const emailFields = buildEmailFields(state.user, dataExtensionName, {});
-	await sendEmail(stage, emailFields);
+
+	if (dataExtensionName) {
+		const emailFields = buildEmailFields(state.user, dataExtensionName, {});
+		await sendEmail(stage, emailFields);
+	}
 }
 
 function handleError(
 	state: WrappedState<FailureHandlerState>,
 ): WrappedState<CheckoutFailureState> {
-	console.info(`Trying to handle error ${JSON.stringify(state.error)}`);
+	console.info('Trying to handle checkout error');
 	const causingError = errorFromStateSchema.parse(
 		JSON.parse(getIfDefined(state.error?.Cause, 'No Cause error found')),
 	);
@@ -72,7 +88,7 @@ function handleError(
 }
 
 export const handler = async (state: WrappedState<FailureHandlerState>) => {
-	console.info(`Input is ${JSON.stringify(state)}`);
+	console.info(`Input is ${stringifyWithCmpConsentRedacted(state)}`);
 	await sendFailureEmail(state.state);
 	return handleError(state);
 };

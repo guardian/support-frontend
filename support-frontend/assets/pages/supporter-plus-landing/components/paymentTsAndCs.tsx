@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import { neutral, space, textSans12 } from '@guardian/source/foundations';
 import type { CountryGroupId } from '@modules/internationalisation/countryGroup';
 import type { PaperFulfilmentOptions } from '@modules/product/fulfilmentOptions';
+import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import {
 	digitalPlusTermsLink,
 	guardianAdLiteTermsLink,
@@ -22,11 +23,11 @@ import {
 	getBillingPeriodTitle,
 	ratePlanToBillingPeriod,
 } from 'helpers/productPrice/billingPeriods';
-import type { Promotion } from 'helpers/productPrice/promotions';
 import { getHelpCentreUrl } from 'helpers/urls/externalLinks';
 import { formatUserDate } from 'helpers/utilities/dateConversions';
 import { getProductFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
 import { isSundayOnlyNewspaperSub } from 'pages/[countryGroupId]/helpers/isSundayOnlyNewspaperSub';
+import { useDmccLayout } from 'pages/[countryGroupId]/helpers/useDMCCLayout';
 import type { StudentDiscount } from 'pages/[countryGroupId]/student/helpers/discountDetails';
 import { isGuardianWeeklyDigitalProduct } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
 import { textLink } from '../../../helpers/utilities/textLink';
@@ -139,7 +140,7 @@ export interface PaymentTsAndCsProps {
 	ratePlanKey: ActiveRatePlanKey;
 	countryGroupId: CountryGroupId;
 	studentDiscount?: StudentDiscount;
-	promotion?: Promotion;
+	promotion?: PromoWithCatalogInformation;
 	thresholdAmount?: number;
 }
 export function PaymentTsAndCs({
@@ -150,6 +151,7 @@ export function PaymentTsAndCs({
 	promotion,
 	thresholdAmount = 0,
 }: PaymentTsAndCsProps): JSX.Element {
+	const { isDigitalDmcc, isPrintDmcc } = useDmccLayout(productKey);
 	// Display for AUS Students who are on a subscription basis
 	const isStudentOneYearRatePlan = ratePlanKey === 'OneYearStudent';
 	const billingPeriod = ratePlanToBillingPeriod(ratePlanKey);
@@ -201,7 +203,7 @@ export function PaymentTsAndCs({
 
 	const prefixBasis = (
 		countryGroupId: CountryGroupId,
-		promotion?: Promotion,
+		promotion?: PromoWithCatalogInformation,
 	) => {
 		const startPhrase = `If you pay at least ${legalPrice(' per ')}`;
 		const midPhrase =
@@ -214,7 +216,7 @@ export function PaymentTsAndCs({
 
 	const supporterPlusTsAndCs = (
 		countryGroupId: CountryGroupId,
-		promotion?: Promotion,
+		promotion?: PromoWithCatalogInformation,
 	): JSX.Element => {
 		return countryGroupId === 'UnitedStates' ? (
 			promotion ? (
@@ -266,7 +268,7 @@ export function PaymentTsAndCs({
 
 	const digitalSubscriptionTsAndCs = (
 		countryGroupId: CountryGroupId,
-		promotion?: Promotion,
+		promotion?: PromoWithCatalogInformation,
 	): JSX.Element => {
 		return countryGroupId === 'UnitedStates' ? (
 			promotion ? (
@@ -356,7 +358,7 @@ export function PaymentTsAndCs({
 	return (
 		<div css={container}>
 			<FinePrint mobileTheme={'dark'}>
-				{paymentTsAndCs[productKey]}
+				{!(isDigitalDmcc || isPrintDmcc) && paymentTsAndCs[productKey]}
 				<FooterTsAndCs
 					productKey={productKey}
 					ratePlanKey={ratePlanKey}

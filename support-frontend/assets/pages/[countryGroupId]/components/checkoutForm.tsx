@@ -8,6 +8,7 @@ import {
 import type { CountryCode } from '@modules/internationalisation/country';
 import type { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import { BillingPeriod } from '@modules/product/billingPeriod';
+import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import {
 	ExpressCheckoutElement,
 	useElements,
@@ -52,7 +53,6 @@ import {
 	showSimilarProductsConsentForRatePlan,
 } from 'helpers/productCatalog';
 import { getBillingPeriodNoun } from 'helpers/productPrice/billingPeriods';
-import type { Promotion } from 'helpers/productPrice/promotions';
 import type { TaxRateConfig } from 'helpers/salesTax/getEstimatedSalesTaxConfig';
 import {
 	getEstimatedSalesTaxConfig,
@@ -66,6 +66,7 @@ import { getWeeklyDays } from 'pages/[countryGroupId]/checkout/helpers/deliveryD
 import { ContributionCheckoutFinePrint } from 'pages/supporter-plus-landing/components/contributionCheckoutFinePrint';
 import { PatronsMessage } from 'pages/supporter-plus-landing/components/patronsMessage';
 import { PaymentTsAndCs } from 'pages/supporter-plus-landing/components/paymentTsAndCs';
+import { PreContractInformation } from 'pages/supporter-plus-landing/components/preContractInformation';
 import { SummaryTsAndCs } from 'pages/supporter-plus-landing/components/summaryTsAndCs';
 import { isGuardianWeeklyGiftProduct } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
 import { postcodeIsWithinM25 } from '../../../helpers/forms/deliveryCheck';
@@ -88,6 +89,7 @@ import { useStateWithCheckoutSession } from '../checkout/hooks/useStateWithCheck
 import { countriesRequiringBillingState } from '../helpers/countriesRequiringBillingState';
 import { isSundayOnlyNewspaperSub } from '../helpers/isSundayOnlyNewspaperSub';
 import { maybeArrayWrap } from '../helpers/maybeArrayWrap';
+import { useDmccLayout } from '../helpers/useDMCCLayout';
 import type { StudentDiscount } from '../student/helpers/discountDetails';
 import { CheckoutLoadingOverlay } from './checkoutLoadingOverlay';
 import {
@@ -150,7 +152,7 @@ type CheckoutFormProps = {
 	weeklyDeliveryDate: Date;
 	setWeeklyDeliveryDate: (value: Date) => void;
 	thresholdAmount: number;
-	promotion?: Promotion;
+	promotion?: PromoWithCatalogInformation;
 	checkoutSession?: CheckoutSession;
 	studentDiscount?: StudentDiscount;
 	paypalClientId: string;
@@ -187,6 +189,9 @@ export default function CheckoutForm({
 	const isSignedIn = !!user?.email;
 
 	const { isMarketingEmailSession } = useEmailMarketingUtmSession();
+	const { isDigitalDmcc, isPrintDmcc } = useDmccLayout(productKey);
+	const isDmcc = isPrintDmcc || isDigitalDmcc;
+
 	const abParticipations = useAbParticipations();
 
 	const productCatalog = appConfig.productCatalog;
@@ -680,6 +685,22 @@ export default function CheckoutForm({
 		  )}`;
 
 	const automaticSimilarProductsConsent = countryId === 'US';
+
+	const spacingSubmit = isDmcc ? 6 : 8;
+	const marginMarketingConsent = isDmcc
+		? css`
+				margin-top: ${space[6]}px;
+		  `
+		: css`
+				margin: ${space[6]}px 0;
+		  `;
+	const paddingSimilarProductConsent = isDmcc
+		? css`
+				> div {
+					padding: 10px 0 0 0;
+				}
+		  `
+		: css``;
 
 	return (
 		<>
@@ -1221,11 +1242,7 @@ export default function CheckoutForm({
 								})}
 							</RadioGroup>
 						</FormSection>
-						<div
-							css={css`
-								margin: ${space[6]}px 0;
-							`}
-						>
+						<div css={marginMarketingConsent}>
 							{!isMarketingEmailSession &&
 								showSimilarProductsConsentForRatePlan(
 									productDescription,
@@ -1233,18 +1250,29 @@ export default function CheckoutForm({
 								) && (
 									<SimilarProductsConsent
 										showCheckbox={!automaticSimilarProductsConsent}
+										cssOverrides={paddingSimilarProductConsent}
 									/>
 								)}
 						</div>
-						<SummaryTsAndCs
-							productKey={productKey}
-							ratePlanKey={ratePlanKey}
-							countryGroupId={countryGroupId}
-							ratePlanDescription={ratePlanDescription.label}
-							currency={currencyKey}
-							amount={originalAmount}
-							promotion={promotion}
-						/>
+						{isDmcc ? (
+							<PreContractInformation
+								productKey={productKey}
+								ratePlanKey={ratePlanKey}
+								amount={originalAmount}
+								contribution={contributionAmount}
+								promotion={promotion}
+							/>
+						) : (
+							<SummaryTsAndCs
+								productKey={productKey}
+								ratePlanKey={ratePlanKey}
+								countryGroupId={countryGroupId}
+								ratePlanDescription={ratePlanDescription.label}
+								currency={currencyKey}
+								amount={originalAmount}
+								promotion={promotion}
+							/>
+						)}
 						<MaybeEstimatedTaxSummary
 							payment={payment}
 							taxRateConfig={taxRateConfig}
@@ -1259,7 +1287,8 @@ export default function CheckoutForm({
 						/>
 						<div
 							css={css`
-								margin: ${space[taxExclusive ? 0 : 8]}px 0 ${space[8]}px;
+								margin: ${space[taxExclusive ? 0 : spacingSubmit]}px 0
+									${space[spacingSubmit]}px;
 							`}
 						>
 							<SubmitButton
