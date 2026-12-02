@@ -21,7 +21,7 @@ export function PriceRisePolicy({
 	}
 	return (
 		<p>
-			We may change the subscription price in the future by giving 30 days
+			We may change the subscription price in the future by giving 30 days'{' '}
 			notice. Changes will apply from the next billing period.
 		</p>
 	);
