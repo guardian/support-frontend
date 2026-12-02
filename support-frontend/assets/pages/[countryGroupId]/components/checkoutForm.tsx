@@ -64,7 +64,6 @@ import type { CsrfState } from 'helpers/types/csrf';
 import { logException } from 'helpers/utilities/logger';
 import { getWeeklyDays } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
 import { ContributionCheckoutFinePrint } from 'pages/supporter-plus-landing/components/contributionCheckoutFinePrint';
-import { PatronsMessage } from 'pages/supporter-plus-landing/components/patronsMessage';
 import { PaymentTsAndCs } from 'pages/supporter-plus-landing/components/paymentTsAndCs';
 import { PreContractInformation } from 'pages/supporter-plus-landing/components/preContractInformation';
 import { SummaryTsAndCs } from 'pages/supporter-plus-landing/components/summaryTsAndCs';
@@ -1328,13 +1327,7 @@ export default function CheckoutForm({
 				</Box>
 			</form>
 			{isRecurringContribution && (
-				<>
-					<PatronsMessage
-						countryGroupId={countryGroupId}
-						mobileTheme={'light'}
-					/>
-					<ContributionCheckoutFinePrint mobileTheme={'light'} />
-				</>
+				<ContributionCheckoutFinePrint mobileTheme={'light'} />
 			)}
 			{isProcessingPayment && (
 				<CheckoutLoadingOverlay
