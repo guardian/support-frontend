@@ -99,12 +99,12 @@ export function ThankYouComponent({
 	const billingPeriod = ratePlanToBillingPeriod(ratePlanKey);
 	const isOneOff = billingPeriod === BillingPeriod.OneTime;
 
-	const paymentMethod =
-		order.paymentMethod === 'StripeExpressCheckoutElement'
-			? 'Stripe'
-			: order.paymentMethod;
+	const { originalAmount } = payment;
 
 	useEffect(() => {
+		if (isPending) {
+			return;
+		}
 		// quarterly needs support in future for GW products (when they are enabled). So not needed currently, defaults to monthly.
 		/**
 		 * This is some annoying transformation we need from
@@ -113,14 +113,14 @@ export function ThankYouComponent({
 		if (isOneOff) {
 			// track conversion with QM
 			sendEventOneTimeCheckoutValue(
-				payment.originalAmount, // This is the amount before discounts
+				originalAmount, // This is the amount before discounts
 				currencyKey,
 				true,
 			);
 		} else {
 			// track conversion with QM
 			sendEventCheckoutValue(
-				payment.originalAmount, // This is the amount before discounts
+				originalAmount, // This is the amount before discounts
 				productKey,
 				billingPeriod,
 				currencyKey,
@@ -130,17 +130,17 @@ export function ThankYouComponent({
 
 		// track conversion with QM
 		sendEventContributionCheckoutConversion(
-			payment.originalAmount, // This is the amount before discounts
+			originalAmount, // This is the amount before discounts
 			billingPeriod,
 			currencyKey,
 		);
 	}, [
+		isPending,
 		isOneOff,
-		payment,
+		originalAmount,
 		productKey,
 		billingPeriod,
 		currencyKey,
-		paymentMethod,
 	]);
 
 	const [feedbackSurveyCompleted, setFeedbackSurveyCompleted] =

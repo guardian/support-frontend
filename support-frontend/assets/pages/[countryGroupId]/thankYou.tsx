@@ -38,23 +38,12 @@ import {
 	getThankYouOrder,
 	setThankYouOrder,
 } from './checkout/helpers/sessionStorage';
+import { getSupportWorkersStatusPath } from './components/createSubscription';
 import type { OnboardingProductKey } from './components/onboardingComponent';
 import OnboardingComponent from './components/onboardingComponent';
 import { ThankYouComponent } from './components/thankYouComponent';
 
 const SKIP_NEW_ONBOARDING_EXPERIENCE_KEY = 'gu.skipNewOnboardingExperience';
-
-function getSupportWorkersStatusPath(trackingUri: string): string | undefined {
-	try {
-		const url = new URL(trackingUri, window.location.origin);
-		return url.pathname === '/support-workers/status' &&
-			url.searchParams.has('jobId')
-			? `${url.pathname}${url.search}`
-			: undefined;
-	} catch {
-		return undefined;
-	}
-}
 
 type Order = ReturnType<typeof getThankYouOrder>;
 

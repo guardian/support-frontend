@@ -71,6 +71,20 @@ const startSubscriptionCreation = async (
 	};
 };
 
+export function getSupportWorkersStatusPath(
+	trackingUri: string,
+): string | undefined {
+	try {
+		const url = new URL(trackingUri, window.location.origin);
+		return url.pathname === '/support-workers/status' &&
+			url.searchParams.has('jobId')
+			? `${url.pathname}${url.search}`
+			: undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 const setUpPolling = async (
 	startCreationResponse: StartCreationProcessResponse,
 ): Promise<CreateSubscriptionResult> => {
@@ -78,8 +92,12 @@ const setUpPolling = async (
 	if (status === 'success' || status === 'failure') {
 		return startCreationResponse;
 	}
+	const statusPath = getSupportWorkersStatusPath(trackingUri);
+	if (!statusPath) {
+		throw new Error('Invalid support workers status URL');
+	}
 	const getCurrentStatus = () =>
-		fetch(trackingUri, {
+		fetch(statusPath, {
 			headers: {
 				'Content-Type': 'application/json',
 			},

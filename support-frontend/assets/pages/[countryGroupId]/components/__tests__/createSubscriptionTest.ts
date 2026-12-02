@@ -39,6 +39,29 @@ describe('createSubscription', () => {
 			global.fetch = originalFetch;
 		}
 	});
+	it('polls the checkout origin when the server returns an absolute tracking URI', async () => {
+		const trackingUri =
+			'https://support.theguardian.com/support-workers/status?jobId=checkout-job';
+		const statusPath = '/support-workers/status?jobId=checkout-job';
+		const originalFetch = global.fetch;
+		const fetchMock = jest
+			.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>()
+			.mockResolvedValueOnce(Response.json({ status: 'pending', trackingUri }))
+			.mockResolvedValueOnce(
+				Response.json({ status: 'success', transactionId: 'A-S001' }),
+			);
+		global.fetch = fetchMock;
+		try {
+			const result = await createSubscription({} as RegularPaymentRequest);
+			expect(fetchMock.mock.calls[1]?.[0]).toBe(statusPath);
+			expect(result).toMatchObject({
+				status: 'success',
+				transactionId: 'A-S001',
+			});
+		} finally {
+			global.fetch = originalFetch;
+		}
+	});
 });
 
 describe('pollUntilCompleteOrTimeout', () => {

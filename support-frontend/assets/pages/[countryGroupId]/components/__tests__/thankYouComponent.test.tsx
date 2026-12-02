@@ -3,6 +3,11 @@ import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import type { ThankYouModuleType } from 'components/thankYou/thankYouModule';
 import { TEST_ID_PREFIX } from 'components/thankYou/thankYouModule';
+import type * as QuantumMetric from 'helpers/tracking/quantumMetric';
+import {
+	sendEventCheckoutValue,
+	sendEventContributionCheckoutConversion,
+} from 'helpers/tracking/quantumMetric';
 import * as userModule from 'helpers/user/user';
 import { fallBackLandingPageSelection } from '../../../../helpers/abTests/landingPageAbTests';
 import {
@@ -17,6 +22,12 @@ jest.mock('pages/aus-moment-map/hooks/useWindowWidth', () => ({
 }));
 jest.mock('../../checkout/helpers/sessionStorage', () => ({
 	getReturnAddress: () => 'adress',
+}));
+
+jest.mock('helpers/tracking/quantumMetric', () => ({
+	...jest.requireActual<typeof QuantumMetric>('helpers/tracking/quantumMetric'),
+	sendEventCheckoutValue: jest.fn(),
+	sendEventContributionCheckoutConversion: jest.fn(),
 }));
 
 const defaultProps: CheckoutComponentProps = {
@@ -55,6 +66,33 @@ function testComponent(
 }
 
 describe('thankYouComponent', () => {
+	it('sends the Quantum Metric conversion only once after the order is confirmed', () => {
+		jest.mocked(sendEventCheckoutValue).mockClear();
+		jest.mocked(sendEventContributionCheckoutConversion).mockClear();
+		const renderOrder = (status: 'pending' | 'success') => (
+			<ThankYouComponent
+				{...defaultProps}
+				productKey="Contribution"
+				ratePlanKey="Monthly"
+				order={{
+					firstName: 'Reader',
+					email: 'reader@example.com',
+					paymentMethod: 'Stripe',
+					status,
+				}}
+				payment={{ ...defaultProps.payment }}
+			/>
+		);
+		const { rerender } = render(renderOrder('pending'));
+		expect(sendEventCheckoutValue).not.toHaveBeenCalled();
+		expect(sendEventContributionCheckoutConversion).not.toHaveBeenCalled();
+
+		rerender(renderOrder('success'));
+		rerender(renderOrder('success'));
+		expect(sendEventCheckoutValue).toHaveBeenCalledTimes(1);
+		expect(sendEventContributionCheckoutConversion).toHaveBeenCalledTimes(1);
+	});
+
 	describe('if Guest user', () => {
 		it('should display the correct thankyou cards for One time contribution', () => {
 			testComponent({ identityUserType: 'new' }, [
