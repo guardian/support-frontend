@@ -6,9 +6,6 @@ This repository contains multiple projects, implemented in Scala and TypeScript.
 
 TypeScript projects are organized as pnpm workspaces.
 
-Scala projects are managed with SBT, specifically as a single multi-project SBT
-build.
-
 These are the major sub-projects:
 
 ### Support Frontend
