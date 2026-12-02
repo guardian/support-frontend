@@ -10,7 +10,7 @@ import { formatUserDate } from 'helpers/utilities/dateConversions';
 import { monthlyEquivalentPrice } from './monthlyEquivalentPrice';
 import { getTestPricesAndPromotion } from './preContractInformationTestData';
 import {
-	getFirstDeliveryDateInclDigitalSubscription,
+	getFirstPaymentDate,
 	getPromotionExpiryDate,
 	getRenewalTermPolicy,
 	promotionExpiryDateFormat,
@@ -20,7 +20,7 @@ type RenewalTestProps = {
 	fullPrice: number;
 	discountPrice: number;
 	expiryDate: string;
-	deliveryDate: string;
+	firstPaymentDate: string;
 };
 const contributionMonthly = () =>
 	`This payment auto-renews monthly until you cancel. You can cancel your auto-renewal at any time. We will attempt to take payment on the 30th day of every month. Payments may take up to 6 days to be recorded in your bank account. To cancel or change how much you give, go to Manage My Account.`;
@@ -30,7 +30,7 @@ const contributionAnnual = () =>
 const digitalMonthly = (test: RenewalTestProps) =>
 	`Subscription auto-renews monthly. Pay £${test.fullPrice}/month, unless you cancel. We'll remind you every 6 months, 1 week before your subscription auto-renews. To stop auto-renewal, cancel via Manage My Account before your next renewal date.`;
 const printMonthly = (test: RenewalTestProps) =>
-	`Subscription auto-renews monthly. Your first payment will be taken on ${test.deliveryDate}. You'll pay £${test.fullPrice}/month, unless you cancel. We'll remind you every 6 months, 1 week before your subscription auto-renews. To stop auto-renewal, cancel via Manage My Account before your next renewal date.`;
+	`Subscription auto-renews monthly. Your first payment will be taken on ${test.firstPaymentDate}. You'll pay £${test.fullPrice}/month, unless you cancel. We'll remind you every 6 months, 1 week before your subscription auto-renews. To stop auto-renewal, cancel via Manage My Account before your next renewal date.`;
 const digitalAnnual = (test: RenewalTestProps) =>
 	`Subscription auto-renews annually. Pay £${
 		test.fullPrice
@@ -40,7 +40,7 @@ const digitalAnnual = (test: RenewalTestProps) =>
 	)}/month). We'll send you a reminder 14 and 7 days before each renewal. To stop auto-renewal, cancel via Manage My Account before your next renewal date.`;
 const printAnnual = (test: RenewalTestProps) =>
 	`Subscription auto-renews annually. Your first payment will be taken on ${
-		test.deliveryDate
+		test.firstPaymentDate
 	}. You'll pay £${
 		test.fullPrice
 	}/year, unless you cancel (if payments were due monthly this would be £${monthlyEquivalentPrice(
@@ -49,7 +49,7 @@ const printAnnual = (test: RenewalTestProps) =>
 	)}/month). We'll send you a reminder 14 and 7 days before each renewal. To stop auto-renewal, cancel via Manage My Account before your next renewal date.`;
 const printQuarterly = (test: RenewalTestProps) =>
 	`Subscription auto-renews quarterly. Your first payment will be taken on ${
-		test.deliveryDate
+		test.firstPaymentDate
 	}. You'll pay £${
 		test.fullPrice
 	}/quarter, unless you cancel (if payments were due monthly this would be £${monthlyEquivalentPrice(
@@ -60,10 +60,10 @@ const printQuarterly = (test: RenewalTestProps) =>
 const promoDigitalMonthly = (test: RenewalTestProps) =>
 	`Subscription auto-renews monthly. Pay £${test.discountPrice}/month for 6 months, then £${test.fullPrice}/month from ${test.expiryDate}, unless you cancel. We'll remind you 1 week before your first higher payment, then every 6 months, 1 week before your subscription auto-renews. To stop auto-renewal, cancel via Manage My Account before your next renewal date.`;
 const promoPrintMonthly = (test: RenewalTestProps) =>
-	`Subscription auto-renews monthly. Your first payment will be taken on ${test.deliveryDate}. You'll pay £${test.discountPrice}/month for 6 months, then £${test.fullPrice}/month from ${test.expiryDate}, unless you cancel. We'll remind you 1 week before your first higher payment, then every 6 months, 1 week before your subscription auto-renews. To stop auto-renewal, cancel via Manage My Account before your next renewal date.`;
+	`Subscription auto-renews monthly. Your first payment will be taken on ${test.firstPaymentDate}. You'll pay £${test.discountPrice}/month for 6 months, then £${test.fullPrice}/month from ${test.expiryDate}, unless you cancel. We'll remind you 1 week before your first higher payment, then every 6 months, 1 week before your subscription auto-renews. To stop auto-renewal, cancel via Manage My Account before your next renewal date.`;
 const promoPrintQuarterly = (test: RenewalTestProps) =>
 	`Subscription auto-renews quarterly. Your first payment will be taken on ${
-		test.deliveryDate
+		test.firstPaymentDate
 	}. You'll pay £${test.discountPrice}/quarter for 2 quarters, then £${
 		test.fullPrice
 	}/quarter from ${
@@ -91,7 +91,7 @@ const promoDigitalAnnual = (test: RenewalTestProps) =>
 
 const promoPrintAnnual = (test: RenewalTestProps) =>
 	`Subscription auto-renews annually. Your first payment will be taken on ${
-		test.deliveryDate
+		test.firstPaymentDate
 	}. You'll pay £${test.discountPrice}/year for 1 year, then £${
 		test.fullPrice
 	}/year from ${
@@ -166,11 +166,8 @@ describe('getRenewalTermPolicyCopy', () => {
 		'renewal term for product:%s ratePlan:%s',
 		(product, ratePlan, policy) => {
 			const { fullPrice } = getTestPricesAndPromotion(product, ratePlan);
-			const deliveryDate = formatUserDate(
-				getFirstDeliveryDateInclDigitalSubscription(
-					product,
-					ratePlan as ActivePaperProductOptions,
-				) ?? new Date(),
+			const firstPaymentDate = formatUserDate(
+				getFirstPaymentDate(product, ratePlan as ActivePaperProductOptions),
 			);
 			const result = getRenewalTermPolicy(
 				product as ActiveProductKey,
@@ -184,8 +181,8 @@ describe('getRenewalTermPolicyCopy', () => {
 					: policy({
 							fullPrice,
 							discountPrice: fullPrice,
-							expiryDate: deliveryDate,
-							deliveryDate,
+							expiryDate: firstPaymentDate,
+							firstPaymentDate,
 					  }),
 			);
 		},
@@ -242,11 +239,8 @@ describe('getRenewalTermPolicyCopy', () => {
 				ratePlan,
 				promotion.discount?.durationMonths ?? 0,
 			);
-			const deliveryDate = formatUserDate(
-				getFirstDeliveryDateInclDigitalSubscription(
-					product,
-					ratePlan as ActivePaperProductOptions,
-				) ?? new Date(),
+			const firstPaymentDate = formatUserDate(
+				getFirstPaymentDate(product, ratePlan as ActivePaperProductOptions),
 			);
 			expectPolicy(
 				result,
@@ -254,7 +248,7 @@ describe('getRenewalTermPolicyCopy', () => {
 					fullPrice,
 					discountPrice,
 					expiryDate,
-					deliveryDate,
+					firstPaymentDate,
 				}),
 			);
 		},
@@ -316,11 +310,11 @@ describe('getRenewalTermPolicyCopy', () => {
 				ratePlan,
 				promotion.discount?.durationMonths ?? 0,
 			);
-			const deliveryDate = formatUserDate(
-				getFirstDeliveryDateInclDigitalSubscription(
+			const firstPaymentDate = formatUserDate(
+				getFirstPaymentDate(
 					'SupporterPlus',
 					ratePlan as ActivePaperProductOptions,
-				) ?? new Date(),
+				),
 			);
 			const result = getRenewalTermPolicy(
 				'SupporterPlus',
@@ -335,7 +329,7 @@ describe('getRenewalTermPolicyCopy', () => {
 					fullPrice: fullPrice + contribution,
 					discountPrice: discountedPrice + contribution,
 					expiryDate,
-					deliveryDate,
+					firstPaymentDate,
 				}),
 			);
 		},
