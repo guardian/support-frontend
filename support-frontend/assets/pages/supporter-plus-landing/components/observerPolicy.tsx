@@ -1,15 +1,17 @@
 import { GBPCountries } from '@modules/internationalisation/countryGroup';
 import { BillingPeriod } from '@modules/product/billingPeriod';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
-import dayjs from 'dayjs';
 import { manageAccountLink, observerLinks } from 'helpers/legal';
 import { productLegal } from 'helpers/legalCopy';
+import type { ActiveProductKey } from 'helpers/productCatalog';
+import { getPromotionExpiryDate } from 'helpers/productPrice/renewalTermPolicies';
 import { textLink } from 'helpers/utilities/textLink';
 
 const paymentDetail = (amount: number) => `You'll pay £${amount} a month`;
 const promotionalPaymentDetail = (
+	productKey: ActiveProductKey,
 	amount: number,
-	promotion?: PromoWithCatalogInformation,
+	promotion: PromoWithCatalogInformation,
 ) => {
 	const promoMessage = productLegal(
 		GBPCountries,
@@ -19,24 +21,29 @@ const promotionalPaymentDetail = (
 		promotion,
 	);
 
-	const endOfPromotionDate = dayjs()
-		.add(promotion?.discount?.durationMonths ?? 0, 'month')
-		.format('D MMMM YYYY');
+	const endOfPromotionDate = getPromotionExpiryDate(
+		productKey,
+		'Sunday',
+		promotion.discount?.durationMonths ?? 0,
+	);
 
 	return `Pay ${promoMessage} from ${endOfPromotionDate}, unless you cancel`;
 };
 
 export function ObserverPolicy({
+	productKey,
 	promotion,
 	amount,
 }: {
+	productKey: ActiveProductKey;
 	amount: number;
 	promotion?: PromoWithCatalogInformation;
 }): JSX.Element {
 	const isValidPromotion = promotion?.discount?.amount !== undefined;
 	const paymentDetails = isValidPromotion
-		? promotionalPaymentDetail(amount, promotion)
+		? promotionalPaymentDetail(productKey, amount, promotion)
 		: paymentDetail(amount);
+
 	return (
 		<>
 			<p>

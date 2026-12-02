@@ -1,13 +1,13 @@
 import type { RecurringBillingPeriod } from '@modules/product/billingPeriod';
 import { BillingPeriod } from '@modules/product/billingPeriod';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
+import dayjs from 'dayjs';
 import { manageAccountLink } from 'helpers/legal';
 import type {
 	ActiveProductKey,
 	ActiveRatePlanKey,
 } from 'helpers/productCatalog';
 import type { ActivePaperProductOptions } from 'helpers/productCatalogToProductOption';
-import { formatUserDate } from 'helpers/utilities/dateConversions';
 import { getDateWithOrdinal } from 'helpers/utilities/dateFormatting';
 import { textLink } from 'helpers/utilities/textLink';
 import {
@@ -42,28 +42,15 @@ export const getPromotionExpiryDate = (
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
 	durationMonths: number,
-): Date => {
-	const promotionExpiryDate =
+) => {
+	const promotionExpiryDate = dayjs(
 		getFirstDeliveryDateInclDigitalSubscription(
 			productKey,
 			ratePlanKey as ActivePaperProductOptions,
-		) ?? new Date();
+		),
+	);
 
-	// current day of this month
-	const dayOfMonth = promotionExpiryDate.getDate();
-
-	// last day of proposed month
-	promotionExpiryDate.setDate(1);
-	promotionExpiryDate.setMonth(promotionExpiryDate.getMonth() + durationMonths);
-	const lastDayOfMonth = new Date(
-		promotionExpiryDate.getFullYear(),
-		promotionExpiryDate.getMonth() + 1,
-		0,
-	).getDate();
-
-	// accept lower of last day or current day
-	promotionExpiryDate.setDate(Math.min(lastDayOfMonth, dayOfMonth));
-	return promotionExpiryDate;
+	return promotionExpiryDate.add(durationMonths, 'month').format('D MMMM YYYY');
 };
 
 const contributionMonthly = (): JSX.Element => (
@@ -128,13 +115,12 @@ const renewalTermDetail = (
 	);
 	const periodNoun = getBillingPeriodNoun(billingPeriod);
 	const periodName = durationPeriods > 1 ? `${periodNoun}s` : periodNoun;
-	const expiry = formatUserDate(
-		getPromotionExpiryDate(
-			productKey,
-			ratePlanKey,
-			durationPeriods * getNumberOfMonthsInPeriod(billingPeriod),
-		),
+	const expiry = getPromotionExpiryDate(
+		productKey,
+		ratePlanKey,
+		durationPeriods * getNumberOfMonthsInPeriod(billingPeriod),
 	);
+
 	const discountedPrice =
 		Math.round(getDiscountedPrice(amount, discount, billingPeriod) * 100) / 100;
 	const discountMonthlyEquivalent = monthlyEquivalentPrice(

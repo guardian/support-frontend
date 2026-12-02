@@ -56,7 +56,11 @@ export function PreContractInformation({
 	return (
 		<div css={containerSummaryTsCs}>
 			{isObserver ? (
-				<ObserverPolicy amount={amount} promotion={promotion} />
+				<ObserverPolicy
+					productKey={productKey}
+					amount={amount}
+					promotion={promotion}
+				/>
 			) : (
 				<>
 					<RenewalTermPolicy
