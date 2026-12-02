@@ -1,5 +1,6 @@
 import type { OrderSummaryTsAndCsProps } from 'components/orderSummary/orderSummaryTsAndCs';
 import { OrderSummaryTsAndCs } from 'components/orderSummary/orderSummaryTsAndCs';
+import { FeatureSwitchesProvider } from 'contexts/FeatureSwitchesContext';
 
 export default {
 	title: 'Checkouts/Ts&Cs Order Summary',
@@ -9,7 +10,11 @@ export default {
 };
 
 function Template(args: OrderSummaryTsAndCsProps) {
-	return <OrderSummaryTsAndCs {...args} />;
+	return (
+		<FeatureSwitchesProvider>
+			<OrderSummaryTsAndCs {...args} />
+		</FeatureSwitchesProvider>
+	);
 }
 
 Template.args = {} as Omit<OrderSummaryTsAndCsProps, ''>;

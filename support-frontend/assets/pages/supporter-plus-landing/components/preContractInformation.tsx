@@ -10,7 +10,9 @@ import type {
 	ActiveProductKey,
 	ActiveRatePlanKey,
 } from 'helpers/productCatalog';
+import { isObserverProduct } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
 import { CancellationPolicy } from './cancellationPolicy';
+import { ObserverPolicy } from './observerPolicy';
 import PreContractLink from './preContractLink';
 import { PriceRisePolicy } from './priceRisePolicy';
 import { RenewalTermPolicy } from './renewalTermPolicy';
@@ -49,23 +51,35 @@ export function PreContractInformation({
 	promotion,
 	contribution,
 }: PreContractInformationProps): JSX.Element {
+	const isObserver = isObserverProduct(productKey, ratePlanKey);
+
 	return (
 		<div css={containerSummaryTsCs}>
-			<RenewalTermPolicy
-				productKey={productKey}
-				ratePlanKey={ratePlanKey}
-				amount={amount}
-				contribution={contribution}
-				promotion={promotion}
-			/>
-			<CancellationPolicy
-				productKey={productKey}
-				ratePlanKey={ratePlanKey}
-				amount={amount}
-				contribution={contribution}
-				promotion={promotion}
-			/>
-			<PriceRisePolicy productKey={productKey} ratePlanKey={ratePlanKey} />
+			{isObserver ? (
+				<ObserverPolicy
+					productKey={productKey}
+					amount={amount}
+					promotion={promotion}
+				/>
+			) : (
+				<>
+					<RenewalTermPolicy
+						productKey={productKey}
+						ratePlanKey={ratePlanKey}
+						amount={amount}
+						contribution={contribution}
+						promotion={promotion}
+					/>
+					<CancellationPolicy
+						productKey={productKey}
+						ratePlanKey={ratePlanKey}
+						amount={amount}
+						contribution={contribution}
+						promotion={promotion}
+					/>
+					<PriceRisePolicy productKey={productKey} ratePlanKey={ratePlanKey} />
+				</>
+			)}
 			<PreContractLink productKey={productKey} ratePlanKey={ratePlanKey} />
 		</div>
 	);

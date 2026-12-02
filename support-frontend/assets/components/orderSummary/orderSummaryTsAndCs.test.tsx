@@ -5,7 +5,14 @@ import type {
 	ActiveProductKey,
 	ActiveRatePlanKey,
 } from 'helpers/productCatalog';
+import { useDmccLayout } from 'pages/[countryGroupId]/helpers/useDMCCLayout';
 import { OrderSummaryTsAndCs } from './orderSummaryTsAndCs';
+
+jest.mock('pages/[countryGroupId]/helpers/useDMCCLayout', () => ({
+	useDmccLayout: jest.fn(() => ({ isDigitalDmcc: false, isPrintDmcc: false })),
+}));
+
+const mockUseDmccLayout = jest.mocked(useDmccLayout);
 
 // Mock the date - some of the Ts&Cs include calculated dates
 beforeAll(() => {
@@ -87,4 +94,32 @@ describe('orderSummaryTs&Cs Snapshot comparison', () => {
 			expect(container.textContent).toMatchSnapshot();
 		},
 	);
+});
+
+describe('orderSummaryTs&Cs print DMCC layout', () => {
+	afterEach(() =>
+		mockUseDmccLayout.mockReturnValue({
+			isDigitalDmcc: false,
+			isPrintDmcc: false,
+		}),
+	);
+
+	it('renders the Sunday subscription card copy when the print DMCC layout is on', () => {
+		mockUseDmccLayout.mockReturnValue({
+			isDigitalDmcc: false,
+			isPrintDmcc: true,
+		});
+		const deliveryDate = new Date(2025, 8, 7);
+		const { container } = render(
+			<OrderSummaryTsAndCs
+				productKey="SubscriptionCard"
+				ratePlanKey="Sunday"
+				countryGroupId="GBPCountries"
+				deliveryDate={deliveryDate}
+			/>,
+		);
+		expect(container.textContent).toBe(
+			'Your physical subscription card will be delivered to your door by Sunday, September 7, 2025. Use it to collect your newspaper in store each Sunday, starting Sunday, September 7, 2025.',
+		);
+	});
 });

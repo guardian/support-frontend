@@ -45,6 +45,7 @@ const observerLinks = {
 	TERMS: 'https://observer.co.uk/policy/terms',
 	PRIVACY: 'https://observer.co.uk/policy/privacy',
 	PRE_CONTRACT: 'https://observer.co.uk/digital-and-print/pre-contract',
+	SUBSCRIBERS_EMAIL: 'mailto:subscribers@observer.co.uk',
 };
 const preContractLinks = {
 	ALL_ACCESS_DIGITAL:
