@@ -26,10 +26,12 @@ import {
 import { getHelpCentreUrl } from 'helpers/urls/externalLinks';
 import { formatUserDate } from 'helpers/utilities/dateConversions';
 import { getProductFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
-import { isSundayOnlyNewspaperSub } from 'pages/[countryGroupId]/helpers/isSundayOnlyNewspaperSub';
 import { useDmccLayout } from 'pages/[countryGroupId]/helpers/useDMCCLayout';
 import type { StudentDiscount } from 'pages/[countryGroupId]/student/helpers/discountDetails';
-import { isGuardianWeeklyDigitalProduct } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
+import {
+	isGuardianWeeklyDigitalProduct,
+	isObserverProduct,
+} from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
 import { textLink } from '../../../helpers/utilities/textLink';
 import { FinePrint } from './finePrint';
 import { FooterTsAndCs } from './footerTsAndCs';
@@ -158,16 +160,35 @@ export function PaymentTsAndCs({
 	const billingPeriodSingular = getBillingPeriodNoun(billingPeriod);
 	const billingPeriodPlural =
 		getBillingPeriodTitle(billingPeriod).toLowerCase();
-	const isSundayOnlyNewsletterSubscription = isSundayOnlyNewspaperSub(
-		productKey,
-		ratePlanKey,
-	);
+	const isObserver = isObserverProduct(productKey, ratePlanKey);
 	const deliveryDate = getProductFirstDeliveryDate(
 		productKey,
 		ratePlanKey as ActivePaperProductOptions,
 	);
 
-	if (isSundayOnlyNewsletterSubscription) {
+	if (isObserver && isPrintDmcc) {
+		return (
+			<div css={container}>
+				The Observer is owned by Tortoise Media Ltd., registered at: The Harley
+				Building, 77-79 New Cavendish Street, London, England, W1W 6XB. By
+				proceeding, you agree to Tortoise Media's{' '}
+				{textLink('Terms & Conditions', observerLinks.TERMS)} and to a
+				subscription that renews automatically each month until you cancel. We
+				will share your contact and subscription details with our fulfilment
+				partners to provide your subscription card. To find out what personal
+				data Tortoise Media will collect and how it will be used, please see
+				Tortoise Media's {textLink('Privacy Policy', observerLinks.PRIVACY)}.
+				Please email{' '}
+				{textLink(
+					'subscribers@observer.co.uk',
+					observerLinks.SUBSCRIBERS_EMAIL,
+				)}{' '}
+				if you have any questions or complaints.
+			</div>
+		);
+	}
+
+	if (isObserver) {
 		return (
 			<div css={container}>
 				The Observer is owned by Tortoise Media. By proceeding, you agree to

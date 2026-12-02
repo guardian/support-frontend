@@ -1,36 +1,35 @@
 import { render, screen } from '@testing-library/react';
-import { isObserverSubdomain } from 'helpers/globalsAndSwitches/observer';
 import { observerLinks, preContractLinks } from 'helpers/legal';
 import PreContractLink, {
 	getPreContractLinkByProduct,
 } from './preContractLink';
 
-jest.mock('helpers/globalsAndSwitches/observer', () => ({
-	isObserverSubdomain: jest.fn(() => false),
-}));
-
-const mockIsObserverSubdomain = jest.mocked(isObserverSubdomain);
-
 describe('getPreContractLinkByProduct', () => {
 	it.each([
-		['SupporterPlus', preContractLinks.ALL_ACCESS_DIGITAL],
-		['DigitalSubscription', preContractLinks.DIGITAL_PLUS],
-		['GuardianAdLite', preContractLinks.GUARDIAN_AD_LITE],
-		['HomeDelivery', preContractLinks.NEWSPAPER],
-		['NationalDelivery', preContractLinks.NEWSPAPER],
-		['SubscriptionCard', preContractLinks.NEWSPAPER],
-		['GuardianWeeklyDomestic', preContractLinks.GUARDIAN_WEEKLY],
-		['GuardianWeeklyRestOfWorld', undefined],
-		['Contribution', undefined],
-		['OneTimeContribution', undefined],
-	] as const)('returns the pre-contract link for %s', (productKey, link) => {
-		expect(getPreContractLinkByProduct(productKey, false)).toBe(link);
-	});
+		['SupporterPlus', 'Monthly', preContractLinks.ALL_ACCESS_DIGITAL],
+		['SupporterPlus', 'OneYearStudent', preContractLinks.ALL_ACCESS_DIGITAL],
+		['DigitalSubscription', 'Annual', preContractLinks.DIGITAL_PLUS],
+		['GuardianAdLite', 'Monthly', preContractLinks.GUARDIAN_AD_LITE],
+		['HomeDelivery', 'EverydayPlus', preContractLinks.NEWSPAPER],
+		['HomeDelivery', 'SundayPlus', preContractLinks.NEWSPAPER],
+		['NationalDelivery', 'SixdayPlus', preContractLinks.NEWSPAPER],
+		['SubscriptionCard', 'SaturdayPlus', preContractLinks.NEWSPAPER],
+		['SubscriptionCard', 'SundayPlus', preContractLinks.NEWSPAPER],
+		['GuardianWeeklyDomestic', 'AnnualPlus', preContractLinks.GUARDIAN_WEEKLY],
+		['GuardianWeeklyRestOfWorld', 'AnnualPlus', undefined],
+		['Contribution', 'Monthly', undefined],
+		['OneTimeContribution', 'OneTime', undefined],
+	] as const)(
+		'returns the pre-contract link for %s %s',
+		(productKey, ratePlanKey, link) => {
+			expect(getPreContractLinkByProduct(productKey, ratePlanKey)).toBe(link);
+		},
+	);
 
-	it.each(['SubscriptionCard', 'HomeDelivery'] as const)(
-		'returns the Observer pre-contract link for %s when isObserver is true',
+	it.each(['HomeDelivery', 'SubscriptionCard'] as const)(
+		'returns the Observer pre-contract link for %s Sunday',
 		(productKey) => {
-			expect(getPreContractLinkByProduct(productKey, true)).toBe(
+			expect(getPreContractLinkByProduct(productKey, 'Sunday')).toBe(
 				observerLinks.PRE_CONTRACT,
 			);
 		},
@@ -38,13 +37,11 @@ describe('getPreContractLinkByProduct', () => {
 });
 
 describe('PreContractLink', () => {
-	beforeEach(() => mockIsObserverSubdomain.mockReturnValue(false));
-
-	it('renders the product pre-contract link', () => {
+	it('renders the Guardian wording and product link', () => {
 		const { container } = render(
 			<PreContractLink
 				productKey="GuardianWeeklyDomestic"
-				ratePlanKey="MonthlyPlus"
+				ratePlanKey="AnnualPlus"
 			/>,
 		);
 		expect(container.textContent).toBe(
@@ -56,8 +53,7 @@ describe('PreContractLink', () => {
 		);
 	});
 
-	it('renders the Observer wording and link on the Observer subdomain', () => {
-		mockIsObserverSubdomain.mockReturnValue(true);
+	it('renders the Observer wording and link for an Observer rate plan', () => {
 		const { container } = render(
 			<PreContractLink productKey="SubscriptionCard" ratePlanKey="Sunday" />,
 		);

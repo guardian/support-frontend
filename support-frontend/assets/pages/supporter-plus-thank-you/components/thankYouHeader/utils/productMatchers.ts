@@ -91,6 +91,6 @@ export function isObserverProduct(
 ): boolean {
 	return (
 		['HomeDelivery', 'SubscriptionCard'].includes(productKey) &&
-		['Sunday'].includes(ratePlanKey)
+		ratePlanKey === 'Sunday'
 	);
 }

@@ -15,6 +15,8 @@ import {
 	promotionExpiryDateFormat,
 } from './renewalTermPolicies';
 
+const promotionExpiryDateFormat = 'dddd, MMMM D, YYYY';
+
 const contributionMonthly = () =>
 	`This payment auto-renews monthly until you cancel. You can cancel your auto-renewal at any time. We will attempt to take payment on the ${getDateWithOrdinal(
 		new Date(),
@@ -240,6 +242,7 @@ describe('getRenewalTermPolicyCopy', () => {
 				ratePlan,
 				promotion.discount?.durationMonths ?? 0,
 			);
+
 			const result = getRenewalTermPolicy(
 				'SupporterPlus',
 				ratePlan,
@@ -256,6 +259,9 @@ describe('getRenewalTermPolicyCopy', () => {
 			);
 		},
 	);
+	const formatExpiry = (date: string) =>
+		dayjs(date).format(promotionExpiryDateFormat);
+
 	const formatExpiry = (date: string) =>
 		dayjs(date).format(promotionExpiryDateFormat);
 

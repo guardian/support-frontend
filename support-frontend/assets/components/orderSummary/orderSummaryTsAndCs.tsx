@@ -16,6 +16,7 @@ import {
 	isPaperPlusSub,
 	isSundayOnlyNewspaperSub,
 } from 'pages/[countryGroupId]/helpers/isSundayOnlyNewspaperSub';
+import { useDmccLayout } from 'pages/[countryGroupId]/helpers/useDMCCLayout';
 import {
 	isGuardianWeeklyGiftProduct,
 	isGuardianWeeklyProduct,
@@ -39,6 +40,7 @@ export function OrderSummaryTsAndCs({
 	thresholdAmount = 0,
 	deliveryDate,
 }: OrderSummaryTsAndCsProps): JSX.Element {
+	const { isPrintDmcc } = useDmccLayout(productKey);
 	const billingPeriod = ratePlanToBillingPeriod(ratePlanKey);
 	const periodNoun = getBillingPeriodNoun(billingPeriod);
 	// Display for AUS Students who are on a subscription basis
@@ -130,18 +132,32 @@ export function OrderSummaryTsAndCs({
 					as part of your {rateDescriptor} subscription.
 				</p>
 			),
-			SubscriptionCard: (
-				<p>
-					Your physical subscription card will be delivered to your door by{' '}
-					{deliveryStartDate}, for you to collect in store the first newspaper
-					edition you are entitled to in your {rateDescriptor} subscription.
-				</p>
-			),
+			SubscriptionCard:
+				isPrintDmcc && ratePlanKey === 'Sunday' ? (
+					<p>
+						Your physical subscription card will be delivered to your door by{' '}
+						{deliveryStartDate}. Use it to collect your newspaper in store each
+						Sunday, starting {deliveryStartDate}.
+					</p>
+				) : (
+					<p>
+						Your physical subscription card will be delivered to your door by{' '}
+						{deliveryStartDate}, for you to collect in store the first newspaper
+						edition you are entitled to in your {rateDescriptor} subscription.
+					</p>
+				),
 		};
+
 	const paperPlusTsAndCs = (
 		<>
-			{promotion && <p>You’ll pay {promoMessage}.</p>}
-			<p>Auto renews every {periodNoun} until you cancel. Cancel anytime.</p>
+			{!isPrintDmcc && (
+				<>
+					{promotion && <p>You’ll pay {promoMessage}.</p>}
+					<p>
+						Auto renews every {periodNoun} until you cancel. Cancel anytime.
+					</p>
+				</>
+			)}
 
 			{isPaperSundayOrPlus && (
 				<>
@@ -151,6 +167,7 @@ export function OrderSummaryTsAndCs({
 			)}
 		</>
 	);
+
 	const orderSummaryTsAndCs: Partial<Record<ActiveProductKey, JSX.Element>> = {
 		SupporterPlus: supporterPlusTsAndCs,
 		GuardianWeeklyDomestic: supporterPlusTsAndCs,
