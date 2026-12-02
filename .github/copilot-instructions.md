@@ -46,6 +46,9 @@ We use standard Guardian eslint and prettier configurations for TypeScript code
 and Scalafmt for Scala code. We mostly use Jest for testing TypeScript code,
 with some usage of vitest. We use ScalaTest for testing Scala code.
 
+Only add comments which point out things which aren't obvious from reading the
+code - often this is the "why" not the "what".
+
 ## Verification
 
 After making changes to TypeScript code:
