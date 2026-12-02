@@ -235,6 +235,7 @@ const renewalTermDetail = (
 		ratePlanKey,
 		durationPeriods * getNumberOfMonthsInPeriod(billingPeriod),
 	);
+
 	const discountedPrice =
 		Math.round(getDiscountedPrice(amount, discount, billingPeriod) * 100) / 100;
 	const discountMonthlyEquivalent = monthlyEquivalentPrice(

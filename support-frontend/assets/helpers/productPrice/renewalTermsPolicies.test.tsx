@@ -316,6 +316,7 @@ describe('getRenewalTermPolicyCopy', () => {
 					ratePlan as ActivePaperProductOptions,
 				),
 			);
+
 			const result = getRenewalTermPolicy(
 				'SupporterPlus',
 				ratePlan,

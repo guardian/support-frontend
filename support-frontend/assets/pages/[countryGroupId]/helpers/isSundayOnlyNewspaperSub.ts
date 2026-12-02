@@ -1,6 +1,7 @@
 import type { ProductKey } from '@modules/product-catalog/productCatalog';
 import type { ActiveRatePlanKey } from 'helpers/productCatalog';
 
+/** @deprecated isSundayOnlyNewspaperSub will be deprecated, use isObserverProduct from productMatchers instead */
 export const isSundayOnlyNewspaperSub = (
 	productKey: ProductKey,
 	ratePlanKey: ActiveRatePlanKey,

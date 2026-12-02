@@ -28,25 +28,22 @@ const preContractLinkByProduct = {
 
 export function getPreContractLinkByProduct(
 	productKey: ActiveProductKey,
-	isObserver: boolean,
+	ratePlanKey: ActiveRatePlanKey,
 ): string | undefined {
-	if (isObserver) {
-		return observerLinks.PRE_CONTRACT;
-	}
-	return preContractLinkByProduct[productKey];
-}
-
-interface PreContractLinkProps {
-	productKey: ActiveProductKey;
-	ratePlanKey: ActiveRatePlanKey;
+	return isObserverProduct(productKey, ratePlanKey)
+		? observerLinks.PRE_CONTRACT
+		: preContractLinkByProduct[productKey];
 }
 
 export default function PreContractLink({
 	productKey,
 	ratePlanKey,
-}: PreContractLinkProps): JSX.Element | null {
+}: {
+	productKey: ActiveProductKey;
+	ratePlanKey: ActiveRatePlanKey;
+}): JSX.Element | null {
 	const isObserver = isObserverProduct(productKey, ratePlanKey);
-	const preContractLink = getPreContractLinkByProduct(productKey, isObserver);
+	const preContractLink = getPreContractLinkByProduct(productKey, ratePlanKey);
 
 	if (!preContractLink) {
 		return null;
