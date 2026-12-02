@@ -159,8 +159,8 @@ type PolicyElement = Partial<
 const getCancellation = (
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
-): PolicyElement => {
-	return {
+): JSX.Element | undefined => {
+	const cancellation: PolicyElement = {
 		GuardianAdLite: {
 			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
 		},
@@ -212,80 +212,75 @@ const getCancellation = (
 			Sunday: promotionObserverMonthly(productKey, ratePlanKey),
 		},
 	};
-};
-
-const promotionalCancellation = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
-): PolicyElement => {
-	return {
-		GuardianAdLite: {
-			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
-		},
-		SupporterPlus: {
-			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
-			Annual: digitalMonthlyAnnual(productKey, ratePlanKey),
-			OneYearStudent: studentAnnual(productKey, ratePlanKey),
-		},
-		DigitalSubscription: {
-			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
-			Annual: digitalMonthlyAnnual(productKey, ratePlanKey),
-		},
-		GuardianWeeklyDomestic: {
-			MonthlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
-				productKey,
-				ratePlanKey,
-			),
-			QuarterlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
-				productKey,
-				ratePlanKey,
-			),
-			AnnualPlus: promotionGuardianWeeklyAnnual(productKey, ratePlanKey),
-			ThreeMonthGift: guardianWeeklyGift(),
-			OneYearGift: guardianWeeklyGift(),
-		},
-		GuardianWeeklyRestOfWorld: {
-			MonthlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
-				productKey,
-				ratePlanKey,
-			),
-			QuarterlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
-				productKey,
-				ratePlanKey,
-			),
-			AnnualPlus: promotionGuardianWeeklyAnnual(productKey, ratePlanKey),
-			ThreeMonthGift: guardianWeeklyGift(),
-			OneYearGift: guardianWeeklyGift(),
-		},
-		SubscriptionCard: {
-			EverydayPlus: promotionPaper(productKey, ratePlanKey),
-			SixdayPlus: promotionPaper(productKey, ratePlanKey),
-			WeekendPlus: promotionPaper(productKey, ratePlanKey),
-			SaturdayPlus: promotionPaper(productKey, ratePlanKey),
-			Sunday: promotionObserverMonthly(productKey, ratePlanKey),
-		},
-		NationalDelivery: {
-			EverydayPlus: promotionPaper(productKey, ratePlanKey),
-			SixdayPlus: promotionPaper(productKey, ratePlanKey),
-			WeekendPlus: promotionPaper(productKey, ratePlanKey),
-			SaturdayPlus: promotionPaper(productKey, ratePlanKey),
-			Sunday: promotionObserverMonthly(productKey, ratePlanKey),
-		},
-		HomeDelivery: {
-			EverydayPlus: promotionPaper(productKey, ratePlanKey),
-			SixdayPlus: promotionPaper(productKey, ratePlanKey),
-			WeekendPlus: promotionPaper(productKey, ratePlanKey),
-			SaturdayPlus: promotionPaper(productKey, ratePlanKey),
-			Sunday: promotionObserverMonthly(productKey, ratePlanKey),
-		},
-	};
+	return cancellation[productKey]?.[ratePlanKey];
 };
 
 function getPromotionalCancellation(
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
-): PolicyElement {
-	return promotionalCancellation(productKey, ratePlanKey);
+): JSX.Element | undefined {
+	const promotionCancellation: PolicyElement = {
+		GuardianAdLite: {
+			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
+		},
+		SupporterPlus: {
+			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
+			Annual: digitalMonthlyAnnual(productKey, ratePlanKey),
+			OneYearStudent: studentAnnual(productKey, ratePlanKey),
+		},
+		DigitalSubscription: {
+			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
+			Annual: digitalMonthlyAnnual(productKey, ratePlanKey),
+		},
+		GuardianWeeklyDomestic: {
+			MonthlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
+				productKey,
+				ratePlanKey,
+			),
+			QuarterlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
+				productKey,
+				ratePlanKey,
+			),
+			AnnualPlus: promotionGuardianWeeklyAnnual(productKey, ratePlanKey),
+			ThreeMonthGift: guardianWeeklyGift(),
+			OneYearGift: guardianWeeklyGift(),
+		},
+		GuardianWeeklyRestOfWorld: {
+			MonthlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
+				productKey,
+				ratePlanKey,
+			),
+			QuarterlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
+				productKey,
+				ratePlanKey,
+			),
+			AnnualPlus: promotionGuardianWeeklyAnnual(productKey, ratePlanKey),
+			ThreeMonthGift: guardianWeeklyGift(),
+			OneYearGift: guardianWeeklyGift(),
+		},
+		SubscriptionCard: {
+			EverydayPlus: promotionPaper(productKey, ratePlanKey),
+			SixdayPlus: promotionPaper(productKey, ratePlanKey),
+			WeekendPlus: promotionPaper(productKey, ratePlanKey),
+			SaturdayPlus: promotionPaper(productKey, ratePlanKey),
+			Sunday: promotionObserverMonthly(productKey, ratePlanKey),
+		},
+		NationalDelivery: {
+			EverydayPlus: promotionPaper(productKey, ratePlanKey),
+			SixdayPlus: promotionPaper(productKey, ratePlanKey),
+			WeekendPlus: promotionPaper(productKey, ratePlanKey),
+			SaturdayPlus: promotionPaper(productKey, ratePlanKey),
+			Sunday: promotionObserverMonthly(productKey, ratePlanKey),
+		},
+		HomeDelivery: {
+			EverydayPlus: promotionPaper(productKey, ratePlanKey),
+			SixdayPlus: promotionPaper(productKey, ratePlanKey),
+			WeekendPlus: promotionPaper(productKey, ratePlanKey),
+			SaturdayPlus: promotionPaper(productKey, ratePlanKey),
+			Sunday: promotionObserverMonthly(productKey, ratePlanKey),
+		},
+	};
+	return promotionCancellation[productKey]?.[ratePlanKey];
 }
 
 export function getCancellationPolicy(
@@ -294,8 +289,7 @@ export function getCancellationPolicy(
 	promotion?: PromoWithCatalogInformation,
 ): JSX.Element | undefined {
 	const isValidPromotion = promotion?.discount?.amount !== undefined;
-	const cancellationPolicy = isValidPromotion
+	return isValidPromotion
 		? getPromotionalCancellation(productKey, ratePlanKey)
 		: getCancellation(productKey, ratePlanKey);
-	return cancellationPolicy[productKey]?.[ratePlanKey];
 }
