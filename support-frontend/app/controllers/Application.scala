@@ -666,7 +666,7 @@ class Application(
         paymentConfirmation = paymentConfirmation,
       ),
     ).withSettingsSurrogateKey
-    if (request.getQueryString("paymentReference").isDefined) result.withHeaders(CACHE_CONTROL -> "private, no-store")
+    if (request.getQueryString("paymentReference").isDefined) result.withHeaders(CacheControl.noStore)
     else result
   }
 

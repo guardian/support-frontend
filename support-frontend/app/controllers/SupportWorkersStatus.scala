@@ -1,6 +1,6 @@
 package controllers
 
-import actions.CustomActionBuilders
+import actions.{CacheControl, CustomActionBuilders}
 import cats.instances.future._
 import com.gu.monitoring.SafeLogging
 import io.circe.syntax._
@@ -46,7 +46,7 @@ class SupportWorkersStatus(
         },
         response =>
           Ok(SupportWorkersStatus.visibleStatus(response, request).asJson)
-            .withHeaders(CACHE_CONTROL -> "private, no-store"),
+            .withHeaders(CacheControl.noStore),
       )
   }
 }

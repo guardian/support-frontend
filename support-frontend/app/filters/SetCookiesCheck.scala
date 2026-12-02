@@ -1,7 +1,9 @@
 package filters
 
+import actions.CacheControl
 import scala.concurrent.{ExecutionContext, Future}
 import org.apache.pekko.stream.Materializer
+import play.api.http.HeaderNames.CACHE_CONTROL
 import play.api.mvc._
 import play.api.http.Status.{MOVED_PERMANENTLY, NOT_FOUND, OK}
 import play.api.mvc.request.RequestAttrKey
@@ -16,7 +18,9 @@ class SetCookiesCheck(implicit val mat: Materializer, ec: ExecutionContext) exte
     nextFilter(requestHeader).map { result =>
       def suitableForCaching = cacheableStatusCodes.contains(result.header.status)
       def setsCookies = result.newCookies.nonEmpty || result.newFlash.nonEmpty || result.newSession.nonEmpty
-      def cacheControlPrivate = result.header.headers.get("Cache-Control").exists(_.contains("no-cache, private"))
+      def cacheControlPrivate = result.header.headers.get(CACHE_CONTROL).exists { policy =>
+        policy == CacheControl.noCache._2 || policy == CacheControl.noStore._2
+      }
       def cookiesAccessed = requestHeader.attrs.get(RequestAttrKey.Cookies).collect { case cell: LazyCell[Cookies] =>
         cell.evaluated
       } getOrElse true

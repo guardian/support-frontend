@@ -1,6 +1,6 @@
 package controllers
 
-import actions.CustomActionBuilders
+import actions.{CacheControl, CustomActionBuilders}
 import admin.settings.{AllSettings, AllSettingsProvider, SettingsSurrogateKeySyntax}
 import assets.{AssetsResolver, RefPath}
 import cats.implicits._
@@ -81,7 +81,7 @@ class PayPalOneOff(
         PaymentReference -> paymentReference,
         TransactionId -> success.transactionId.getOrElse(""),
       )
-      .withHeaders(CACHE_CONTROL -> "private, no-store")
+      .withHeaders(CacheControl.noStore)
     success.guestAccountCreationToken.fold {
       logger.info("Redirecting to thank you page without guestAccountCreationToken")
       redirect
