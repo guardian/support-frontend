@@ -50,7 +50,9 @@ export const getPromotionExpiryDate = (
 		),
 	);
 
-	return promotionExpiryDate.add(durationMonths, 'month').format('D MMMM YYYY');
+	return promotionExpiryDate
+		.add(durationMonths, 'month')
+		.format('dddd, MMMM D, YYYY');
 };
 
 const contributionMonthly = (): JSX.Element => (

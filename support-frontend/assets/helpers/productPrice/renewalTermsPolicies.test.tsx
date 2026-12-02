@@ -14,7 +14,7 @@ import {
 	getRenewalTermPolicy,
 } from './renewalTermPolicies';
 
-const promotionExpiryDateFormat = 'D MMMM YYYY';
+const promotionExpiryDateFormat = 'dddd, MMMM D, YYYY';
 
 const contributionMonthly = () =>
 	`This payment auto-renews monthly until you cancel. You can cancel your auto-renewal at any time. We will attempt to take payment on the ${getDateWithOrdinal(
