@@ -1,12 +1,7 @@
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import {
-	contributionsTermsLinks,
-	digitalPlusTermsLink,
-	guardianAdLiteTermsLink,
 	guardianHelpCentreLink,
-	guardianWeeklyTermsLink,
 	manageAccountLink,
-	paperTermsLink,
 	supporterPlusTermsLink,
 } from 'helpers/legal';
 import type {
@@ -14,57 +9,58 @@ import type {
 	ActiveRatePlanKey,
 } from 'helpers/productCatalog';
 import { textLink } from 'helpers/utilities/textLink';
+import { getPreContractLinkByProduct } from 'pages/supporter-plus-landing/components/preContractLink';
 
-const getTerms = (copy: string, productKey: ActiveProductKey) => {
-	switch (productKey) {
-		case 'Contribution':
-			return textLink(copy, contributionsTermsLinks['GBPCountries']);
-		case 'GuardianAdLite':
-			return textLink(copy, guardianAdLiteTermsLink);
-		case 'SupporterPlus':
-			return textLink(copy, supporterPlusTermsLink);
-		case 'DigitalSubscription':
-			return textLink(copy, digitalPlusTermsLink);
-		case 'GuardianWeeklyDomestic':
-		case 'GuardianWeeklyRestOfWorld':
-			return textLink(copy, guardianWeeklyTermsLink);
-		case 'HomeDelivery':
-		case 'SubscriptionCard':
-		case 'NationalDelivery':
-			return textLink(copy, paperTermsLink);
-		case 'OneTimeContribution':
-		case 'Patron':
-			return textLink(copy, guardianHelpCentreLink); // default to help centre for oneTime
+const getPreContractLink = (
+	copy: string,
+	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
+) => {
+	const preContractLink = getPreContractLinkByProduct(productKey, ratePlanKey);
+	if (!preContractLink) {
+		return <>{copy}</>;
 	}
+	return textLink(copy, preContractLink);
 };
 
-const digitalMonthlyAnnual = (productKey: ActiveProductKey): JSX.Element => (
+const digitalMonthlyAnnual = (
+	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
+): JSX.Element => (
 	<>
 		Cooling-off rights: you can cancel with immediate effect within 14 days of
-		sign-up: see more detail {getTerms('here', productKey)}.
+		sign-up: see more detail{' '}
+		{getPreContractLink('here', productKey, ratePlanKey)}.
 	</>
 );
-const studentAnnual = (productKey: ActiveProductKey): JSX.Element => (
+const studentAnnual = (): JSX.Element => (
 	<>
 		This subscription does not auto-renew. If you cancel within 14 days of
 		sign-up, you will receive a full refund and your subscription will stop
 		immediately. To cancel, go to{' '}
 		{textLink('Manage My Account', manageAccountLink)} or see our{' '}
-		{getTerms('Terms', productKey)}.
+		{textLink('Terms', supporterPlusTermsLink)}.
 	</>
 );
-const guardianWeekly = (productKey: ActiveProductKey): JSX.Element => (
+const guardianWeekly = (
+	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
+): JSX.Element => (
 	<>
 		Cooling-off rights: you can cancel with immediate effect anytime from
 		sign-up until 14 days after you receive your first magazine: see more detail{' '}
-		{getTerms('here', productKey)}.
+		{getPreContractLink('here', productKey, ratePlanKey)}.
 	</>
 );
-const paperMonthly = (productKey: ActiveProductKey): JSX.Element => (
+const paperMonthly = (
+	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
+): JSX.Element => (
 	<>
 		Cooling-off rights: you can cancel with immediate effect anytime from
 		sign-up until 14 days after you receive or are entitled to collect your
-		first newspaper: see more detail {getTerms('here', productKey)}.
+		first newspaper: see more detail{' '}
+		{getPreContractLink('here', productKey, ratePlanKey)}.
 	</>
 );
 const guardianWeeklyGift = (): JSX.Element => (
@@ -78,36 +74,41 @@ const guardianWeeklyGift = (): JSX.Element => (
 
 const promotionGuardianWeeklyMonthlyQuarterly = (
 	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
 ): JSX.Element => {
 	return (
 		<>
 			Cooling-off rights: you can cancel with immediate effect anytime from
 			sign-up until 14 days after you receive your first magazine. You can also
 			cancel with immediate effect within 14 days of your first higher payment:
-			see more detail {getTerms('here', productKey)}.
+			see more detail {getPreContractLink('here', productKey, ratePlanKey)}.
 		</>
 	);
 };
 const promotionGuardianWeeklyAnnual = (
 	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
 ): JSX.Element => {
 	return (
 		<>
 			Cooling-off rights: you can cancel with immediate effect anytime from
 			sign-up until 14 days after you receive your first magazine and within 14
 			days of your first higher payment: see more detail{' '}
-			{getTerms('here', productKey)}.
+			{getPreContractLink('here', productKey, ratePlanKey)}.
 		</>
 	);
 };
-const promotionPaper = (productKey: ActiveProductKey): JSX.Element => {
+const promotionPaper = (
+	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
+): JSX.Element => {
 	return (
 		<>
 			Cooling-off rights: you can cancel with immediate effect anytime from
 			sign-up until 14 days after you receive or are entitled to collect your
 			first newspaper. You can also cancel with immediate effect within 14 days
 			of your first higher payment: see more detail{' '}
-			{getTerms('here', productKey)}.
+			{getPreContractLink('here', productKey, ratePlanKey)}.
 		</>
 	);
 };
@@ -122,48 +123,48 @@ const getCancellation = (
 ): JSX.Element | undefined => {
 	const cancellation: PolicyElement = {
 		GuardianAdLite: {
-			Monthly: digitalMonthlyAnnual(productKey),
+			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
 		},
 		SupporterPlus: {
-			Monthly: digitalMonthlyAnnual(productKey),
-			Annual: digitalMonthlyAnnual(productKey),
-			OneYearStudent: studentAnnual(productKey),
+			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
+			Annual: digitalMonthlyAnnual(productKey, ratePlanKey),
+			OneYearStudent: studentAnnual(),
 		},
 		DigitalSubscription: {
-			Monthly: digitalMonthlyAnnual(productKey),
-			Annual: digitalMonthlyAnnual(productKey),
+			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
+			Annual: digitalMonthlyAnnual(productKey, ratePlanKey),
 		},
 		GuardianWeeklyDomestic: {
-			MonthlyPlus: guardianWeekly(productKey),
-			QuarterlyPlus: guardianWeekly(productKey),
-			AnnualPlus: guardianWeekly(productKey),
+			MonthlyPlus: guardianWeekly(productKey, ratePlanKey),
+			QuarterlyPlus: guardianWeekly(productKey, ratePlanKey),
+			AnnualPlus: guardianWeekly(productKey, ratePlanKey),
 			ThreeMonthGift: guardianWeeklyGift(),
 			OneYearGift: guardianWeeklyGift(),
 		},
 		GuardianWeeklyRestOfWorld: {
-			MonthlyPlus: guardianWeekly(productKey),
-			QuarterlyPlus: guardianWeekly(productKey),
-			AnnualPlus: guardianWeekly(productKey),
+			MonthlyPlus: guardianWeekly(productKey, ratePlanKey),
+			QuarterlyPlus: guardianWeekly(productKey, ratePlanKey),
+			AnnualPlus: guardianWeekly(productKey, ratePlanKey),
 			ThreeMonthGift: guardianWeeklyGift(),
 			OneYearGift: guardianWeeklyGift(),
 		},
 		SubscriptionCard: {
-			EverydayPlus: paperMonthly(productKey),
-			SixdayPlus: paperMonthly(productKey),
-			WeekendPlus: paperMonthly(productKey),
-			SaturdayPlus: paperMonthly(productKey),
+			EverydayPlus: paperMonthly(productKey, ratePlanKey),
+			SixdayPlus: paperMonthly(productKey, ratePlanKey),
+			WeekendPlus: paperMonthly(productKey, ratePlanKey),
+			SaturdayPlus: paperMonthly(productKey, ratePlanKey),
 		},
 		NationalDelivery: {
-			EverydayPlus: paperMonthly(productKey),
-			SixdayPlus: paperMonthly(productKey),
-			WeekendPlus: paperMonthly(productKey),
-			SaturdayPlus: paperMonthly(productKey),
+			EverydayPlus: paperMonthly(productKey, ratePlanKey),
+			SixdayPlus: paperMonthly(productKey, ratePlanKey),
+			WeekendPlus: paperMonthly(productKey, ratePlanKey),
+			SaturdayPlus: paperMonthly(productKey, ratePlanKey),
 		},
 		HomeDelivery: {
-			EverydayPlus: paperMonthly(productKey),
-			SixdayPlus: paperMonthly(productKey),
-			WeekendPlus: paperMonthly(productKey),
-			SaturdayPlus: paperMonthly(productKey),
+			EverydayPlus: paperMonthly(productKey, ratePlanKey),
+			SixdayPlus: paperMonthly(productKey, ratePlanKey),
+			WeekendPlus: paperMonthly(productKey, ratePlanKey),
+			SaturdayPlus: paperMonthly(productKey, ratePlanKey),
 		},
 	};
 	return cancellation[productKey]?.[ratePlanKey];
@@ -175,48 +176,60 @@ function getPromotionalCancellation(
 ): JSX.Element | undefined {
 	const promotionCancellation: PolicyElement = {
 		GuardianAdLite: {
-			Monthly: digitalMonthlyAnnual(productKey),
+			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
 		},
 		SupporterPlus: {
-			Monthly: digitalMonthlyAnnual(productKey),
-			Annual: digitalMonthlyAnnual(productKey),
-			OneYearStudent: studentAnnual(productKey),
+			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
+			Annual: digitalMonthlyAnnual(productKey, ratePlanKey),
+			OneYearStudent: studentAnnual(),
 		},
 		DigitalSubscription: {
-			Monthly: digitalMonthlyAnnual(productKey),
-			Annual: digitalMonthlyAnnual(productKey),
+			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
+			Annual: digitalMonthlyAnnual(productKey, ratePlanKey),
 		},
 		GuardianWeeklyDomestic: {
-			MonthlyPlus: promotionGuardianWeeklyMonthlyQuarterly(productKey),
-			QuarterlyPlus: promotionGuardianWeeklyMonthlyQuarterly(productKey),
-			AnnualPlus: promotionGuardianWeeklyAnnual(productKey),
+			MonthlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
+				productKey,
+				ratePlanKey,
+			),
+			QuarterlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
+				productKey,
+				ratePlanKey,
+			),
+			AnnualPlus: promotionGuardianWeeklyAnnual(productKey, ratePlanKey),
 			ThreeMonthGift: guardianWeeklyGift(),
 			OneYearGift: guardianWeeklyGift(),
 		},
 		GuardianWeeklyRestOfWorld: {
-			MonthlyPlus: promotionGuardianWeeklyMonthlyQuarterly(productKey),
-			QuarterlyPlus: promotionGuardianWeeklyMonthlyQuarterly(productKey),
-			AnnualPlus: promotionGuardianWeeklyAnnual(productKey),
+			MonthlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
+				productKey,
+				ratePlanKey,
+			),
+			QuarterlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
+				productKey,
+				ratePlanKey,
+			),
+			AnnualPlus: promotionGuardianWeeklyAnnual(productKey, ratePlanKey),
 			ThreeMonthGift: guardianWeeklyGift(),
 			OneYearGift: guardianWeeklyGift(),
 		},
 		SubscriptionCard: {
-			EverydayPlus: promotionPaper(productKey),
-			SixdayPlus: promotionPaper(productKey),
-			WeekendPlus: promotionPaper(productKey),
-			SaturdayPlus: promotionPaper(productKey),
+			EverydayPlus: promotionPaper(productKey, ratePlanKey),
+			SixdayPlus: promotionPaper(productKey, ratePlanKey),
+			WeekendPlus: promotionPaper(productKey, ratePlanKey),
+			SaturdayPlus: promotionPaper(productKey, ratePlanKey),
 		},
 		NationalDelivery: {
-			EverydayPlus: promotionPaper(productKey),
-			SixdayPlus: promotionPaper(productKey),
-			WeekendPlus: promotionPaper(productKey),
-			SaturdayPlus: promotionPaper(productKey),
+			EverydayPlus: promotionPaper(productKey, ratePlanKey),
+			SixdayPlus: promotionPaper(productKey, ratePlanKey),
+			WeekendPlus: promotionPaper(productKey, ratePlanKey),
+			SaturdayPlus: promotionPaper(productKey, ratePlanKey),
 		},
 		HomeDelivery: {
-			EverydayPlus: promotionPaper(productKey),
-			SixdayPlus: promotionPaper(productKey),
-			WeekendPlus: promotionPaper(productKey),
-			SaturdayPlus: promotionPaper(productKey),
+			EverydayPlus: promotionPaper(productKey, ratePlanKey),
+			SixdayPlus: promotionPaper(productKey, ratePlanKey),
+			WeekendPlus: promotionPaper(productKey, ratePlanKey),
+			SaturdayPlus: promotionPaper(productKey, ratePlanKey),
 		},
 	};
 	return promotionCancellation[productKey]?.[ratePlanKey];
