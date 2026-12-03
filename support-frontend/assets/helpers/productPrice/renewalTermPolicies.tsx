@@ -29,7 +29,7 @@ import { monthlyEquivalentPrice } from './monthlyEquivalentPrice';
 
 export const promotionExpiryDateFormat = 'dddd, MMMM D, YYYY';
 
-export const getFirstPaymentDate = (
+const getFirstPaymentDate = (
 	productKey: ActiveProductKey,
 	paperProductOptions?: ActivePaperProductOptions,
 ): Date => {

@@ -1,8 +1,18 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`getCancellationPolicy cancellation policy for product: Contribution ratePlan: Annual 1`] = `""`;
+
+exports[`getCancellationPolicy cancellation policy for product: Contribution ratePlan: Monthly 1`] = `""`;
+
 exports[`getCancellationPolicy cancellation policy for product: DigitalSubscription ratePlan: Annual 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up: see more detail here."`;
 
 exports[`getCancellationPolicy cancellation policy for product: DigitalSubscription ratePlan: Monthly 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up: see more detail here."`;
+
+exports[`getCancellationPolicy cancellation policy for product: DigitalSubscription ratePlan: OneYearGift 1`] = `""`;
+
+exports[`getCancellationPolicy cancellation policy for product: DigitalSubscription ratePlan: ThreeMonthGift 1`] = `""`;
+
+exports[`getCancellationPolicy cancellation policy for product: GuardianAdLite ratePlan: Annual 1`] = `""`;
 
 exports[`getCancellationPolicy cancellation policy for product: GuardianAdLite ratePlan: Monthly 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up: see more detail here."`;
 
@@ -42,6 +52,8 @@ exports[`getCancellationPolicy cancellation policy for product: NationalDelivery
 
 exports[`getCancellationPolicy cancellation policy for product: NationalDelivery ratePlan: WeekendPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper: see more detail here."`;
 
+exports[`getCancellationPolicy cancellation policy for product: OneTimeContribution ratePlan: OneTime 1`] = `""`;
+
 exports[`getCancellationPolicy cancellation policy for product: SubscriptionCard ratePlan: EverydayPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper: see more detail here."`;
 
 exports[`getCancellationPolicy cancellation policy for product: SubscriptionCard ratePlan: SaturdayPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper: see more detail here."`;
@@ -56,9 +68,19 @@ exports[`getCancellationPolicy cancellation policy for product: SupporterPlus ra
 
 exports[`getCancellationPolicy cancellation policy for product: SupporterPlus ratePlan: OneYearStudent 1`] = `"This subscription does not auto-renew. If you cancel within 14 days of sign-up, you will receive a full refund and your subscription will stop immediately. To cancel, go to Manage My Account or see our Terms."`;
 
+exports[`getCancellationPolicy promotional cancellation policy for product: Contribution ratePlan: Annual 1`] = `""`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: Contribution ratePlan: Monthly 1`] = `""`;
+
 exports[`getCancellationPolicy promotional cancellation policy for product: DigitalSubscription ratePlan: Annual 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up: see more detail here."`;
 
 exports[`getCancellationPolicy promotional cancellation policy for product: DigitalSubscription ratePlan: Monthly 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up: see more detail here."`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: DigitalSubscription ratePlan: OneYearGift 1`] = `""`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: DigitalSubscription ratePlan: ThreeMonthGift 1`] = `""`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: GuardianAdLite ratePlan: Annual 1`] = `""`;
 
 exports[`getCancellationPolicy promotional cancellation policy for product: GuardianAdLite ratePlan: Monthly 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up: see more detail here."`;
 
@@ -97,6 +119,8 @@ exports[`getCancellationPolicy promotional cancellation policy for product: Nati
 exports[`getCancellationPolicy promotional cancellation policy for product: NationalDelivery ratePlan: SixdayPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
 
 exports[`getCancellationPolicy promotional cancellation policy for product: NationalDelivery ratePlan: WeekendPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
+
+exports[`getCancellationPolicy promotional cancellation policy for product: OneTimeContribution ratePlan: OneTime 1`] = `""`;
 
 exports[`getCancellationPolicy promotional cancellation policy for product: SubscriptionCard ratePlan: EverydayPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper. You can also cancel with immediate effect within 14 days of your first higher payment: see more detail here."`;
 
