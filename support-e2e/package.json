@@ -11,6 +11,7 @@
 		"test-smoke-ui-code": "playwright test --project=smoke --config=playwright.code.config.ts --ui",
 		"test-smoke-dev": "playwright test --project=smoke --config=playwright.dev.config.ts --workers 50%",
 		"test-smoke-ui-dev": "playwright test --project=smoke --config=playwright.dev.config.ts --ui",
+		"test-dmcca-code": "playwright test tests/smoke/dmccaPreContractInformation.test.ts --project=smoke --config=playwright.code.config.ts --workers 50%",
 		"test-cron": "playwright test --project=cron --config=playwright.config.ts --workers 50%",
 		"test-cron-ui": "playwright test --project=cron --config=playwright.config.ts --ui",
 		"test-cron-code": "playwright test --project=cron --config=playwright.code.config.ts --workers 50%",
