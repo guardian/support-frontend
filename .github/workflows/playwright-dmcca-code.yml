@@ -1,5 +1,8 @@
 name: DMCCA CODE checkout screenshots
 on:
+  push:
+    branches:
+      - prototype/dmcca-e2e-screenshots
   workflow_dispatch:
 
 permissions:
