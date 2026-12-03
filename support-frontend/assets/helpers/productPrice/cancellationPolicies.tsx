@@ -6,7 +6,6 @@ import {
 	guardianHelpCentreLink,
 	guardianWeeklyTermsLink,
 	manageAccountLink,
-	observerLinks,
 	paperTermsLink,
 	supporterPlusTermsLink,
 } from 'helpers/legal';
@@ -15,14 +14,8 @@ import type {
 	ActiveRatePlanKey,
 } from 'helpers/productCatalog';
 import { textLink } from 'helpers/utilities/textLink';
-import { ratePlanToBillingPeriod } from './billingPeriods';
-import { getPromotionDiscountedPrice } from './promotionPricing';
 
-const getTerms = (
-	copy: string,
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
-) => {
+const getTerms = (copy: string, productKey: ActiveProductKey) => {
 	switch (productKey) {
 		case 'Contribution':
 			return textLink(copy, contributionsTermsLinks['GBPCountries']);
@@ -38,133 +31,83 @@ const getTerms = (
 		case 'HomeDelivery':
 		case 'SubscriptionCard':
 		case 'NationalDelivery':
-			return textLink(
-				copy,
-				ratePlanKey.startsWith('Sunday') ? observerLinks.TERMS : paperTermsLink,
-			);
+			return textLink(copy, paperTermsLink);
 		case 'OneTimeContribution':
 		case 'Patron':
 			return textLink(copy, guardianHelpCentreLink); // default to help centre for oneTime
 	}
 };
 
-const digitalMonthly = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
-): JSX.Element => (
+const digitalMonthlyAnnual = (productKey: ActiveProductKey): JSX.Element => (
 	<>
-		Cancel anytime, via {textLink('your account', manageAccountLink)}. Cancel
-		within 14 days of sign-up and receive a full refund. See more about your
-		cooling-off rights in your full pre-contract information{' '}
-		{getTerms('here', productKey, ratePlanKey)}.
+		Cooling-off rights: you can cancel with immediate effect within 14 days of
+		sign-up: see more detail {getTerms('here', productKey)}.
 	</>
 );
-const digitalAnnual = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
-): JSX.Element => (
-	<>
-		Cancel anytime, via {textLink('your account', manageAccountLink)}. Cancel
-		within 14 days of sign-up or each renewal and receive a full refund of your
-		last payment. See more about your cooling-off rights in your full
-		pre-contract information {getTerms('here', productKey, ratePlanKey)}.
-	</>
-);
-const studentAnnual = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
-): JSX.Element => (
+const studentAnnual = (productKey: ActiveProductKey): JSX.Element => (
 	<>
 		This subscription does not auto-renew. If you cancel within 14 days of
 		sign-up, you will receive a full refund and your subscription will stop
 		immediately. To cancel, go to{' '}
 		{textLink('Manage My Account', manageAccountLink)} or see our{' '}
-		{getTerms('terms', productKey, ratePlanKey)}.
+		{getTerms('Terms', productKey)}.
 	</>
 );
-const printMonthly = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
-): JSX.Element => (
+const guardianWeekly = (productKey: ActiveProductKey): JSX.Element => (
 	<>
-		Cancel anytime, via {textLink('your account', manageAccountLink)}. Cancel
-		within 14 days of receiving your{' '}
-		{productKey === 'SubscriptionCard' ? 'subscription card' : 'first issue'}{' '}
-		and receive a full refund. See more about your cooling-off rights in your
-		full pre-contract information {getTerms('here', productKey, ratePlanKey)}.
+		Cooling-off rights: you can cancel with immediate effect anytime from
+		sign-up until 14 days after you receive your first magazine: see more detail{' '}
+		{getTerms('here', productKey)}.
 	</>
 );
-const printAnnual = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
-): JSX.Element => (
+const paperMonthly = (productKey: ActiveProductKey): JSX.Element => (
 	<>
-		Cancel anytime, via {textLink('your account', manageAccountLink)}. Cancel
-		within 14 days of receiving your{' '}
-		{productKey === 'SubscriptionCard' ? 'subscription card' : 'first issue'}{' '}
-		and receive a full refund. See more about your cooling-off rights in your
-		full pre-contract information {getTerms('here', productKey, ratePlanKey)}.
+		Cooling-off rights: you can cancel with immediate effect anytime from
+		sign-up until 14 days after you receive or are entitled to collect your
+		first newspaper: see more detail {getTerms('here', productKey)}.
 	</>
 );
-const printGift = (): JSX.Element => (
+const guardianWeeklyGift = (): JSX.Element => (
 	<>
 		This subscription does not auto-renew. If you cancel within 14 days of
 		sign-up, you'll receive a full refund and your subscription will stop
-		immediately. To cancel contact{' '}
+		immediately. To cancel, contact{' '}
 		{textLink('Customer Service', guardianHelpCentreLink)}.
 	</>
 );
 
-const promotionDigitalMonthly = (
+const promotionGuardianWeeklyMonthlyQuarterly = (
 	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
-	amount: number,
-	contribution?: number,
 ): JSX.Element => {
-	const validContribution =
-		productKey === 'SupporterPlus' ? contribution ?? 0 : 0;
-	const firstPayment = Math.round((amount + validContribution) * 100) / 100;
 	return (
 		<>
-			Cancel anytime, via {textLink('your account', manageAccountLink)}. Cancel
-			within 14 days of sign-up or your first payment at £{firstPayment} and
-			receive a full refund of your last payment. See more about your
-			cooling-off rights in your full pre-contract information{' '}
-			{getTerms('here', productKey, ratePlanKey)}.
+			Cooling-off rights: you can cancel with immediate effect anytime from
+			sign-up until 14 days after you receive your first magazine. You can also
+			cancel with immediate effect within 14 days of your first higher payment:
+			see more detail {getTerms('here', productKey)}.
 		</>
 	);
 };
-const promotionPrintAnnual = (
+const promotionGuardianWeeklyAnnual = (
 	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
-	amount: number,
-	contribution?: number,
 ): JSX.Element => {
-	const validContribution =
-		productKey === 'SupporterPlus' ? contribution ?? 0 : 0;
-	const firstPayment = amount + validContribution;
 	return (
 		<>
-			Cancel anytime, via {textLink('your account', manageAccountLink)}. Cancel
-			within 14 days of receiving your{' '}
-			{productKey === 'SubscriptionCard' ? 'subscription card' : 'first issue'}{' '}
-			or your first payment at £{firstPayment} and receive a full refund of that
-			payment. See more about your cooling-off rights in your full pre-contract
-			information {getTerms('here', productKey, ratePlanKey)}.
+			Cooling-off rights: you can cancel with immediate effect anytime from
+			sign-up until 14 days after you receive your first magazine and within 14
+			days of your first higher payment: see more detail{' '}
+			{getTerms('here', productKey)}.
 		</>
 	);
 };
-const promotionObserverMonthly = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
-): JSX.Element => {
+const promotionPaper = (productKey: ActiveProductKey): JSX.Element => {
 	return (
 		<>
-			Cancel anytime, via {textLink('your account', manageAccountLink)}. Cancel
-			within 14 days of receiving your{' '}
-			{productKey === 'SubscriptionCard' ? 'subscription card' : 'first issue'}{' '}
-			and receive a full refund. See more about your cooling-off rights in your
-			full pre-contract information {getTerms('here', productKey, ratePlanKey)}.
+			Cooling-off rights: you can cancel with immediate effect anytime from
+			sign-up until 14 days after you receive or are entitled to collect your
+			first newspaper. You can also cancel with immediate effect within 14 days
+			of your first higher payment: see more detail{' '}
+			{getTerms('here', productKey)}.
 		</>
 	);
 };
@@ -176,177 +119,116 @@ type PolicyElement = Partial<
 const getCancellation = (
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
-): PolicyElement => {
-	return {
+): JSX.Element | undefined => {
+	const cancellation: PolicyElement = {
 		GuardianAdLite: {
-			Monthly: digitalMonthly(productKey, ratePlanKey),
+			Monthly: digitalMonthlyAnnual(productKey),
 		},
 		SupporterPlus: {
-			Monthly: digitalMonthly(productKey, ratePlanKey),
-			MonthlyTaxExclusive: digitalMonthly(productKey, ratePlanKey),
-			Annual: digitalAnnual(productKey, ratePlanKey),
-			AnnualTaxExclusive: digitalAnnual(productKey, ratePlanKey),
-			OneYearStudent: studentAnnual(productKey, ratePlanKey),
+			Monthly: digitalMonthlyAnnual(productKey),
+			Annual: digitalMonthlyAnnual(productKey),
+			OneYearStudent: studentAnnual(productKey),
 		},
 		DigitalSubscription: {
-			Monthly: digitalMonthly(productKey, ratePlanKey),
-			MonthlyTaxExclusive: digitalMonthly(productKey, ratePlanKey),
-			Annual: digitalAnnual(productKey, ratePlanKey),
-			AnnualTaxExclusive: digitalAnnual(productKey, ratePlanKey),
+			Monthly: digitalMonthlyAnnual(productKey),
+			Annual: digitalMonthlyAnnual(productKey),
 		},
 		GuardianWeeklyDomestic: {
-			MonthlyPlus: printMonthly(productKey, ratePlanKey),
-			QuarterlyPlus: printMonthly(productKey, ratePlanKey),
-			AnnualPlus: printAnnual(productKey, ratePlanKey),
-			ThreeMonthGift: printGift(),
-			OneYearGift: printGift(),
+			MonthlyPlus: guardianWeekly(productKey),
+			QuarterlyPlus: guardianWeekly(productKey),
+			AnnualPlus: guardianWeekly(productKey),
+			ThreeMonthGift: guardianWeeklyGift(),
+			OneYearGift: guardianWeeklyGift(),
 		},
 		GuardianWeeklyRestOfWorld: {
-			MonthlyPlus: printMonthly(productKey, ratePlanKey),
-			QuarterlyPlus: printMonthly(productKey, ratePlanKey),
-			AnnualPlus: printAnnual(productKey, ratePlanKey),
-			ThreeMonthGift: printGift(),
-			OneYearGift: printGift(),
+			MonthlyPlus: guardianWeekly(productKey),
+			QuarterlyPlus: guardianWeekly(productKey),
+			AnnualPlus: guardianWeekly(productKey),
+			ThreeMonthGift: guardianWeeklyGift(),
+			OneYearGift: guardianWeeklyGift(),
 		},
 		SubscriptionCard: {
-			EverydayPlus: printMonthly(productKey, ratePlanKey),
-			SixdayPlus: printMonthly(productKey, ratePlanKey),
-			WeekendPlus: printMonthly(productKey, ratePlanKey),
-			SaturdayPlus: printMonthly(productKey, ratePlanKey),
-			SundayPlus: promotionObserverMonthly(productKey, ratePlanKey),
-			Sunday: promotionObserverMonthly(productKey, ratePlanKey),
+			EverydayPlus: paperMonthly(productKey),
+			SixdayPlus: paperMonthly(productKey),
+			WeekendPlus: paperMonthly(productKey),
+			SaturdayPlus: paperMonthly(productKey),
 		},
 		NationalDelivery: {
-			EverydayPlus: printMonthly(productKey, ratePlanKey),
-			SixdayPlus: printMonthly(productKey, ratePlanKey),
-			WeekendPlus: printMonthly(productKey, ratePlanKey),
-			SaturdayPlus: printMonthly(productKey, ratePlanKey),
-			SundayPlus: promotionObserverMonthly(productKey, ratePlanKey),
-			Sunday: promotionObserverMonthly(productKey, ratePlanKey),
+			EverydayPlus: paperMonthly(productKey),
+			SixdayPlus: paperMonthly(productKey),
+			WeekendPlus: paperMonthly(productKey),
+			SaturdayPlus: paperMonthly(productKey),
 		},
 		HomeDelivery: {
-			EverydayPlus: printMonthly(productKey, ratePlanKey),
-			SixdayPlus: printMonthly(productKey, ratePlanKey),
-			WeekendPlus: printMonthly(productKey, ratePlanKey),
-			SaturdayPlus: printMonthly(productKey, ratePlanKey),
-			SundayPlus: promotionObserverMonthly(productKey, ratePlanKey),
-			Sunday: promotionObserverMonthly(productKey, ratePlanKey),
+			EverydayPlus: paperMonthly(productKey),
+			SixdayPlus: paperMonthly(productKey),
+			WeekendPlus: paperMonthly(productKey),
+			SaturdayPlus: paperMonthly(productKey),
 		},
 	};
-};
-
-const promotionalCancellation = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
-	firstPayment: number,
-	contribution?: number,
-): PolicyElement => {
-	const promoDigitalMonthly = promotionDigitalMonthly(
-		productKey,
-		ratePlanKey,
-		firstPayment,
-		contribution,
-	);
-	const promoPrintAnnual = promotionPrintAnnual(
-		productKey,
-		ratePlanKey,
-		firstPayment,
-	);
-	const promoObserverMonthly = promotionObserverMonthly(
-		productKey,
-		ratePlanKey,
-	);
-	return {
-		GuardianAdLite: {
-			Monthly: promoDigitalMonthly,
-		},
-		SupporterPlus: {
-			Monthly: promoDigitalMonthly,
-			MonthlyTaxExclusive: promoDigitalMonthly,
-			Annual: digitalAnnual(productKey, ratePlanKey),
-			AnnualTaxExclusive: digitalAnnual(productKey, ratePlanKey),
-			OneYearStudent: studentAnnual(productKey, ratePlanKey),
-		},
-		DigitalSubscription: {
-			Monthly: promotionDigitalMonthly(productKey, ratePlanKey, firstPayment),
-			MonthlyTaxExclusive: promoDigitalMonthly,
-			Annual: digitalAnnual(productKey, ratePlanKey),
-			AnnualTaxExclusive: digitalAnnual(productKey, ratePlanKey),
-		},
-		GuardianWeeklyDomestic: {
-			MonthlyPlus: promoPrintAnnual,
-			QuarterlyPlus: promoPrintAnnual,
-			AnnualPlus: promoPrintAnnual,
-			ThreeMonthGift: printGift(),
-			OneYearGift: printGift(),
-		},
-		GuardianWeeklyRestOfWorld: {
-			MonthlyPlus: promoPrintAnnual,
-			QuarterlyPlus: promoPrintAnnual,
-			AnnualPlus: promoPrintAnnual,
-			ThreeMonthGift: printGift(),
-			OneYearGift: printGift(),
-		},
-		SubscriptionCard: {
-			EverydayPlus: promoPrintAnnual,
-			SixdayPlus: promoPrintAnnual,
-			WeekendPlus: promoPrintAnnual,
-			SaturdayPlus: promoPrintAnnual,
-			Sunday: promoObserverMonthly,
-		},
-		NationalDelivery: {
-			EverydayPlus: promoPrintAnnual,
-			SixdayPlus: promoPrintAnnual,
-			WeekendPlus: promoPrintAnnual,
-			SaturdayPlus: promoPrintAnnual,
-			Sunday: promoObserverMonthly,
-		},
-		HomeDelivery: {
-			EverydayPlus: promoPrintAnnual,
-			SixdayPlus: promoPrintAnnual,
-			WeekendPlus: promoPrintAnnual,
-			SaturdayPlus: promoPrintAnnual,
-			Sunday: promoObserverMonthly,
-		},
-	};
+	return cancellation[productKey]?.[ratePlanKey];
 };
 
 function getPromotionalCancellation(
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
-	amount: number,
-	promotion: PromoWithCatalogInformation,
-	contribution?: number,
-): PolicyElement {
-	const discountedPrice = getPromotionDiscountedPrice(
-		promotion,
-		amount,
-		ratePlanToBillingPeriod(ratePlanKey),
-	);
-	return promotionalCancellation(
-		productKey,
-		ratePlanKey,
-		discountedPrice,
-		contribution,
-	);
+): JSX.Element | undefined {
+	const promotionCancellation: PolicyElement = {
+		GuardianAdLite: {
+			Monthly: digitalMonthlyAnnual(productKey),
+		},
+		SupporterPlus: {
+			Monthly: digitalMonthlyAnnual(productKey),
+			Annual: digitalMonthlyAnnual(productKey),
+			OneYearStudent: studentAnnual(productKey),
+		},
+		DigitalSubscription: {
+			Monthly: digitalMonthlyAnnual(productKey),
+			Annual: digitalMonthlyAnnual(productKey),
+		},
+		GuardianWeeklyDomestic: {
+			MonthlyPlus: promotionGuardianWeeklyMonthlyQuarterly(productKey),
+			QuarterlyPlus: promotionGuardianWeeklyMonthlyQuarterly(productKey),
+			AnnualPlus: promotionGuardianWeeklyAnnual(productKey),
+			ThreeMonthGift: guardianWeeklyGift(),
+			OneYearGift: guardianWeeklyGift(),
+		},
+		GuardianWeeklyRestOfWorld: {
+			MonthlyPlus: promotionGuardianWeeklyMonthlyQuarterly(productKey),
+			QuarterlyPlus: promotionGuardianWeeklyMonthlyQuarterly(productKey),
+			AnnualPlus: promotionGuardianWeeklyAnnual(productKey),
+			ThreeMonthGift: guardianWeeklyGift(),
+			OneYearGift: guardianWeeklyGift(),
+		},
+		SubscriptionCard: {
+			EverydayPlus: promotionPaper(productKey),
+			SixdayPlus: promotionPaper(productKey),
+			WeekendPlus: promotionPaper(productKey),
+			SaturdayPlus: promotionPaper(productKey),
+		},
+		NationalDelivery: {
+			EverydayPlus: promotionPaper(productKey),
+			SixdayPlus: promotionPaper(productKey),
+			WeekendPlus: promotionPaper(productKey),
+			SaturdayPlus: promotionPaper(productKey),
+		},
+		HomeDelivery: {
+			EverydayPlus: promotionPaper(productKey),
+			SixdayPlus: promotionPaper(productKey),
+			WeekendPlus: promotionPaper(productKey),
+			SaturdayPlus: promotionPaper(productKey),
+		},
+	};
+	return promotionCancellation[productKey]?.[ratePlanKey];
 }
 
 export function getCancellationPolicy(
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
-	fullPrice: number,
 	promotion?: PromoWithCatalogInformation,
-	contribution?: number,
 ): JSX.Element | undefined {
 	const isValidPromotion = promotion?.discount?.amount !== undefined;
-	const cancellationPolicy = isValidPromotion
-		? getPromotionalCancellation(
-				productKey,
-				ratePlanKey,
-				fullPrice,
-				promotion,
-				contribution,
-		  )
+	return isValidPromotion
+		? getPromotionalCancellation(productKey, ratePlanKey)
 		: getCancellation(productKey, ratePlanKey);
-	return cancellationPolicy[productKey]?.[ratePlanKey];
 }

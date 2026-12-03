@@ -8,12 +8,13 @@ import type {
 	ActiveRatePlanKey,
 } from 'helpers/productCatalog';
 import type { ActivePaperProductOptions } from 'helpers/productCatalogToProductOption';
-import { getDateWithOrdinal } from 'helpers/utilities/dateFormatting';
-import { textLink } from 'helpers/utilities/textLink';
+import { formatUserDate } from 'helpers/utilities/dateConversions';
 import {
-	addDays,
-	getProductFirstDeliveryDate,
-} from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
+	getDateWithOrdinal,
+	getLongMonth,
+} from 'helpers/utilities/dateFormatting';
+import { textLink } from 'helpers/utilities/textLink';
+import { getProductFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
 import {
 	getBillingPeriodNoun,
 	getNumberOfMonthsInPeriod,
@@ -28,15 +29,18 @@ import { monthlyEquivalentPrice } from './monthlyEquivalentPrice';
 
 export const promotionExpiryDateFormat = 'dddd, MMMM D, YYYY';
 
-// PaymentTsAndCs implies a 15day wait for digitalSubscriptions alongside GuardianAdLite
-const getFirstDeliveryDateInclDigitalSubscription = (
+const getFirstPaymentDate = (
 	productKey: ActiveProductKey,
 	paperProductOptions?: ActivePaperProductOptions,
-): Date | undefined => {
-	if (productKey === 'DigitalSubscription') {
-		return addDays(new Date(), 15);
+): Date => {
+	// paper and weekly are in line with first delivery
+	// all digital subscriptions (including GuardianAdLite) start from today
+	if (productKey === 'GuardianAdLite') {
+		return new Date();
 	} else {
-		return getProductFirstDeliveryDate(productKey, paperProductOptions);
+		return (
+			getProductFirstDeliveryDate(productKey, paperProductOptions) ?? new Date()
+		);
 	}
 };
 
@@ -45,53 +49,155 @@ export const getPromotionExpiryDate = (
 	ratePlanKey: ActiveRatePlanKey,
 	durationMonths: number,
 ) => {
-	const promotionExpiryDate = dayjs(
-		getFirstDeliveryDateInclDigitalSubscription(
-			productKey,
-			ratePlanKey as ActivePaperProductOptions,
-		),
+	const firstPaymentDate = dayjs(
+		getFirstPaymentDate(productKey, ratePlanKey as ActivePaperProductOptions),
 	);
-	return promotionExpiryDate
+	return firstPaymentDate
 		.add(durationMonths, 'month')
 		.format(promotionExpiryDateFormat);
 };
 
-const contributionMonthly = (): JSX.Element => (
-	<>
-		This payment auto-renews monthly until you cancel. You can cancel your
-		auto-renewal at any time. We will attempt to take payment on the{' '}
-		{getDateWithOrdinal(new Date())} day of every month. Payments may take up to
-		6 days to be recorded in your bank account. To cancel or change how much you
-		give, go to {textLink('Manage My Account', manageAccountLink)}.
-	</>
-);
-
-const contributionAnnual = (): JSX.Element => (
-	<>
-		This payment auto-renews annualy until you cancel. You can cancel your
-		auto-renewal at any time. We will attempt to take payment on the{' '}
-		{getDateWithOrdinal(new Date())} day of every year. Payments may take up to
-		6 days to be recorded in your bank account. To cancel or change how much you
-		give, go to {textLink('Manage My Account', manageAccountLink)}.
-	</>
-);
-
-const digitalAndPrintMonthly = (fullPrice: number): string => {
-	return `Subscription auto-renews monthly. Pay £${fullPrice}/month, unless you cancel. We'll remind you every 6 months, 2 weeks before your renewal date.`;
+const contributionMonthly = (
+	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
+): JSX.Element => {
+	const firstPaymentDate = getFirstPaymentDate(
+		productKey,
+		ratePlanKey as ActivePaperProductOptions,
+	);
+	return (
+		<>
+			This payment auto-renews monthly until you cancel. You can cancel your
+			auto-renewal at any time. We will attempt to take payment on the{' '}
+			{getDateWithOrdinal(firstPaymentDate)} day of every month. Payments may
+			take up to 6 days to be recorded in your bank account. To cancel or change
+			how much you give, go to{' '}
+			{textLink('Manage My Account', manageAccountLink)}.
+		</>
+	);
 };
-const digitalAndPrintAnnual = (fullPrice: number): string => {
+
+const digitalMonthly = (fullPrice: number): JSX.Element => (
+	<>
+		Subscription <strong>auto-renews monthly</strong>. Pay{' '}
+		<strong>£{fullPrice}/month</strong>, unless you cancel. We'll remind you
+		every 6 months, 1 week before your subscription auto-renews. To stop
+		auto-renewal, cancel via {textLink('Manage My Account', manageAccountLink)}{' '}
+		before your next renewal date.
+	</>
+);
+const printMonthly = (
+	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
+	fullPrice: number,
+): JSX.Element => {
+	const firstPaymentDate = getFirstPaymentDate(
+		productKey,
+		ratePlanKey as ActivePaperProductOptions,
+	);
+	return (
+		<>
+			Subscription <strong>auto-renews monthly</strong>. Your first payment will
+			be taken on {formatUserDate(firstPaymentDate)}. You'll pay{' '}
+			<strong>£{fullPrice}/month</strong>, unless you cancel. We'll remind you
+			every 6 months, 1 week before your subscription auto-renews. To stop
+			auto-renewal, cancel via{' '}
+			{textLink('Manage My Account', manageAccountLink)} before your next
+			renewal date.
+		</>
+	);
+};
+
+const contributionAnnual = (
+	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
+): JSX.Element => {
+	const firstPaymentDate = getFirstPaymentDate(
+		productKey,
+		ratePlanKey as ActivePaperProductOptions,
+	);
+	return (
+		<>
+			This payment auto-renews every year until you cancel. You can cancel your
+			auto-renewal at any time. We will attempt to take payment on the{' '}
+			{getDateWithOrdinal(firstPaymentDate)} day of{' '}
+			{getLongMonth(firstPaymentDate)} every year. Payments may take up to 6
+			days to be recorded in your bank account. To cancel or change how much you
+			give, go to {textLink('Manage My Account', manageAccountLink)}.
+		</>
+	);
+};
+
+const digitalAnnual = (fullPrice: number): JSX.Element => {
 	const monthlyEquivalent = monthlyEquivalentPrice(
 		fullPrice,
 		BillingPeriod.Annual,
 	);
-	return `Subscription auto-renews annually. Pay £${fullPrice}/year, unless you cancel. Equivalent to £${monthlyEquivalent}/month. We'll remind you every year, 2 weeks before your renewal date.`;
+	return (
+		<>
+			Subscription <strong>auto-renews annually</strong>. Pay{' '}
+			<strong>£{fullPrice}</strong>/year, unless you cancel (if payments were
+			due monthly this would be £{monthlyEquivalent}
+			/month). We'll send you a reminder 14 and 7 days before each renewal. To
+			stop auto-renewal, cancel via{' '}
+			{textLink('Manage My Account', manageAccountLink)} before your next
+			renewal date.
+		</>
+	);
 };
-const printQuarterly = (fullPrice: number) => {
+
+const printAnnual = (
+	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
+	fullPrice: number,
+): JSX.Element => {
+	const firstPaymentDate = getFirstPaymentDate(
+		productKey,
+		ratePlanKey as ActivePaperProductOptions,
+	);
+	const monthlyEquivalent = monthlyEquivalentPrice(
+		fullPrice,
+		BillingPeriod.Annual,
+	);
+	return (
+		<>
+			Subscription <strong>auto-renews annually</strong>. Your first payment
+			will be taken on {formatUserDate(firstPaymentDate)}. You'll pay{' '}
+			<strong>£{fullPrice}/year</strong>, unless you cancel (if payments were
+			due monthly this would be £{monthlyEquivalent}
+			/month). We'll send you a reminder 14 and 7 days before each renewal. To
+			stop auto-renewal, cancel via{' '}
+			{textLink('Manage My Account', manageAccountLink)} before your next
+			renewal date.
+		</>
+	);
+};
+
+const printQuarterly = (
+	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
+	fullPrice: number,
+): JSX.Element => {
+	const firstPaymentDate = getFirstPaymentDate(
+		productKey,
+		ratePlanKey as ActivePaperProductOptions,
+	);
 	const monthlyEquivalent = monthlyEquivalentPrice(
 		fullPrice,
 		BillingPeriod.Quarterly,
 	);
-	return `Subscription auto-renews quarterly. Pay £${fullPrice}/quarter, unless you cancel. Equivalent to £${monthlyEquivalent}/month for each quarter. We'll remind you every 6 months, 2 weeks before your renewal date.`;
+	return (
+		<>
+			Subscription <strong>auto-renews quarterly</strong>. Your first payment
+			will be taken on {formatUserDate(firstPaymentDate)}. You'll pay{' '}
+			<strong>£{fullPrice}/quarter</strong>, unless you cancel (if payments were
+			due monthly this would be £{monthlyEquivalent}/month). We'll remind you
+			every 6 months, 1 week before your subscription auto-renews. To stop
+			auto-renewal, cancel via{' '}
+			{textLink('Manage My Account', manageAccountLink)} before your next
+			renewal date.
+		</>
+	);
 };
 
 type RenewalTermDetailProps = {
@@ -99,6 +205,7 @@ type RenewalTermDetailProps = {
 	durationPeriods: number;
 	periodName: string;
 	expiry: string;
+	firstPaymentDate: string;
 	discountMonthlyEquivalent: number;
 	monthlyEquivalent: number;
 };
@@ -131,11 +238,15 @@ const renewalTermDetail = (
 		billingPeriod,
 	);
 	const monthlyEquivalent = monthlyEquivalentPrice(amount, billingPeriod);
+	const firstPaymentDate = formatUserDate(
+		getFirstPaymentDate(productKey, ratePlanKey as ActivePaperProductOptions),
+	);
 	return {
 		discountedPrice,
 		durationPeriods,
 		periodName,
 		expiry,
+		firstPaymentDate,
 		discountMonthlyEquivalent,
 		monthlyEquivalent,
 	};
@@ -147,12 +258,12 @@ const promotionDigitalMonthly = (
 	amount: number,
 	promotion: PromoWithCatalogInformation,
 	contribution?: number,
-): string => {
+): JSX.Element => {
 	const { discount } = promotion;
 	if (!discount) {
 		const totalAmount =
 			productKey === 'SupporterPlus' ? amount + (contribution ?? 0) : amount;
-		return digitalAndPrintMonthly(totalAmount);
+		return digitalMonthly(totalAmount);
 	}
 	const { discountedPrice, durationPeriods, periodName, expiry } =
 		renewalTermDetail(productKey, ratePlanKey, amount, discount);
@@ -160,21 +271,55 @@ const promotionDigitalMonthly = (
 		productKey === 'SupporterPlus' ? contribution ?? 0 : 0;
 	const fullPrice = amount + validContribution;
 	const discountPrice = discountedPrice + validContribution;
-	return `Subscription auto-renews monthly. Pay £${discountPrice}/month for ${durationPeriods} ${periodName}, then £${fullPrice}/month from ${expiry}, unless you cancel. We'll remind you 2 weeks before ${expiry} then every 6 months, 2 weeks before your renewal date.`;
+	return (
+		<>
+			Subscription <strong>auto-renews monthly</strong>. Pay{' '}
+			<strong>£{discountPrice}/month</strong> for{' '}
+			<strong>
+				{durationPeriods} {periodName}
+			</strong>
+			, then <strong>£{fullPrice}/month</strong> from <strong>{expiry}</strong>,
+			unless you cancel. We'll remind you 1 week before your first higher
+			payment, then every 6 months, 1 week before your subscription auto-renews.
+			To stop auto-renewal, cancel via{' '}
+			{textLink('Manage My Account', manageAccountLink)} before your next
+			renewal date.
+		</>
+	);
 };
 const promotionPrintMonthly = (
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
 	fullPrice: number,
 	promotion: PromoWithCatalogInformation,
-): string => {
+): JSX.Element => {
 	const { discount } = promotion;
 	if (!discount) {
-		return digitalAndPrintMonthly(fullPrice);
+		return printMonthly(productKey, ratePlanKey, fullPrice);
 	}
-	const { discountedPrice, durationPeriods, periodName, expiry } =
-		renewalTermDetail(productKey, ratePlanKey, fullPrice, discount);
-	return `Subscription auto-renews monthly. Pay £${discountedPrice}/month for the first ${durationPeriods} ${periodName}, then £${fullPrice}/month from ${expiry}, unless you cancel. We'll remind you 2 weeks before ${expiry} then every 6 months, 2 weeks before your renewal date.`;
+	const {
+		discountedPrice,
+		durationPeriods,
+		periodName,
+		expiry,
+		firstPaymentDate,
+	} = renewalTermDetail(productKey, ratePlanKey, fullPrice, discount);
+	return (
+		<>
+			Subscription <strong>auto-renews monthly</strong>. Your first payment will
+			be taken on <strong>{firstPaymentDate}</strong>. You'll pay{' '}
+			<strong>£{discountedPrice}/month</strong> for{' '}
+			<strong>
+				{durationPeriods} {periodName}
+			</strong>
+			, then <strong>£{fullPrice}/month</strong> from <strong>{expiry}</strong>,
+			unless you cancel. We'll remind you 1 week before your first higher
+			payment, then every 6 months, 1 week before your subscription auto-renews.
+			To stop auto-renewal, cancel via{' '}
+			{textLink('Manage My Account', manageAccountLink)} before your next
+			renewal date.
+		</>
+	);
 };
 
 const promotionPrintQuarterly = (
@@ -182,33 +327,51 @@ const promotionPrintQuarterly = (
 	ratePlanKey: ActiveRatePlanKey,
 	fullPrice: number,
 	promotion: PromoWithCatalogInformation,
-): string => {
+): JSX.Element => {
 	const { discount } = promotion;
 	if (!discount) {
-		return printQuarterly(fullPrice);
+		return printQuarterly(productKey, ratePlanKey, fullPrice);
 	}
 	const {
 		discountedPrice,
 		periodName,
 		durationPeriods,
 		expiry,
+		firstPaymentDate,
 		discountMonthlyEquivalent,
 		monthlyEquivalent,
 	} = renewalTermDetail(productKey, ratePlanKey, fullPrice, discount);
-	return `Subscription auto-renews quarterly. Pay £${discountedPrice}/quarter for ${durationPeriods} ${periodName}, then £${fullPrice}/quarter from ${expiry}, unless you cancel. Equivalent to £${discountMonthlyEquivalent}/month for ${durationPeriods} ${periodName}, then £${monthlyEquivalent}/month for each quarter after. We'll remind you 2 weeks before ${expiry} then every 6 months, 2 weeks before your renewal date.`;
+	return (
+		<>
+			Subscription <strong>auto-renews quarterly</strong>. Your first payment
+			will be taken on {firstPaymentDate}. You'll pay{' '}
+			<strong>£{discountedPrice}/quarter</strong> for{' '}
+			<strong>
+				{durationPeriods} {periodName}
+			</strong>
+			, then <strong>£{fullPrice}/quarter</strong> from{' '}
+			<strong>{expiry}</strong>, unless you cancel (if payments were due monthly
+			this would be £{discountMonthlyEquivalent}/month for {durationPeriods}{' '}
+			{periodName}, then £{monthlyEquivalent}/month). We'll remind you 1 week
+			before your first higher payment, then every 6 months, 1 week before your
+			subscription auto-renews. To stop auto-renewal, cancel via{' '}
+			{textLink('Manage My Account', manageAccountLink)} before your next
+			renewal date.
+		</>
+	);
 };
-const promotionAnnual = (
+const promotionDigitalAnnual = (
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
 	amount: number,
 	promotion: PromoWithCatalogInformation,
 	contribution?: number,
-): string => {
+): JSX.Element => {
 	const { discount } = promotion;
 	if (!discount) {
 		const totalAmount =
 			productKey === 'SupporterPlus' ? amount + (contribution ?? 0) : amount;
-		return digitalAndPrintAnnual(totalAmount);
+		return digitalAnnual(totalAmount);
 	}
 	const { discountedPrice, periodName, durationPeriods, expiry } =
 		renewalTermDetail(productKey, ratePlanKey, amount, discount);
@@ -227,71 +390,134 @@ const promotionAnnual = (
 		discountPrice,
 		billingPeriod,
 	);
-	return `Subscription auto-renews annually. Pay £${discountPrice}/year for ${durationPeriods} ${periodName}, then £${fullPrice}/year from ${expiry}, unless you cancel. Equivalent to £${discountPriceMonthlyEquivalent}/month for ${durationPeriods} ${periodName}, then £${fullPriceMonthlyEquivalent}/month for each year after. We'll remind you every year, 2 weeks before your renewal date.`;
+	return (
+		<>
+			Subscription <strong>auto-renews annually</strong>. Pay{' '}
+			<strong>£{discountPrice}/year</strong> for{' '}
+			<strong>
+				{durationPeriods} {periodName}
+			</strong>
+			, then <strong>£{fullPrice}/year</strong> from <strong>{expiry}</strong>,
+			unless you cancel (if payments were due monthly this would be £
+			{discountPriceMonthlyEquivalent}/month for {durationPeriods} {periodName},
+			then £{fullPriceMonthlyEquivalent}
+			/month). We'll send you a reminder 14 and 7 days before each renewal. To
+			stop auto-renewal, cancel via{' '}
+			{textLink('Manage My Account', manageAccountLink)} before your next
+			renewal date.
+		</>
+	);
 };
-
+const promotionPrintAnnual = (
+	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
+	amount: number,
+	promotion: PromoWithCatalogInformation,
+	contribution?: number,
+): JSX.Element => {
+	const { discount } = promotion;
+	if (!discount) {
+		const totalAmount =
+			productKey === 'SupporterPlus' ? amount + (contribution ?? 0) : amount;
+		return digitalAnnual(totalAmount);
+	}
+	const {
+		discountedPrice,
+		periodName,
+		durationPeriods,
+		expiry,
+		firstPaymentDate,
+	} = renewalTermDetail(productKey, ratePlanKey, amount, discount);
+	const billingPeriod = ratePlanToBillingPeriod(
+		ratePlanKey,
+	) as RecurringBillingPeriod;
+	const validContribution =
+		productKey === 'SupporterPlus' ? contribution ?? 0 : 0;
+	const fullPrice = amount + validContribution;
+	const fullPriceMonthlyEquivalent = monthlyEquivalentPrice(
+		fullPrice,
+		billingPeriod,
+	);
+	const discountPrice = discountedPrice + validContribution;
+	const discountPriceMonthlyEquivalent = monthlyEquivalentPrice(
+		discountPrice,
+		billingPeriod,
+	);
+	return (
+		<>
+			Subscription <strong>auto-renews annually</strong>. Your first payment
+			will be taken on {firstPaymentDate}. You'll pay{' '}
+			<strong>£{discountPrice}/year</strong> for{' '}
+			<strong>
+				{durationPeriods} {periodName}
+			</strong>
+			, then <strong>£{fullPrice}/year</strong> from <strong>{expiry}</strong>,
+			unless you cancel (if payments were due monthly this would be £
+			{discountPriceMonthlyEquivalent}/month for {durationPeriods} {periodName},
+			then £{fullPriceMonthlyEquivalent}
+			/month). We'll send you a reminder 14 and 7 days before each renewal. To
+			stop auto-renewal, cancel via{' '}
+			{textLink('Manage My Account', manageAccountLink)} before your next
+			renewal date.
+		</>
+	);
+};
 type Policy = Partial<
-	Record<
-		ActiveProductKey,
-		Partial<Record<ActiveRatePlanKey, string | JSX.Element>>
-	>
+	Record<ActiveProductKey, Partial<Record<ActiveRatePlanKey, JSX.Element>>>
 >;
 
 function getRenewalTerm(
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
 	fullPrice: number,
-): string | JSX.Element | undefined {
+): JSX.Element | undefined {
 	const renewalTerms: Policy = {
 		Contribution: {
-			Monthly: contributionMonthly(),
-			Annual: contributionAnnual(),
+			Monthly: contributionMonthly(productKey, ratePlanKey),
+			Annual: contributionAnnual(productKey, ratePlanKey),
 		},
 		GuardianAdLite: {
-			Monthly: digitalAndPrintMonthly(fullPrice),
+			Monthly: digitalMonthly(fullPrice),
 		},
 		SupporterPlus: {
-			Monthly: digitalAndPrintMonthly(fullPrice),
-			MonthlyTaxExclusive: digitalAndPrintMonthly(fullPrice),
-			Annual: digitalAndPrintAnnual(fullPrice),
-			AnnualTaxExclusive: digitalAndPrintAnnual(fullPrice),
+			Monthly: digitalMonthly(fullPrice),
+			MonthlyTaxExclusive: digitalMonthly(fullPrice),
+			Annual: digitalAnnual(fullPrice),
+			AnnualTaxExclusive: digitalAnnual(fullPrice),
 		},
 		DigitalSubscription: {
-			Monthly: digitalAndPrintMonthly(fullPrice),
-			MonthlyTaxExclusive: digitalAndPrintMonthly(fullPrice),
-			Annual: digitalAndPrintAnnual(fullPrice),
-			AnnualTaxExclusive: digitalAndPrintAnnual(fullPrice),
+			Monthly: digitalMonthly(fullPrice),
+			MonthlyTaxExclusive: digitalMonthly(fullPrice),
+			Annual: digitalAnnual(fullPrice),
+			AnnualTaxExclusive: digitalAnnual(fullPrice),
 		},
 		GuardianWeeklyDomestic: {
-			MonthlyPlus: digitalAndPrintMonthly(fullPrice),
-			QuarterlyPlus: printQuarterly(fullPrice),
-			AnnualPlus: digitalAndPrintAnnual(fullPrice),
+			MonthlyPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+			QuarterlyPlus: printQuarterly(productKey, ratePlanKey, fullPrice),
+			AnnualPlus: printAnnual(productKey, ratePlanKey, fullPrice),
 		},
 		GuardianWeeklyRestOfWorld: {
-			MonthlyPlus: digitalAndPrintMonthly(fullPrice),
-			QuarterlyPlus: printQuarterly(fullPrice),
-			AnnualPlus: digitalAndPrintAnnual(fullPrice),
-		},
-		SubscriptionCard: {
-			EverydayPlus: digitalAndPrintMonthly(fullPrice),
-			SixdayPlus: digitalAndPrintMonthly(fullPrice),
-			WeekendPlus: digitalAndPrintMonthly(fullPrice),
-			SaturdayPlus: digitalAndPrintMonthly(fullPrice),
-			Sunday: digitalAndPrintMonthly(fullPrice),
-		},
-		NationalDelivery: {
-			EverydayPlus: digitalAndPrintMonthly(fullPrice),
-			SixdayPlus: digitalAndPrintMonthly(fullPrice),
-			WeekendPlus: digitalAndPrintMonthly(fullPrice),
-			SaturdayPlus: digitalAndPrintMonthly(fullPrice),
-			Sunday: digitalAndPrintMonthly(fullPrice),
+			MonthlyPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+			QuarterlyPlus: printQuarterly(productKey, ratePlanKey, fullPrice),
+			AnnualPlus: printAnnual(productKey, ratePlanKey, fullPrice),
 		},
 		HomeDelivery: {
-			EverydayPlus: digitalAndPrintMonthly(fullPrice),
-			SixdayPlus: digitalAndPrintMonthly(fullPrice),
-			WeekendPlus: digitalAndPrintMonthly(fullPrice),
-			SaturdayPlus: digitalAndPrintMonthly(fullPrice),
-			Sunday: digitalAndPrintMonthly(fullPrice),
+			EverydayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+			SixdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+			WeekendPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+			SaturdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+		},
+		NationalDelivery: {
+			EverydayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+			SixdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+			WeekendPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+			SaturdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+		},
+		SubscriptionCard: {
+			EverydayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+			SixdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+			WeekendPlus: printMonthly(productKey, ratePlanKey, fullPrice),
+			SaturdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
 		},
 	};
 	return renewalTerms[productKey]?.[ratePlanKey];
@@ -303,8 +529,15 @@ function getPromotionalRenewalTerm(
 	amount: number,
 	promotion: PromoWithCatalogInformation,
 	contribution?: number,
-): string | JSX.Element | undefined {
-	const promotionAnnualTerms = promotionAnnual(
+): JSX.Element | undefined {
+	const promotionDigitalAnnualTerms = promotionDigitalAnnual(
+		productKey,
+		ratePlanKey,
+		amount,
+		promotion,
+		contribution,
+	);
+	const promotionPrintAnnualTerms = promotionPrintAnnual(
 		productKey,
 		ratePlanKey,
 		amount,
@@ -338,45 +571,42 @@ function getPromotionalRenewalTerm(
 		SupporterPlus: {
 			Monthly: promotionDigitalMonthlyTerms,
 			MonthlyTaxExclusive: promotionDigitalMonthlyTerms,
-			Annual: promotionAnnualTerms,
-			AnnualTaxExclusive: promotionAnnualTerms,
+			Annual: promotionDigitalAnnualTerms,
+			AnnualTaxExclusive: promotionDigitalAnnualTerms,
 		},
 		DigitalSubscription: {
 			Monthly: promotionDigitalMonthlyTerms,
 			MonthlyTaxExclusive: promotionDigitalMonthlyTerms,
-			Annual: promotionAnnualTerms,
-			AnnualTaxExclusive: promotionAnnualTerms,
+			Annual: promotionDigitalAnnualTerms,
+			AnnualTaxExclusive: promotionDigitalAnnualTerms,
 		},
 		GuardianWeeklyDomestic: {
 			MonthlyPlus: promotionPrintMonthlyTerms,
 			QuarterlyPlus: promotionPrintQuarterlyTerms,
-			AnnualPlus: promotionAnnualTerms,
+			AnnualPlus: promotionPrintAnnualTerms,
 		},
 		GuardianWeeklyRestOfWorld: {
 			MonthlyPlus: promotionPrintMonthlyTerms,
 			QuarterlyPlus: promotionPrintQuarterlyTerms,
-			AnnualPlus: promotionAnnualTerms,
+			AnnualPlus: promotionPrintAnnualTerms,
 		},
 		HomeDelivery: {
 			EverydayPlus: promotionPrintMonthlyTerms,
 			SixdayPlus: promotionPrintMonthlyTerms,
 			WeekendPlus: promotionPrintMonthlyTerms,
 			SaturdayPlus: promotionPrintMonthlyTerms,
-			Sunday: promotionPrintMonthlyTerms,
 		},
 		NationalDelivery: {
 			EverydayPlus: promotionPrintMonthlyTerms,
 			SixdayPlus: promotionPrintMonthlyTerms,
 			WeekendPlus: promotionPrintMonthlyTerms,
 			SaturdayPlus: promotionPrintMonthlyTerms,
-			Sunday: promotionPrintMonthlyTerms,
 		},
 		SubscriptionCard: {
 			EverydayPlus: promotionPrintMonthlyTerms,
 			SixdayPlus: promotionPrintMonthlyTerms,
 			WeekendPlus: promotionPrintMonthlyTerms,
 			SaturdayPlus: promotionPrintMonthlyTerms,
-			Sunday: promotionPrintMonthlyTerms,
 		},
 	};
 	return promotionRenewalTerms[productKey]?.[ratePlanKey];
