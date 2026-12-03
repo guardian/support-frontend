@@ -1,4 +1,5 @@
 import { storage } from '@guardian/libs';
+import { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import { z } from 'zod';
 import * as zm from 'zod/mini';
 import { dateTimeSchema } from 'helpers/globalsAndSwitches/window';
@@ -60,6 +61,14 @@ export function clearSourceContext() {
  */
 const orderKey = 'thankYouOrder';
 const OrderSchema = z.object({
+	checkoutReference: z.string().optional(),
+	productKey: z.string().optional(),
+	ratePlanKey: z.string().optional(),
+	supportRegionId: z.enum(SupportRegionId).optional(),
+	transactionId: z.string().optional(),
+	gtmOrderId: z.string().optional(),
+	paymentReference: z.string().optional(),
+	trackingUri: z.string().optional(),
 	firstName: z.string(),
 	email: z.string(),
 	paymentMethod: z.enum([
@@ -72,6 +81,7 @@ const OrderSchema = z.object({
 		'None',
 	]),
 	status: z.enum(['success', 'pending']),
+	finalAmount: z.number().optional(),
 	deliveryDate: dateTimeSchema.optional(),
 	accountNumber: z.string().optional(),
 	taxConfig: z
@@ -90,10 +100,52 @@ const OrderSchema = z.object({
 		.optional(),
 });
 type OrderSchemaType = z.infer<typeof OrderSchema>;
+let currentPurchase: { gtmOrderId?: string } = {};
+
 export function setThankYouOrder(order: OrderSchemaType) {
 	storage.session.set(orderKey, order);
+	currentPurchase = {};
+}
+export function clearThankYouOrder() {
+	storage.session.remove(orderKey);
+	currentPurchase = {};
 }
 export function getThankYouOrder(): OrderSchemaType | undefined {
 	const parsedOrder = OrderSchema.safeParse(storage.session.get(orderKey));
 	return parsedOrder.success ? parsedOrder.data : undefined;
+}
+
+export function newOrderReference(): string {
+	return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+		byte.toString(16).padStart(2, '0'),
+	).join('');
+}
+
+// GTM can grant consent after another checkout has replaced this receipt.
+export function getGtmOrderIdResolver(order: OrderSchemaType): () => string {
+	const purchase = currentPurchase;
+	return () => {
+		if (!purchase.gtmOrderId) {
+			const stored =
+				purchase === currentPurchase ? getThankYouOrder() : undefined;
+			const matchesReceipt =
+				stored &&
+				(order.checkoutReference
+					? stored.checkoutReference === order.checkoutReference
+					: order.paymentReference
+					? stored.paymentReference === order.paymentReference
+					: JSON.stringify(stored) === JSON.stringify(order));
+			purchase.gtmOrderId =
+				(matchesReceipt ? stored.gtmOrderId : undefined) ??
+				order.gtmOrderId ??
+				newOrderReference();
+			if (matchesReceipt && !stored.gtmOrderId) {
+				storage.session.set(orderKey, {
+					...stored,
+					gtmOrderId: purchase.gtmOrderId,
+				});
+			}
+		}
+		return purchase.gtmOrderId;
+	};
 }

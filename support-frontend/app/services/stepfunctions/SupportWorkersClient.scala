@@ -11,12 +11,12 @@ import com.gu.support.workers.CheckoutFailureReasons.CheckoutFailureReason
 import com.gu.support.workers._
 import com.gu.support.workers.states.{AnalyticsInfo, CheckoutFailureState, CreatePaymentMethodState}
 import org.apache.pekko.actor.ActorSystem
-import io.circe.{Decoder, Encoder}
+import io.circe.{Decoder, Encoder, Json}
 import org.joda.time.LocalDate
 import play.api.mvc.{Call, Request}
 import services.stepfunctions.CreateSupportWorkersRequest.GiftRecipientRequest
 import services.stepfunctions.SupportWorkersClient._
-import software.amazon.awssdk.services.sfn.model.{StateExitedEventDetails, StateMachineStatus}
+import software.amazon.awssdk.services.sfn.model.{HistoryEventType, StateExitedEventDetails, StateMachineStatus}
 import utils.SupportWorkersUtils
 
 import java.util.UUID
@@ -83,6 +83,7 @@ case class StatusResponse(
     status: Status,
     trackingUri: String,
     failureReason: Option[CheckoutFailureReason] = None,
+    transactionId: Option[String] = None,
 )
 
 object StatusResponse {
@@ -180,7 +181,7 @@ class SupportWorkersClient(
             underlying.jobIdFromArn(success.arn).map { jobId =>
               StatusResponse(
                 status = Status.Pending,
-                trackingUri = supportUrl + statusCall(jobId).url,
+                trackingUri = trackingUri(jobId),
               )
             } getOrElse {
               logger.error(
@@ -199,11 +200,13 @@ class SupportWorkersClient(
 
   }
 
+  def trackingUri(jobId: String): String = supportUrl + statusCall(jobId).url
+
   def status(jobId: String, requestId: UUID): EitherT[Future, SupportWorkersError, StatusResponse] = {
 
     def respondToClient(statusResponse: StatusResponse): StatusResponse = {
       logger.info(
-        s"[$requestId] Client is polling for status - the current status for execution $jobId is: ${statusResponse}",
+        s"[$requestId] Client is polling for status - the current status for execution $jobId is: ${statusResponse.status}",
       )
       statusResponse
     }
@@ -216,9 +219,12 @@ class SupportWorkersClient(
           StateMachineFailure: SupportWorkersError
         },
         { events =>
-          val trackingUri = supportUrl + statusCall(jobId).url
           val detailedHistory = events.map(event => Try(event.stateExitedEventDetails()))
-          respondToClient(StepFunctionExecutionStatus.checkoutStatus(detailedHistory, stateWrapper, trackingUri))
+          val executionFailed = events.exists(event => StepFunctionExecutionStatus.isExecutionFailure(event.`type`()))
+          respondToClient(
+            StepFunctionExecutionStatus
+              .checkoutStatus(detailedHistory, stateWrapper, trackingUri(jobId), executionFailed),
+          )
         },
       )
 
@@ -231,20 +237,39 @@ class SupportWorkersClient(
 
 object StepFunctionExecutionStatus extends SafeLogging {
 
+  def isExecutionFailure(eventType: HistoryEventType): Boolean =
+    eventType == HistoryEventType.EXECUTION_FAILED ||
+      eventType == HistoryEventType.EXECUTION_ABORTED ||
+      eventType == HistoryEventType.EXECUTION_TIMED_OUT
+
   def checkoutStatus(
       detailedHistory: List[Try[StateExitedEventDetails]],
       stateWrapper: StateWrapper,
       trackingUri: String,
+      executionFailed: Boolean = false,
   ): StatusResponse = {
 
     val searchForFinishedCheckout: Option[StatusResponse] = detailedHistory.collectFirst {
       case detailsAttempt if detailsAttempt.map(_.name()) == Success("CheckoutSuccess") =>
-        StatusResponse(Status.Success, trackingUri, None)
+        val transactionId = detailsAttempt.toOption.flatMap { details =>
+          stateWrapper
+            .unWrap[Json](details.output())
+            .toOption
+            .flatMap(
+              _.hcursor
+                .downField("sendThankYouEmailState")
+                .get[String]("subscriptionNumber")
+                .toOption,
+            )
+        }
+        StatusResponse(Status.Success, trackingUri, None, transactionId)
       case detailsAttempt if detailsAttempt.map(_.name()) == Success("SucceedOrFailChoice") =>
         StatusResponse(Status.Failure, trackingUri, getFailureDetails(stateWrapper, detailsAttempt.get))
     }
 
-    searchForFinishedCheckout.getOrElse(StatusResponse(Status.Pending, trackingUri, None))
+    searchForFinishedCheckout.getOrElse(
+      StatusResponse(if (executionFailed) Status.Failure else Status.Pending, trackingUri),
+    )
 
   }
 

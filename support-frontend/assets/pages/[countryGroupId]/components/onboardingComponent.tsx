@@ -34,7 +34,7 @@ import { getUser } from 'helpers/user/user';
 import type { UserType } from 'helpers/user/userType';
 import { getSupportRegionIdConfig } from 'pages/supportRegionConfig';
 import OnboardingLayout from '../../../components/onboarding/layout';
-import { getThankYouOrder } from '../checkout/helpers/sessionStorage';
+import type { getThankYouOrder } from '../checkout/helpers/sessionStorage';
 
 const identityFrameStyles = css`
 	overflow: hidden;
@@ -59,6 +59,7 @@ export interface OnboardingProps {
 	promotion?: PromoWithCatalogInformation;
 	landingPageSettings: LandingPageVariant;
 	identityUserType: UserType;
+	order: ReturnType<typeof getThankYouOrder>;
 }
 
 function OnboardingComponent({
@@ -70,9 +71,8 @@ function OnboardingComponent({
 	promotion,
 	landingPageSettings,
 	identityUserType,
+	order,
 }: OnboardingProps) {
-	const order = getThankYouOrder();
-
 	if (!order) {
 		const sessionStorageOrder = storage.session.get('thankYouOrder');
 		return (
@@ -292,6 +292,7 @@ function OnboardingComponent({
 						)}
 					</ContentBox>
 					<OnboardingSummary
+						order={order}
 						productKey={productKey}
 						landingPageSettings={landingPageSettings}
 						supportRegionId={supportRegionId}

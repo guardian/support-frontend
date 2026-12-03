@@ -1,6 +1,6 @@
 package controllers
 
-import actions.CustomActionBuilders
+import actions.{CacheControl, CustomActionBuilders}
 import admin.settings.{AllSettings, AllSettingsProvider, SettingsSurrogateKeySyntax}
 import assets.{AssetsResolver, RefPath}
 import cats.implicits._
@@ -14,6 +14,20 @@ import views.EmptyDiv
 import scala.concurrent.ExecutionContext
 import scala.util.Try
 import scala.concurrent.Future
+
+object PayPalOneOff {
+  private val PaymentReference = "confirmedPayPalReference"
+  private val TransactionId = "confirmedPayPalTransactionId"
+
+  def confirmation(request: RequestHeader): Option[Map[String, String]] =
+    for {
+      reference <- request.getQueryString("paymentReference")
+      if request.session.get(PaymentReference).contains(reference)
+    } yield Map("paymentReference" -> reference) ++ request.session
+      .get(TransactionId)
+      .filter(_.nonEmpty)
+      .map("transactionId" -> _)
+}
 
 class PayPalOneOff(
     actionBuilders: CustomActionBuilders,
@@ -29,6 +43,7 @@ class PayPalOneOff(
     with SafeLogging {
 
   import actionBuilders._
+  import PayPalOneOff._
 
   implicit val a: AssetsResolver = assets
 
@@ -46,29 +61,27 @@ class PayPalOneOff(
     ).withSettingsSurrogateKey
   }
 
-  def processPayPalError(error: PayPalError)(implicit request: RequestHeader): Result = {
-    if (error.errorName.contains("PAYMENT_ALREADY_DONE")) {
-      logger.info(s"PAYMENT_ALREADY_DONE error code received. Sending user to thank-you page")
-      Redirect("/contribute/one-off/thankyou")
-    } else {
-      Redirect(routes.PayPalOneOff.paypalError())
-    }
-  }
-
   def resultFromPaymentAPIError(
       error: PaymentAPIResponseError[PayPalError],
   )(implicit request: RequestHeader): Result = {
     error match {
-      case PaymentAPIResponseError.APIError(err: PayPalError) => processPayPalError(err)
+      case PaymentAPIResponseError.APIError(err: PayPalError) =>
+        paymentAPIService.logErrorResponse(err)
+        Redirect(routes.PayPalOneOff.paypalError())
       case _ => Redirect(routes.PayPalOneOff.paypalError())
     }
   }
 
-  def resultFromPaypalSuccess(success: PayPalSuccess, country: String, thankyou: String)(implicit
-      request: RequestHeader,
+  def resultFromPaypalSuccess(success: PayPalSuccess, country: String, thankyou: String, paymentReference: String)(
+      implicit request: RequestHeader,
   ): Result = {
     logger.info(s"One-off contribution for Paypal payment is successful")
-    val redirect = Redirect(s"/$country/$thankyou")
+    val redirect = Redirect(s"/$country/$thankyou", Map("paymentReference" -> Seq(paymentReference)))
+      .addingToSession(
+        PaymentReference -> paymentReference,
+        TransactionId -> success.transactionId.getOrElse(""),
+      )
+      .withHeaders(CacheControl.noStore)
     success.guestAccountCreationToken.fold {
       logger.info("Redirecting to thank you page without guestAccountCreationToken")
       redirect
@@ -116,7 +129,7 @@ class PayPalOneOff(
 
       paymentAPIService
         .executePaypalPayment(paymentJSON, acquisitionData, email, isTestUser, userAgent, similarProductsConsent)
-        .fold(resultFromPaymentAPIError, success => resultFromPaypalSuccess(success, country, thankyou))
+        .fold(resultFromPaymentAPIError, success => resultFromPaypalSuccess(success, country, thankyou, paymentId))
     }
 
   def stripeReturnURL(
@@ -160,7 +173,10 @@ class PayPalOneOff(
             userAgent,
             similarProductsConsent,
           )
-          .fold(resultFromPaymentAPIError, success => resultFromPaypalSuccess(success, country, "thank-you"))
+          .fold(
+            resultFromPaymentAPIError,
+            success => resultFromPaypalSuccess(success, country, "thank-you", payment_intent),
+          )
       }
     }
 }

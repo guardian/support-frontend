@@ -78,6 +78,7 @@ overrides:
   shell-quote@<1.11.0: 1.11.0
   nanoid@3: 3.3.18
   postcss: 8.5.23
+  websocket-driver@<0.8.1: 0.8.1
 
 importers:
 
@@ -290,6 +291,12 @@ importers:
       '@guardian/tsconfig':
         specifier: 0.2.0
         version: 0.2.0
+      '@mparticle/web-adwords-kit':
+        specifier: 2.3.2
+        version: 2.3.2(@mparticle/event-models@1.3.1)
+      '@mparticle/web-sdk':
+        specifier: 2.81.0
+        version: 2.81.0(@mparticle/event-models@1.3.1)
       '@paypal/react-paypal-js':
         specifier: 8.9.2
         version: 8.9.2(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -308,9 +315,6 @@ importers:
       '@types/seedrandom':
         specifier: 3.0.8
         version: 3.0.8
-      '@types/uuid':
-        specifier: 9.0.8
-        version: 9.0.8
       dompurify:
         specifier: 3.4.17
         version: 3.4.17
@@ -344,9 +348,6 @@ importers:
       tsx:
         specifier: 4.19.4
         version: 4.19.4
-      uuid:
-        specifier: 9.0.1
-        version: 9.0.1
       zod:
         specifier: 'catalog:'
         version: 4.6.6
@@ -2466,6 +2467,17 @@ packages:
       '@types/react': '>=16'
       react: '>=16'
 
+  '@mparticle/event-models@1.3.1':
+    resolution: {integrity: sha512-FvRiQ1tFfIax8aOT9NTX6zVe3vgwwyHC5cX1uslCdU9KwRM7egWH6az4o6fo1N7HSY+nnzzeL4b5Pp6v3fDUaA==}
+
+  '@mparticle/web-adwords-kit@2.3.2':
+    resolution: {integrity: sha512-jmT1pRPg+BJMh8lJpcociMFqWIUiVdOpgFMnr7HhMLnwGs6FqF9Qc14S01QPG2maK7zwsRCOzgtCEzBOMzu56g==}
+
+  '@mparticle/web-sdk@2.81.0':
+    resolution: {integrity: sha512-z/Gsgt4sGwsnUUMVndELQdfMT1tvli/p4jjq98DMaxuvpK9pHcWfCykWsEs/qLPOgoreARJhwxkqkykTL01ikw==}
+    peerDependencies:
+      '@mparticle/event-models': ^1.3.1
+
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     resolution: {integrity: sha512-oTXEIha4SsuXdTA4Iyskj0kpdx2yVXdhd75c2v3xGrHFfVMsbhTPZU/nMPL4sWKo4pBHm3aucLaqGlF696dTyQ==}
     engines: {node: ^22.20 || ^24.12 || >=25}
@@ -3475,9 +3487,6 @@ packages:
 
   '@types/trusted-types@2.0.7':
     resolution: {integrity: sha512-ScaPdn1dQczgbl0QFTeTOmVHFULt394XJgOQNoyVhZ6r2vLnMLJfBPd53SB52T/3G36VI1/g2MZaX0cwDuXsfw==}
-
-  '@types/uuid@9.0.8':
-    resolution: {integrity: sha512-jg+97EGIcY9AGHJJRaaPVgetKDsrTgbRjQ5Msgjh/DQKEFl0DtyRr/VCOyD1T2R1MNeWPK/u7JoGhlDZnKBAfA==}
 
   '@types/ws@8.18.1':
     resolution: {integrity: sha512-ThVF6DCVhA8kUGy+aazFQ4kXQ7E1Ty7A3ypFOe0IcJV8O/M511G99AW24irKrW56Wt44yG9+ij8FaqoBGkuBXg==}
@@ -7761,11 +7770,6 @@ packages:
     deprecated: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
     hasBin: true
 
-  uuid@9.0.1:
-    resolution: {integrity: sha512-b+1eJOlsR9K8HJpow9Ok3fiWOWSIcIzXodvv0rQjVoOVNpWMpxf1wZNpt4y9h10odCNrqnYp1OBzRktckBe3sA==}
-    deprecated: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
-    hasBin: true
-
   v8-compile-cache-lib@3.0.1:
     resolution: {integrity: sha512-wa7YjyUGfNZngI/vtK0UHAN+lgDCxBPCylVXGp0zu59Fz5aiGtNXaq3DhIov063MorB+VfufLh3JlF2KdTK3xg==}
 
@@ -7973,13 +7977,13 @@ packages:
       webpack-cli:
         optional: true
 
-  websocket-driver@0.7.5:
-    resolution: {integrity: sha512-ZL2+3c7kMBdIRCMz6l8jQMHyGVxj+UL+xVk74Ombiciboca8rHa15L86B19E5oh1pL9Ii/uj54gtsIrZGMo6zA==}
-    engines: {node: '>=0.8.0'}
+  websocket-driver@0.8.1:
+    resolution: {integrity: sha512-Pp2Dio/XE6xCI5if9noFTRpnFsHI6g/bC2IPzKWWtjHodk9v8v8xOHE/XQl64fLiNuJlDSK7gsFdVB+W08Z7Zw==}
+    engines: {node: '>=0.10.0'}
 
-  websocket-extensions@0.1.4:
-    resolution: {integrity: sha512-OqedPIGOfsDlo31UNwYbCFMSaO9m9G/0faIHj5/dZFDMFqPTcx6UwqyOy3COEaEOg/9VsGIpdqn62W5KhoKSpg==}
-    engines: {node: '>=0.8.0'}
+  websocket-extensions@0.3.0:
+    resolution: {integrity: sha512-BPYQfFy0QTIibncavBZWTnHn1SpJzq1f+2u6qPN6SnoaTwKNV5U/PKhgddcmGdPZuPnXXw41AYi0u8BqOkbEbA==}
+    engines: {node: '>=0.10.0'}
 
   whatwg-encoding@2.0.0:
     resolution: {integrity: sha512-p41ogyeMUrw3jWclHWTQg1k05DSVXPLcVxRTYsXUk+ZooOCZLcoYgPZ/HL/D/N+uQPOtcp1me1WhBEaX02mhWg==}
@@ -11163,6 +11167,19 @@ snapshots:
       '@types/react': 18.2.0
       react: 18.2.0
 
+  '@mparticle/event-models@1.3.1': {}
+
+  '@mparticle/web-adwords-kit@2.3.2(@mparticle/event-models@1.3.1)':
+    dependencies:
+      '@mparticle/web-sdk': 2.81.0(@mparticle/event-models@1.3.1)
+    transitivePeerDependencies:
+      - '@mparticle/event-models'
+
+  '@mparticle/web-sdk@2.81.0(@mparticle/event-models@1.3.1)':
+    dependencies:
+      '@babel/runtime': 7.26.10
+      '@mparticle/event-models': 1.3.1
+
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     optional: true
 
@@ -12318,8 +12335,6 @@ snapshots:
 
   '@types/trusted-types@2.0.7':
     optional: true
-
-  '@types/uuid@9.0.8': {}
 
   '@types/ws@8.18.1':
     dependencies:
@@ -14618,7 +14633,7 @@ snapshots:
 
   faye-websocket@0.11.4:
     dependencies:
-      websocket-driver: 0.7.5
+      websocket-driver: 0.8.1
 
   fb-watchman@2.0.2:
     dependencies:
@@ -17310,7 +17325,7 @@ snapshots:
     dependencies:
       faye-websocket: 0.11.4
       uuid: 8.3.2
-      websocket-driver: 0.7.5
+      websocket-driver: 0.8.1
 
   source-list-map@2.0.1: {}
 
@@ -18018,8 +18033,6 @@ snapshots:
 
   uuid@8.3.2: {}
 
-  uuid@9.0.1: {}
-
   v8-compile-cache-lib@3.0.1: {}
 
   v8-to-istanbul@9.3.0:
@@ -18210,7 +18223,7 @@ snapshots:
       sockjs: 0.3.24
       spdy: 4.0.2(supports-color@10.2.2)
       webpack-dev-middleware: 7.4.5(tslib@2.8.1)(webpack@5.105.4)
-      ws: 8.21.1
+      ws: 8.22.0
     optionalDependencies:
       webpack: 5.105.4(esbuild@0.25.12)(webpack-cli@5.1.4)
       webpack-cli: 5.1.4(webpack-bundle-analyzer@5.3.0)(webpack-dev-server@5.2.6)(webpack@5.105.4)
@@ -18282,13 +18295,13 @@ snapshots:
       - esbuild
       - uglify-js
 
-  websocket-driver@0.7.5:
+  websocket-driver@0.8.1:
     dependencies:
       http-parser-js: 0.5.10
       safe-buffer: 5.2.1
-      websocket-extensions: 0.1.4
+      websocket-extensions: 0.3.0
 
-  websocket-extensions@0.1.4: {}
+  websocket-extensions@0.3.0: {}
 
   whatwg-encoding@2.0.0:
     dependencies:
