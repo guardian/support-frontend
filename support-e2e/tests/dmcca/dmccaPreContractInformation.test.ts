@@ -3,9 +3,7 @@ import { setupPage } from '../utils/page';
 
 type Scenario = {
 	id: string;
-	product: string;
-	ratePlan: string;
-	promoCode?: string;
+	checkoutPath: string;
 	expectedCopy: string[];
 	unexpectedCopy?: string[];
 	expectedLink?: string;
@@ -14,8 +12,7 @@ type Scenario = {
 const scenarios: Scenario[] = [
 	{
 		id: 'C01-one-off-contribution',
-		product: 'OneTimeContribution',
-		ratePlan: 'OneTime',
+		checkoutPath: '/uk/one-time-checkout',
 		expectedCopy: [],
 		unexpectedCopy: [
 			'Subscription auto-renews',
@@ -25,8 +22,7 @@ const scenarios: Scenario[] = [
 	},
 	{
 		id: 'C02-recurring-contribution',
-		product: 'Contribution',
-		ratePlan: 'Monthly',
+		checkoutPath: '/uk/checkout?product=Contribution&ratePlan=Monthly',
 		expectedCopy: ['This payment auto-renews monthly until you cancel.'],
 		unexpectedCopy: [
 			'Cooling-off rights:',
@@ -35,8 +31,7 @@ const scenarios: Scenario[] = [
 	},
 	{
 		id: 'C06-digital-plus-monthly',
-		product: 'DigitalSubscription',
-		ratePlan: 'Monthly',
+		checkoutPath: '/uk/checkout?product=DigitalSubscription&ratePlan=Monthly',
 		expectedCopy: [
 			'Subscription auto-renews monthly. Pay £',
 			'Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up',
@@ -48,9 +43,8 @@ const scenarios: Scenario[] = [
 	},
 	{
 		id: 'C11-all-access-monthly-promo',
-		product: 'SupporterPlus',
-		ratePlan: 'Monthly',
-		promoCode: 'E2E_TEST_SPLUS_MONTHLY',
+		checkoutPath:
+			'/uk/checkout?product=SupporterPlus&ratePlan=Monthly&promoCode=E2E_TEST_SPLUS_MONTHLY',
 		expectedCopy: [
 			'Subscription auto-renews monthly. Pay £',
 			'We’ll remind you 1 week before your first higher payment',
@@ -63,8 +57,8 @@ const scenarios: Scenario[] = [
 	},
 	{
 		id: 'C18-guardian-weekly-uk-annual',
-		product: 'GuardianWeeklyDomestic',
-		ratePlan: 'AnnualPlus',
+		checkoutPath:
+			'/uk/checkout?product=GuardianWeeklyDomestic&ratePlan=AnnualPlus',
 		expectedCopy: [
 			'Subscription auto-renews annually.',
 			'Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine',
@@ -76,8 +70,7 @@ const scenarios: Scenario[] = [
 	},
 	{
 		id: 'C37-newspaper-subscription-card',
-		product: 'SubscriptionCard',
-		ratePlan: 'SixdayPlus',
+		checkoutPath: '/uk/checkout?product=SubscriptionCard&ratePlan=SixdayPlus',
 		expectedCopy: [
 			'Subscription auto-renews monthly.',
 			'Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper',
@@ -102,19 +95,18 @@ test.describe('DMCCA checkout copy and layout on CODE', () => {
 					window.location.protocol === 'http:' ||
 					window.location.protocol === 'https:'
 				) {
-					window.localStorage.setItem('enableDMCCLayoutDigital', 'On');
-					window.localStorage.setItem('enableDMCCLayoutPrint', 'On');
+					// Guardian storage.local reads JSON envelopes under the raw flag key.
+					window.localStorage.setItem(
+						'enableDMCCLayoutDigital',
+						JSON.stringify({ value: 'On' }),
+					);
+					window.localStorage.setItem(
+						'enableDMCCLayoutPrint',
+						JSON.stringify({ value: 'On' }),
+					);
 				}
 			});
 
-			const params = new URLSearchParams({
-				product: scenario.product,
-				ratePlan: scenario.ratePlan,
-			});
-			if (scenario.promoCode) {
-				params.set('promoCode', scenario.promoCode);
-			}
-			const checkoutPath = `/uk/checkout?${params.toString()}`;
 			const copyByViewport: Array<{ name: string; text: string }> = [];
 
 			for (const viewport of viewports) {
@@ -122,8 +114,10 @@ test.describe('DMCCA checkout copy and layout on CODE', () => {
 					width: viewport.width,
 					height: viewport.height,
 				});
-				await setupPage(page, context, baseURL, checkoutPath);
-				await page.locator('body').waitFor({ state: 'visible' });
+				await setupPage(page, context, baseURL, scenario.checkoutPath);
+				await expect(
+					page.getByRole('radio', { name: 'Credit/Debit card' }),
+				).toBeVisible();
 
 				copyByViewport.push({
 					name: viewport.name,
@@ -134,6 +128,15 @@ test.describe('DMCCA checkout copy and layout on CODE', () => {
 					body: await page.screenshot({ fullPage: true }),
 					contentType: 'image/png',
 				});
+
+				if (scenario.expectedLink) {
+					await expect
+						.soft(
+							page.locator(`a[href="${scenario.expectedLink}"]`),
+							`${scenario.id} should render the expected link on ${viewport.name}`,
+						)
+						.toBeVisible();
+				}
 			}
 
 			expect(
@@ -141,7 +144,10 @@ test.describe('DMCCA checkout copy and layout on CODE', () => {
 					digital: window.localStorage.getItem('enableDMCCLayoutDigital'),
 					print: window.localStorage.getItem('enableDMCCLayoutPrint'),
 				})),
-			).toEqual({ digital: 'On', print: 'On' });
+			).toEqual({
+				digital: JSON.stringify({ value: 'On' }),
+				print: JSON.stringify({ value: 'On' }),
+			});
 
 			for (const { name, text } of copyByViewport) {
 				for (const expected of scenario.expectedCopy) {
@@ -170,12 +176,6 @@ test.describe('DMCCA checkout copy and layout on CODE', () => {
 				expect(text).not.toMatch(
 					/£X|\[insert|\[month\/months\]|\[year\/years\]/,
 				);
-			}
-
-			if (scenario.expectedLink) {
-				await expect(
-					page.locator(`a[href="${scenario.expectedLink}"]`),
-				).toBeVisible();
 			}
 		});
 	}

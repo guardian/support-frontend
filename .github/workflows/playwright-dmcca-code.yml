@@ -2,6 +2,9 @@ name: DMCCA CODE checkout screenshots
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     timeout-minutes: 30
