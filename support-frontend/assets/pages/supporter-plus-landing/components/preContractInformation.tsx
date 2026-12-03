@@ -73,6 +73,7 @@ export function PreContractInformation({
 					<CancellationPolicy
 						productKey={productKey}
 						ratePlanKey={ratePlanKey}
+						promotion={promotion}
 					/>
 					<PriceRisePolicy productKey={productKey} ratePlanKey={ratePlanKey} />
 				</>
