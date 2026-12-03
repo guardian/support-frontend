@@ -1,5 +1,4 @@
 import { css, ThemeProvider } from '@emotion/react';
-import { storage } from '@guardian/libs';
 import { from } from '@guardian/source/foundations';
 import type { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import { BillingPeriod } from '@modules/product/billingPeriod';
@@ -16,12 +15,8 @@ import {
 	type ActiveRatePlanKey,
 	productCatalogDescription,
 } from 'helpers/productCatalog';
-import {
-	billingPeriodToContributionType,
-	ratePlanToBillingPeriod,
-} from 'helpers/productPrice/billingPeriods';
+import { ratePlanToBillingPeriod } from 'helpers/productPrice/billingPeriods';
 import { get } from 'helpers/storage/cookie';
-import { successfulContributionConversion } from 'helpers/tracking/googleTagManager';
 import {
 	sendEventCheckoutValue,
 	sendEventContributionCheckoutConversion,
@@ -45,10 +40,8 @@ import type { LandingPageVariant } from '../../../helpers/globalsAndSwitches/lan
 import type { ActivePaperProductOptions } from '../../../helpers/productCatalogToProductOption';
 import { getSupportRegionIdConfig } from '../../supportRegionConfig';
 import { filterBenefits } from '../checkout/helpers/benefitsChecklist';
-import {
-	getReturnAddress,
-	getThankYouOrder,
-} from '../checkout/helpers/sessionStorage';
+import type { getThankYouOrder } from '../checkout/helpers/sessionStorage';
+import { getReturnAddress } from '../checkout/helpers/sessionStorage';
 import getObserver from '../helpers/getObserver';
 import GuardianPageLayout from './GuardianPageLayout';
 import ThankYouNavLinks from './ThankYouNavLinks';
@@ -71,6 +64,7 @@ export type CheckoutComponentProps = {
 	ratePlanKey?: ActiveRatePlanKey;
 	promotion?: PromoWithCatalogInformation;
 	identityUserType: UserType;
+	order: ReturnType<typeof getThankYouOrder>;
 	landingPageSettings: LandingPageVariant;
 };
 
@@ -83,18 +77,14 @@ export function ThankYouComponent({
 	promotion,
 	identityUserType,
 	landingPageSettings,
+	order,
 }: CheckoutComponentProps) {
 	const countryId = Country.codeFromString(get('GU_country') ?? 'GB') ?? 'GB';
 
 	const { countryGroupId, currencyKey } =
 		getSupportRegionIdConfig(supportRegionId);
-	// Session storage order (from Checkout)
-	const order = getThankYouOrder();
 	if (!order) {
-		const sessionStorageOrder = storage.session.get('thankYouOrder');
-		return (
-			<div>Unable to read your order {JSON.stringify(sessionStorageOrder)}</div>
-		);
+		return <div>Unable to read your order</div>;
 	}
 	const isPending = order.status === 'pending';
 
@@ -109,22 +99,13 @@ export function ThankYouComponent({
 	const billingPeriod = ratePlanToBillingPeriod(ratePlanKey);
 	const isOneOff = billingPeriod === BillingPeriod.OneTime;
 
-	// track conversion with GTM
-	const paymentMethod =
-		order.paymentMethod === 'StripeExpressCheckoutElement'
-			? 'Stripe'
-			: order.paymentMethod;
+	const { originalAmount } = payment;
 
 	useEffect(() => {
+		if (isPending) {
+			return;
+		}
 		// quarterly needs support in future for GW products (when they are enabled). So not needed currently, defaults to monthly.
-		successfulContributionConversion(
-			payment.finalAmount, // This is the final amount after discounts
-			billingPeriodToContributionType(billingPeriod) ?? 'MONTHLY',
-			currencyKey,
-			paymentMethod,
-			productKey,
-		);
-
 		/**
 		 * This is some annoying transformation we need from
 		 * Product API => Contributions work we need to do
@@ -132,14 +113,14 @@ export function ThankYouComponent({
 		if (isOneOff) {
 			// track conversion with QM
 			sendEventOneTimeCheckoutValue(
-				payment.originalAmount, // This is the amount before discounts
+				originalAmount, // This is the amount before discounts
 				currencyKey,
 				true,
 			);
 		} else {
 			// track conversion with QM
 			sendEventCheckoutValue(
-				payment.originalAmount, // This is the amount before discounts
+				originalAmount, // This is the amount before discounts
 				productKey,
 				billingPeriod,
 				currencyKey,
@@ -149,17 +130,17 @@ export function ThankYouComponent({
 
 		// track conversion with QM
 		sendEventContributionCheckoutConversion(
-			payment.originalAmount, // This is the amount before discounts
+			originalAmount, // This is the amount before discounts
 			billingPeriod,
 			currencyKey,
 		);
 	}, [
+		isPending,
 		isOneOff,
-		payment,
+		originalAmount,
 		productKey,
 		billingPeriod,
 		currencyKey,
-		paymentMethod,
 	]);
 
 	const [feedbackSurveyCompleted, setFeedbackSurveyCompleted] =

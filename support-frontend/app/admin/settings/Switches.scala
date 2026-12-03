@@ -34,6 +34,7 @@ case class FeatureSwitches(
     enableStudentBeansEuropeAustralia: Option[SwitchState],
     enableDMCCLayoutDigital: Option[SwitchState],
     enableDMCCLayoutPrint: Option[SwitchState],
+    enableMParticleConversions: Option[SwitchState] = None,
 )
 
 object FeatureSwitches {

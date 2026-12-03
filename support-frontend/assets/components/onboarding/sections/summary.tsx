@@ -28,7 +28,6 @@ import {
 	ratePlanToBillingPeriod,
 } from 'helpers/productPrice/billingPeriods';
 import type { CsrfState } from 'helpers/types/csrf';
-import { getThankYouOrder } from 'pages/[countryGroupId]/checkout/helpers/sessionStorage';
 import type {
 	OnboardingProductKey,
 	OnboardingProps,
@@ -235,8 +234,8 @@ function OnboardingSummary({
 	payment,
 	ratePlanKey,
 	promotion,
+	order,
 }: OnboardingProps) {
-	const order = getThankYouOrder();
 	const { windowWidthIsLessThan } = useWindowWidth();
 
 	const { currency, currencyKey, countryGroupId } =

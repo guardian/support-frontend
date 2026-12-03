@@ -1,4 +1,3 @@
-import { storage } from '@guardian/libs';
 import { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import type React from 'react';
 import OnboardingSummary from 'components/onboarding/sections/summary';
@@ -47,6 +46,7 @@ export default {
 };
 
 const defaultArgs = {
+	order: stripeOrder,
 	productKey: 'SupporterPlus' as const,
 	landingPageSettings: fallBackLandingPageSelection,
 	supportRegionId: SupportRegionId.UK,
@@ -61,32 +61,14 @@ const defaultArgs = {
 
 export const MonthlyWithCard = {
 	args: defaultArgs,
-	decorators: [
-		(Story: React.FC): JSX.Element => {
-			storage.session.set('thankYouOrder', stripeOrder);
-			return <Story />;
-		},
-	],
 };
 
 export const MonthlyWithPayPal = {
-	args: defaultArgs,
-	decorators: [
-		(Story: React.FC): JSX.Element => {
-			storage.session.set('thankYouOrder', paypalOrder);
-			return <Story />;
-		},
-	],
+	args: { ...defaultArgs, order: paypalOrder },
 };
 
 export const MonthlyWithDirectDebit = {
-	args: defaultArgs,
-	decorators: [
-		(Story: React.FC): JSX.Element => {
-			storage.session.set('thankYouOrder', directDebitOrder);
-			return <Story />;
-		},
-	],
+	args: { ...defaultArgs, order: directDebitOrder },
 };
 
 export const AnnualWithCard = {
@@ -98,12 +80,6 @@ export const AnnualWithCard = {
 			finalAmount: 120,
 		},
 	},
-	decorators: [
-		(Story: React.FC): JSX.Element => {
-			storage.session.set('thankYouOrder', stripeOrder);
-			return <Story />;
-		},
-	],
 };
 
 export const MonthlyWithPromotion = {
@@ -122,12 +98,6 @@ export const MonthlyWithPromotion = {
 			},
 		},
 	},
-	decorators: [
-		(Story: React.FC): JSX.Element => {
-			storage.session.set('thankYouOrder', stripeOrder);
-			return <Story />;
-		},
-	],
 };
 
 export const USRegionMonthly = {
@@ -139,10 +109,4 @@ export const USRegionMonthly = {
 			finalAmount: 13,
 		},
 	},
-	decorators: [
-		(Story: React.FC): JSX.Element => {
-			storage.session.set('thankYouOrder', stripeOrder);
-			return <Story />;
-		},
-	],
 };

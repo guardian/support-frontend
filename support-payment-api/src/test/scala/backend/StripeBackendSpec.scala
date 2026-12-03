@@ -12,7 +12,7 @@ import model.Environment.Live
 import model.UserType.Current
 import model._
 import model.paypal.PaypalApiError
-import model.stripe.StripePaymentIntentRequest.{ConfirmPaymentIntent, CreatePaymentIntent}
+import model.stripe.StripePaymentIntentRequest.{CompleteStripePaypalPayment, ConfirmPaymentIntent, CreatePaymentIntent}
 import model.stripe.StripePaymentMethod.{StripeApplePay, StripeCheckout, StripePaymentRequestButton}
 import model.stripe._
 import org.mockito.ArgumentMatchers.any
@@ -329,7 +329,7 @@ class StripeBackendSpec
         when(mockSwitchService.allSwitches).thenReturn(switchServiceOnResponse)
 
         stripeBackend.createPaymentIntent(createPaymentIntentWithStripeCheckout, clientBrowserInfo).futureRight mustBe
-          StripePaymentIntentsApiResponse.Success(Some(Current))
+          StripePaymentIntentsApiResponse.Success(Some(Current), Some("id"))
 
       }
 
@@ -361,7 +361,7 @@ class StripeBackendSpec
         when(mockSwitchService.allSwitches).thenReturn(switchServiceOnResponse)
 
         stripeBackend.createPaymentIntent(createPaymentIntentWithStripeApplePay, clientBrowserInfo).futureRight mustBe
-          StripePaymentIntentsApiResponse.Success(Some(Current))
+          StripePaymentIntentsApiResponse.Success(Some(Current), Some("id"))
       }
       "return Success if stripe payment request button  switch is On in support-admin-console" in new StripeBackendFixture {
         val stripePaymentDataWithStripePaymentRequest =
@@ -394,7 +394,7 @@ class StripeBackendSpec
         stripeBackend
           .createPaymentIntent(createPaymentIntentWithStripePaymentRequest, clientBrowserInfo)
           .futureRight mustBe
-          StripePaymentIntentsApiResponse.Success(Some(Current))
+          StripePaymentIntentsApiResponse.Success(Some(Current), Some("id"))
       }
     }
 
@@ -495,7 +495,7 @@ class StripeBackendSpec
         when(mockRecaptchaService.verify(recaptchaToken)).thenReturn(recaptchaServiceSuccess)
 
         stripeBackend.createPaymentIntent(createPaymentIntent, clientBrowserInfo).futureRight mustBe
-          StripePaymentIntentsApiResponse.Success(Some(Current))
+          StripePaymentIntentsApiResponse.Success(Some(Current), Some("id"))
 
       }
 
@@ -513,6 +513,32 @@ class StripeBackendSpec
 
         stripeBackend.createPaymentIntent(createPaymentIntent, clientBrowserInfo).futureRight mustBe
           StripePaymentIntentsApiResponse.RequiresAction("a_secret")
+      }
+
+      "return the PaymentIntent reference for PayPal approval" in new StripeBackendFixture {
+        when(paymentIntentMock.getStatus).thenReturn("requires_confirmation")
+        when(paymentIntentMock.getId).thenReturn("pi_checkout")
+        when(paymentIntentMock.getClientSecret).thenReturn("confirmation_secret")
+        when(mockStripeService.createPaymentIntent(createPaymentIntent)).thenReturn(paymentServiceIntentResponse)
+        when(mockRecaptchaService.verify(recaptchaToken)).thenReturn(recaptchaServiceSuccess)
+
+        stripeBackend.createPaymentIntent(createPaymentIntent, clientBrowserInfo).futureRight mustBe
+          StripePaymentIntentsApiResponse.RequiresConfirmation("confirmation_secret", "pi_checkout")
+      }
+
+      "reject PayPal completion for an unsucceeded Stripe PaymentIntent" in new StripeBackendFixture {
+        val request =
+          CompleteStripePaypalPayment("pi_checkout", stripePaymentData, acquisitionData, stripePublicKey, None)
+        when(mockStripeService.getPaymentIntent(request.paymentIntentId, stripePublicKey))
+          .thenReturn(paymentServiceIntentResponse)
+        when(paymentIntentMock.getStatus).thenReturn("requires_payment_method")
+
+        val result = stripeBackend.completeStripePaypalPayment(request, clientBrowserInfo).futureLeft
+        result mustBe StripeApiError.fromString(
+          "Unexpected status on Stripe Payment Intent: requires_payment_method",
+          None,
+        )
+        verifyNoInteractions(mockIdentityService)
       }
 
       // Helper for recordFailedPayment tests below
@@ -600,7 +626,7 @@ class StripeBackendSpec
         when(mockEmailService.sendThankYouEmail(any())).thenReturn(emailServiceErrorResponse)
 
         stripeBackend.confirmPaymentIntent(confirmPaymentIntent, clientBrowserInfo).futureRight mustBe
-          StripePaymentIntentsApiResponse.Success(Some(Current))
+          StripePaymentIntentsApiResponse.Success(Some(Current), Some("id"))
 
       }
 

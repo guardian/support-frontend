@@ -31,7 +31,10 @@ import {
 	extractPersonalDataFromForm,
 } from '../checkout/helpers/formDataExtractors';
 import { buildProductInformation } from '../checkout/helpers/productInformation';
-import { setThankYouOrder } from '../checkout/helpers/sessionStorage';
+import {
+	newOrderReference,
+	setThankYouOrder,
+} from '../checkout/helpers/sessionStorage';
 import { stripeCreateCheckoutSession } from '../checkout/helpers/stripe';
 import {
 	deleteFormDetails,
@@ -258,7 +261,9 @@ const processSubscription = async ({
 			taxRateConfig,
 			personalData,
 			paymentMethod,
+			createSubscriptionResult.transactionId ?? undefined,
 			createSubscriptionResult.status,
+			createSubscriptionResult.trackingUri,
 			supportRegionId,
 			accountNumber,
 			weeklyGiftDeliveryDate,
@@ -286,22 +291,32 @@ const buildThankYouPageUrl = (
 	taxRateConfig: TaxRateConfig,
 	personalData: FormPersonalFields,
 	paymentMethod: PaymentMethod,
+	transactionId: string | undefined,
 	status: 'success' | 'pending',
+	trackingUri: string,
 	supportRegionId: SupportRegionId,
 	accountNumber?: string,
 	weeklyGiftDeliveryDate?: Date,
 ) => {
+	const checkoutReference = newOrderReference();
 	const order = {
+		checkoutReference,
+		productKey,
+		ratePlanKey,
+		supportRegionId,
 		firstName: personalData.firstName,
 		email: personalData.email,
 		accountNumber,
 		paymentMethod,
+		transactionId,
 		status,
+		trackingUri,
 		deliveryDate: weeklyGiftDeliveryDate,
 		taxConfig: taxRateConfig,
 	};
 	setThankYouOrder(order);
 	const thankYouUrlSearchParams = new URLSearchParams();
+	thankYouUrlSearchParams.set('checkoutReference', checkoutReference);
 	thankYouUrlSearchParams.set('product', productKey);
 	thankYouUrlSearchParams.set('ratePlan', ratePlanKey);
 	promoCode && thankYouUrlSearchParams.set('promoCode', promoCode);

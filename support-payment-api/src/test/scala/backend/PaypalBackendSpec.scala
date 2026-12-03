@@ -265,6 +265,18 @@ class PaypalBackendSpec extends AnyWordSpec with Matchers with FutureEitherValue
 
       }
 
+      "recover a verified already-executed payment without replaying acquisition or email" in new PaypalBackendFixture {
+        val alreadyDone = PaypalApiError(Some(400), Some("PAYMENT_ALREADY_DONE"), "already done")
+        when(mockPaypalService.executePayment(executePaypalPaymentData))
+          .thenReturn(EitherT.leftT[Future, Payment](alreadyDone))
+        when(mockPaypalService.getCompletedPayment(executePaypalPaymentData.paymentData))
+          .thenReturn(paymentServiceResponse)
+
+        paypalBackend.executePayment(executePaypalPaymentData, clientBrowserInfo).futureRight mustBe
+          EnrichedPaypalPayment(paymentMock, None, None)
+        verifyNoInteractions(mockIdentityService, mockEmailService, mockAcquisitionsEventBusService)
+      }
+
       "return successful payment response even if identityService, " +
         "databaseService and emailService fail" in new PaypalBackendFixture {
           populatePaymentMock()

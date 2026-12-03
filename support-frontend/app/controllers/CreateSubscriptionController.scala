@@ -60,6 +60,7 @@ case class CreateSubscriptionResponse(
     userType: String,
     trackingUri: String,
     failureReason: Option[CheckoutFailureReason] = None,
+    transactionId: Option[String] = None,
 ) extends CreateResponse
 
 case class CreateStripeCheckoutSessionResponse(
@@ -367,6 +368,7 @@ class CreateSubscriptionController(
       userDetails.userDetails.userType,
       statusResponse.trackingUri,
       statusResponse.failureReason,
+      statusResponse.transactionId,
     )
   }
 
@@ -504,9 +506,14 @@ class CreateSubscriptionController(
       case Right(createSubscriptionResponse) =>
         logDetailedMessage("create succeeded")
         cookies(product, userEmail).map { cookies =>
-          Accepted(createSubscriptionResponse.asJson)
+          val response = Accepted(createSubscriptionResponse.asJson)
             .withCookies(cookies: _*)
             .discardingCookies(discardIncompleteCheckoutCookie)
+          createSubscriptionResponse match {
+            case subscription: CreateSubscriptionResponse =>
+              SupportWorkersStatus.rememberJob(response, subscription.trackingUri)
+            case _ => response
+          }
         }
     }
   }

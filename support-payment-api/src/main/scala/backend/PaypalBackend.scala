@@ -112,6 +112,13 @@ class PaypalBackend(
             EnrichedPaypalPayment(payment, Some(executePaymentData.email), identityUserDetails.map(_.userType))
           }
         }
+        .recoverWith {
+          case error if error.errorName.contains("PAYMENT_ALREADY_DONE") =>
+            // The original execution owns emails and acquisition tracking.
+            paypalService
+              .getCompletedPayment(executePaymentData.paymentData)
+              .map(payment => EnrichedPaypalPayment(payment, None, None))
+        }
     else
       EitherT.leftT(PaypalApiError.fromString("Invalid email address"))
   }
