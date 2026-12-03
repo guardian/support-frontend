@@ -78,6 +78,10 @@ describe('useDMCCLayout (Print & Digital)', () => {
 		${'GB'} | ${'SubscriptionCard'}          | ${'WeekendPlus'}   | ${false}              | ${false}
 		${'GB'} | ${'GuardianWeeklyDomestic'}    | ${'MonthlyPlus'}   | ${true}               | ${true}
 		${'GB'} | ${'GuardianWeeklyDomestic'}    | ${'MonthlyPlus'}   | ${false}              | ${false}
+		${'GB'} | ${'GuardianWeeklyDomestic'}    | ${'Monthly'}       | ${true}               | ${false}
+		${'GB'} | ${'HomeDelivery'}              | ${'Everyday'}      | ${true}               | ${false}
+		${'GB'} | ${'NationalDelivery'}          | ${'Everyday'}      | ${true}               | ${false}
+		${'GB'} | ${'SubscriptionCard'}          | ${'Everyday'}      | ${true}               | ${false}
 		${'GB'} | ${'GuardianWeeklyRestOfWorld'} | ${'QuarterlyPlus'} | ${true}               | ${false}
 		${'GB'} | ${'GuardianWeeklyRestOfWorld'} | ${'QuarterlyPlus'} | ${false}              | ${false}
 		${'US'} | ${'GuardianWeeklyRestOfWorld'} | ${'MonthlyPlus'}   | ${true}               | ${false}
