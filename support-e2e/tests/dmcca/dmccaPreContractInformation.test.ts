@@ -7,7 +7,6 @@ type Scenario = {
 	productKey: string;
 	ratePlan: string;
 	billingPeriod: string;
-	discountLabel: string;
 	checkoutPath: string;
 	checkoutLabel?: string;
 	deliveryPostcode?: string;
@@ -16,7 +15,7 @@ type Scenario = {
 	expectedCopyOrder?: string[];
 	unexpectedCopy?: string[];
 	expectedLink?: string;
-	discounted?: boolean;
+	discounted: boolean;
 	promoCode?: string;
 };
 
@@ -27,7 +26,7 @@ const scenarioTitle = (scenario: Scenario): string =>
 		scenario.productKey,
 		scenario.ratePlan,
 		scenario.billingPeriod,
-		scenario.discountLabel,
+		scenario.discounted ? 'discounted' : 'non-discounted',
 	].join(' - ');
 
 const productNames = {
@@ -109,14 +108,12 @@ const recurringScenario = (
 	discounted = false,
 	promoCode?: string,
 	extraCopy: string[] = [],
-	unexpectedCopy: string[] = discounted ? [] : ['first higher payment'],
 ): Scenario => ({
 	id,
 	productName: productNames[product],
 	productKey: product,
 	ratePlan,
 	billingPeriod: billingPeriod === 'annually' ? 'annual' : billingPeriod,
-	discountLabel: discounted ? 'discounted' : 'non-discounted',
 	checkoutPath: checkoutPath(product, ratePlan, promoCode),
 	expectedCopy: [
 		`Subscription auto-renews ${billingPeriod}.`,
@@ -132,7 +129,6 @@ const recurringScenario = (
 		'We may change the subscription price',
 		'For more important information about your subscription click here.',
 	],
-	unexpectedCopy,
 	expectedLink,
 	discounted,
 	promoCode,
@@ -155,7 +151,6 @@ const guardianWeeklyGiftScenario = (
 		ratePlan,
 		billingPeriod:
 			ratePlan === 'ThreeMonthGift' ? '3-month gift' : '1-year gift',
-		discountLabel: discounted ? 'discounted' : 'non-discounted',
 		checkoutPath: promoCode
 			? `/uk/subscribe/weekly/gift?${new URLSearchParams({ promoCode })}`
 			: '/uk/subscribe/weekly/gift',
@@ -188,7 +183,6 @@ const newspaperScenario = (
 		productKey: product,
 		ratePlan,
 		billingPeriod: 'monthly',
-		discountLabel: discounted ? 'discounted' : 'non-discounted',
 		checkoutPath: checkoutPath(product, ratePlan, promoCode),
 		observer: isObserver,
 		expectedCopy: isObserver
@@ -204,7 +198,6 @@ const newspaperScenario = (
 					'For more important information about your subscription click here.',
 					...(discounted ? ['then £'] : []),
 			  ],
-		unexpectedCopy: discounted ? [] : ['first higher payment'],
 		expectedCopyOrder: isObserver
 			? [
 					'Your Observer digital & print subscription renews automatically every month until you cancel.',
@@ -232,7 +225,7 @@ const scenarios: Scenario[] = [
 		productKey: 'OneTimeContribution',
 		ratePlan: 'OneTime',
 		billingPeriod: 'one-off',
-		discountLabel: 'non-discounted',
+		discounted: false,
 		checkoutPath: '/uk/one-time-checkout',
 		expectedCopy: [],
 		unexpectedCopy: [
@@ -247,7 +240,7 @@ const scenarios: Scenario[] = [
 		productKey: 'Contribution',
 		ratePlan: 'Monthly',
 		billingPeriod: 'monthly',
-		discountLabel: 'non-discounted',
+		discounted: false,
 		checkoutPath: checkoutPath('Contribution', 'Monthly'),
 		expectedCopy: ['This payment auto-renews monthly until you cancel.'],
 		unexpectedCopy: [
@@ -261,7 +254,7 @@ const scenarios: Scenario[] = [
 		productKey: 'Contribution',
 		ratePlan: 'Annual',
 		billingPeriod: 'annual',
-		discountLabel: 'non-discounted',
+		discounted: false,
 		checkoutPath: checkoutPath('Contribution', 'Annual'),
 		expectedCopy: ['This payment auto-renews every year until you cancel.'],
 		unexpectedCopy: [
@@ -308,20 +301,13 @@ const scenarios: Scenario[] = [
 		true,
 		'DIGIPLUS_ROUNDING',
 	),
-	{
-		...recurringScenario(
-			'C10-all-access-monthly',
-			'SupporterPlus',
-			'Monthly',
-			'monthly',
-			allAccessLink,
-			false,
-			undefined,
-			[],
-			[],
-		),
-		discountLabel: 'baseline (default offer may apply)',
-	},
+	recurringScenario(
+		'C10-all-access-monthly',
+		'SupporterPlus',
+		'Monthly',
+		'monthly',
+		allAccessLink,
+	),
 	recurringScenario(
 		'C11-all-access-monthly-discount',
 		'SupporterPlus',
@@ -353,7 +339,6 @@ const scenarios: Scenario[] = [
 		productKey: 'SupporterPlus',
 		ratePlan: 'OneYearStudent',
 		billingPeriod: 'annual (one-off)',
-		discountLabel: 'non-discounted',
 		checkoutPath: checkoutPath('SupporterPlus', 'OneYearStudent'),
 		expectedCopy: [
 			'This subscription does not auto-renew.',
@@ -386,20 +371,16 @@ const scenarios: Scenario[] = [
 		undefined,
 		['Your first payment will be taken on'],
 	),
-	{
-		...recurringScenario(
-			'C18-guardian-weekly-annual',
-			'GuardianWeeklyDomestic',
-			'AnnualPlus',
-			'annually',
-			guardianWeeklyLink,
-			false,
-			undefined,
-			['Your first payment will be taken on'],
-			[],
-		),
-		discountLabel: 'baseline (default offer may apply)',
-	},
+	recurringScenario(
+		'C18-guardian-weekly-annual',
+		'GuardianWeeklyDomestic',
+		'AnnualPlus',
+		'annually',
+		guardianWeeklyLink,
+		false,
+		undefined,
+		['Your first payment will be taken on'],
+	),
 	recurringScenario(
 		'C19-guardian-weekly-monthly-discount',
 		'GuardianWeeklyDomestic',
@@ -547,7 +528,7 @@ const enableDmccaLayout = async (context: BrowserContext) => {
 	});
 };
 
-test.describe('DMCCA checkout copy and layout on CODE', () => {
+test.describe('DMCCA', () => {
 	for (const scenario of scenarios) {
 		test(
 			scenarioTitle(scenario),
@@ -650,6 +631,21 @@ test.describe('DMCCA checkout copy and layout on CODE', () => {
 							text,
 							`${scenario.id} should show an original and discounted price on ${name}`,
 						).toMatch(/Was\s+£[\d,.]+\s*,\s*now\s+£[\d,.]+/i);
+					} else {
+						expect
+							.soft(
+								text,
+								`${scenario.id} should not show promotional renewal copy on ${name}`,
+							)
+							.not.toMatch(/first higher payment|then\s+£[\d,.]+/i);
+						if (scenario.ratePlan !== 'OneYearStudent') {
+							expect
+								.soft(
+									text,
+									`${scenario.id} should not show promotional pricing on ${name}`,
+								)
+								.not.toMatch(/was\s+£[\d,.]+\s*,?\s*now\s+£[\d,.]+/i);
+						}
 					}
 				}
 			},
@@ -657,7 +653,7 @@ test.describe('DMCCA checkout copy and layout on CODE', () => {
 	}
 });
 
-test.describe('DMCCA checkout state on CODE', () => {
+test.describe('DMCCA state', () => {
 	test('All-access digital - SupporterPlus - Monthly - monthly - discounted - copy remains consistent after refresh', async ({
 		context,
 		page,
@@ -696,6 +692,9 @@ test.describe('DMCCA checkout state on CODE', () => {
 			baseURL,
 			checkoutPath('SupporterPlus', 'Monthly'),
 		);
+		await expect(
+			page.getByRole('radio', { name: 'Credit/Debit card' }),
+		).toBeVisible();
 		const baselineCopy = await page.locator('body').innerText();
 
 		await setupPage(
@@ -724,7 +723,7 @@ const responsiveViewports = [
 	{ width: 1280, height: 800 },
 ];
 
-test.describe('DMCCA layout breakpoints on CODE', () => {
+test.describe('DMCCA layout', () => {
 	for (const scenarioId of responsiveScenarios) {
 		const scenario = scenarios.find(({ id }) => id === scenarioId);
 		if (!scenario) {
