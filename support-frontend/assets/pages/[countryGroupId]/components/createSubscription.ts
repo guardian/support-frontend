@@ -12,8 +12,7 @@ import type { UserType } from '../../../helpers/user/userType';
  * - The client then polls the tracking URI until the status is either 'success' or 'failure' or the maximum number of
  * retries is reached.
  *
- * Reaching the maximum number of retries is treated as a success, as we assume that the job has been delayed, but
- * will complete successfully in the future and if it doesn't, then the user will be emailed about the failure.
+ * If polling times out, the response stays pending and the thank-you page can continue checking for completion.
  */
 type Status = 'failure' | 'pending' | 'success';
 
@@ -22,12 +21,12 @@ type CreateSubscriptionResult = {
 	userType: UserType | undefined;
 	status: Status;
 	failureReason?: ErrorReason;
+	transactionId?: string | null;
+	trackingUri: string;
 };
 
 // The response returned from the server when we start the subscription creation process.
-type StartCreationProcessResponse = CreateSubscriptionResult & {
-	trackingUri: string;
-};
+type StartCreationProcessResponse = CreateSubscriptionResult;
 
 // The response returned from the server when we poll for the status of the subscription creation process.
 type CheckCreationStatusResponse = Omit<
@@ -72,6 +71,20 @@ const startSubscriptionCreation = async (
 	};
 };
 
+export function getSupportWorkersStatusPath(
+	trackingUri: string,
+): string | undefined {
+	try {
+		const url = new URL(trackingUri, window.location.origin);
+		return url.pathname === '/support-workers/status' &&
+			url.searchParams.has('jobId')
+			? `${url.pathname}${url.search}`
+			: undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 const setUpPolling = async (
 	startCreationResponse: StartCreationProcessResponse,
 ): Promise<CreateSubscriptionResult> => {
@@ -79,8 +92,12 @@ const setUpPolling = async (
 	if (status === 'success' || status === 'failure') {
 		return startCreationResponse;
 	}
+	const statusPath = getSupportWorkersStatusPath(trackingUri);
+	if (!statusPath) {
+		throw new Error('Invalid support workers status URL');
+	}
 	const getCurrentStatus = () =>
-		fetch(trackingUri, {
+		fetch(statusPath, {
 			headers: {
 				'Content-Type': 'application/json',
 			},
@@ -92,6 +109,7 @@ const setUpPolling = async (
 	return {
 		userType,
 		...finalResponse,
+		trackingUri,
 	};
 };
 

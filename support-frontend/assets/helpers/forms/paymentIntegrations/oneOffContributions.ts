@@ -46,8 +46,8 @@ type PaymentApiResponse<E, A> =
 // The user should be redirected to the approvalUrl so that they can authorize the payment.
 // https://github.com/guardian/payment-api/blob/master/src/main/scala/model/paypal/PaypalPaymentSuccess.scala
 type CreatePayPalPaymentSuccess = {
-	// For brevity, unneeded fields are omitted
-	approvalUrl: string; // paymentId: string,
+	approvalUrl: string;
+	paymentId: string;
 };
 
 // Models a failure to create a PayPal payment.
@@ -135,7 +135,7 @@ type CreatePaypalPaymentData = {
 
 type CreateIntentResponse = {
 	type: string;
-	data: { clientSecret: string };
+	data: { clientSecret: string; paymentIntentId?: string };
 };
 
 // ----- Functions ----- //
@@ -166,6 +166,7 @@ const successResponseSchema = z.object({
 	type: z.literal('success'),
 	data: z.object({
 		userType: userTypeSchema.nullish(),
+		transactionId: z.string().nullish(),
 	}),
 });
 const responseSchema = z.discriminatedUnion('type', [
@@ -194,6 +195,7 @@ function paymentResultFromObject(
 		...PaymentSuccess,
 		// The server may return null for userType, coalesce to undefined
 		userType: response.data.userType ?? undefined,
+		transactionId: response.data.transactionId ?? undefined,
 	});
 }
 
@@ -255,7 +257,10 @@ const processStripePaymentIntentRequest = (
 // Create a Stripe Payment Intent Request for Paypal
 const processStripePaymentIntentRequestForPaypal = (
 	data: CreateStripePaymentIntentRequest,
-	handleStripePaypal: (clientSecret: string) => Promise<PaymentIntentResult>,
+	handleStripePaypal: (
+		clientSecret: string,
+		paymentIntentId?: string,
+	) => Promise<PaymentIntentResult>,
 ): Promise<PaymentResult> =>
 	handleOneOffExecution(
 		postToPaymentApi(data, '/contribute/one-off/stripe/create-payment').then(
@@ -267,6 +272,7 @@ const processStripePaymentIntentRequestForPaypal = (
 						// Calling handleStripePaypal should trigger a redirect to Paypal confirmation page
 						const { error } = await handleStripePaypal(
 							_createIntentResponse.data.clientSecret,
+							_createIntentResponse.data.paymentIntentId,
 						);
 
 						// If we reach here, the redirect didn't happen — which means it failed
@@ -305,6 +311,7 @@ function createPayPalPaymentResponseFromObject(
 				type: 'success',
 				data: {
 					approvalUrl: payPalPaymentSuccess.approvalUrl,
+					paymentId: payPalPaymentSuccess.paymentId,
 				},
 			};
 		}

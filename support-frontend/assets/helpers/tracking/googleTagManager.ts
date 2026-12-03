@@ -1,11 +1,6 @@
 import type { CurrencyCode } from '@modules/internationalisation/currency';
-import type { BillingPeriod } from '@modules/product/billingPeriod';
-import { v4 as uuidv4 } from 'uuid';
-import * as z from 'zod/mini';
 import type { ContributionType } from 'helpers/contributions';
 import type { ActiveProductKey } from 'helpers/productCatalog';
-import type { SubscriptionProduct } from 'helpers/productPrice/subscriptions';
-import { getSession, setSession } from 'helpers/storage/storage';
 import { getQueryParameter } from 'helpers/urls/url';
 import type { PaymentMethod } from '../forms/paymentMethods';
 import { DirectDebit, PayPal } from '../forms/paymentMethods';
@@ -14,22 +9,14 @@ import { onConsentChangeEvent } from './thirdPartyTrackingConsent';
 // ----- Types ----- //
 type EventType = 'DataLayerReady' | 'SuccessfulConversion';
 
-type ConversionData = ContributionConversionData | SubscriptionConversionData;
-
-type ContributionConversionData = {
+type ConversionData = {
 	value: number;
 	currency: CurrencyCode;
 	paymentMethod: PaymentMethod;
 	contributionType: ContributionType;
 	productType: ActiveProductKey;
-};
-
-type SubscriptionConversionData = {
-	value: number;
-	currency: CurrencyCode;
-	paymentMethod: PaymentMethod;
-	billingPeriod: BillingPeriod;
-	productType: SubscriptionProduct;
+	googleAdsConversionSource: 'gtm' | 'mparticle';
+	orderId?: string | (() => string);
 };
 
 // these values match the keys used by @guardian/consent-management-platform
@@ -64,20 +51,10 @@ let scriptAdded = false;
 let scriptReady = false;
 // We store tracking events in these queues when userConsentsToGTM is false
 const googleTagManagerDataQueue: Array<() => void> = [];
+const sentOrders = new Set<string>();
 const googleAnalyticsEventQueue: Array<() => void> = [];
 
 // ----- Functions ----- //
-function getOrderId() {
-	let orderId = getSession('orderId', z.string());
-
-	if (orderId === null) {
-		orderId = uuidv4();
-		setSession('orderId', orderId);
-	}
-
-	return orderId;
-}
-
 function ophanPaymentMethod(paymentMethod: PaymentMethod | null | undefined) {
 	switch (paymentMethod) {
 		case DirectDebit:
@@ -118,12 +95,6 @@ function getData(
 	const commonData = {
 		event,
 		/**
-		 * orderId anonymously identifies this user in this session.
-		 * We need this to prevent page refreshes on conversion pages being
-		 * treated as new conversions
-		 * */
-		orderId: getOrderId(),
-		/**
 		 * getData is only executed via runWithConsentCheck when user has
 		 * Opted In to tracking, so we can hardcode thirdPartyTrackingConsent
 		 * to "OptedIn".
@@ -139,6 +110,9 @@ function getData(
 		return {
 			...commonData,
 			...conversionData,
+			...(typeof conversionData.orderId === 'function' && {
+				orderId: conversionData.orderId(),
+			}),
 		};
 	}
 
@@ -148,7 +122,16 @@ function getData(
 function sendData(event: EventType, conversionData?: ConversionData) {
 	const pushDataToGTM = () => {
 		const dataToPush = getData(event, conversionData);
-		push(dataToPush);
+		const orderId = dataToPush.orderId;
+		if (event === 'SuccessfulConversion' && typeof orderId === 'string') {
+			if (sentOrders.has(orderId)) {
+				return;
+			}
+			push(dataToPush);
+			sentOrders.add(orderId);
+		} else {
+			push(dataToPush);
+		}
 	};
 
 	/**
@@ -163,6 +146,9 @@ function sendData(event: EventType, conversionData?: ConversionData) {
 }
 
 function processQueues() {
+	if (!userConsentsToGTM || !scriptReady) {
+		return;
+	}
 	while (googleAnalyticsEventQueue.length > 0) {
 		const queuedEvent = googleAnalyticsEventQueue.shift();
 		queuedEvent?.();
@@ -258,13 +244,17 @@ function successfulContributionConversion(
 	sourceCurrency: CurrencyCode,
 	paymentMethod: PaymentMethod,
 	productKey: ActiveProductKey,
+	googleAdsConversionSource: 'gtm' | 'mparticle' = 'gtm',
+	orderId?: string | (() => string),
 ): void {
-	const contributionConversionData: ContributionConversionData = {
+	const contributionConversionData: ConversionData = {
 		value: amount,
 		currency: sourceCurrency,
 		paymentMethod,
 		contributionType,
 		productType: productKey,
+		googleAdsConversionSource,
+		...(orderId ? { orderId } : {}),
 	};
 
 	sendData('SuccessfulConversion', contributionConversionData);

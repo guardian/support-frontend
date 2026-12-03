@@ -3,7 +3,7 @@ package services
 import com.paypal.api.payments.{Transaction, _}
 import conf.PaypalConfig
 import model.{Currency, PaypalThreadPool}
-import model.paypal.{CreatePaypalPaymentData, PaypalApiError, PaypalMode}
+import model.paypal.{CreatePaypalPaymentData, ExecutePaymentData, PaypalApiError, PaypalMode}
 import org.mockito.Mockito._
 import org.scalatest.PrivateMethodTester._
 import org.scalatest.concurrent.ScalaFutures
@@ -95,6 +95,23 @@ class PaypalServiceSpec extends AnyFlatSpec with Matchers with MockitoSugar with
     when(capture.getState).thenReturn("PAYMENT_NOT_APPROVED")
     val validateResult = paypalService invokePrivate validateCapture(capture)
     validateResult.isRight mustBe (false)
+  }
+
+  it should "require a completed sale for the matching payment and payer when recovering a return" in {
+    val sale = new Sale().setState("completed")
+    val transaction = new Transaction()
+    transaction.setRelatedResources(List(new RelatedResources().setSale(sale)).asJava)
+    val payment = new Payment()
+      .setId("PAY-123")
+      .setState("approved")
+      .setPayer(new Payer().setPayerInfo(new PayerInfo().setPayerId("PAYER-123")))
+      .setTransactions(List(transaction).asJava)
+    val attempt = ExecutePaymentData("PAY-123", "PAYER-123")
+    PaypalService.verifyCompletedPayment(payment, attempt) mustBe Right(payment)
+    PaypalService.verifyCompletedPayment(payment, attempt.copy(payerId = "other")).isLeft mustBe true
+    PaypalService.verifyCompletedPayment(payment, attempt.copy(paymentId = "other")).isLeft mustBe true
+    sale.setState("pending")
+    PaypalService.verifyCompletedPayment(payment, attempt).isLeft mustBe true
   }
 
   it should "return success if the payment status is approved" in new PaypalServiceTestFixture {

@@ -112,7 +112,11 @@ import {
 } from '../../../helpers/storage/abandonedBasketCookies';
 import { getSupportRegionIdConfig } from '../../supportRegionConfig';
 import { PersonalEmailFields } from '../checkout/components/PersonalEmailFields';
-import { setThankYouOrder } from '../checkout/helpers/sessionStorage';
+import {
+	clearThankYouOrder,
+	newOrderReference,
+	setThankYouOrder,
+} from '../checkout/helpers/sessionStorage';
 import getConsentValue from '../helpers/getConsentValue';
 import { maybeArrayWrap } from '../helpers/maybeArrayWrap';
 import {
@@ -562,6 +566,7 @@ export function OneTimeCheckoutComponent({
 				}
 			}
 			setIsProcessingPayment(true);
+			clearThankYouOrder();
 
 			let paymentResult: PaymentResult | undefined;
 			if (paymentMethod === 'PayPal') {
@@ -651,7 +656,17 @@ export function OneTimeCheckoutComponent({
 
 				const handlePaypal = (
 					clientSecret: string,
+					paymentReference?: string,
 				): Promise<{ error: StripeError }> => {
+					setThankYouOrder({
+						firstName: '',
+						email,
+						paymentMethod,
+						paymentReference,
+						status: 'pending',
+						supportRegionId,
+						finalAmount,
+					});
 					trackComponentLoad('stripe-Paypal');
 					return stripe.confirmPayment({
 						elements,
@@ -728,12 +743,6 @@ export function OneTimeCheckoutComponent({
 							'acquisition_data',
 							encodeURIComponent(JSON.stringify(stripeData.acquisitionData)),
 						);
-						setThankYouOrder({
-							firstName: '',
-							email: email,
-							paymentMethod: paymentMethod,
-							status: 'success', // retry pending mechanism not applied to one-time payments
-						});
 
 						// If we successfully create a Payment Intent then this call will redirect to the paypal confirmation page.
 						// In this case paymentResult will not be set and it will not continue past this point.
@@ -751,13 +760,15 @@ export function OneTimeCheckoutComponent({
 			}
 
 			if (paymentResult) {
-				setThankYouOrder({
-					firstName: '',
-					email: email,
-					paymentMethod: paymentMethod,
-					status: 'success', // retry pending mechanism not applied to one-time payments
-				});
 				const thankYouUrlSearchParams = new URLSearchParams();
+				const checkoutReference =
+					paymentResult.type === 'stripe' &&
+					paymentResult.result.paymentStatus === 'success'
+						? newOrderReference()
+						: undefined;
+				if (checkoutReference) {
+					thankYouUrlSearchParams.set('checkoutReference', checkoutReference);
+				}
 				thankYouUrlSearchParams.set('contribution', finalAmount.toString());
 				paymentResult.type === 'stripe' &&
 					paymentResult.result.userType &&
@@ -771,8 +782,31 @@ export function OneTimeCheckoutComponent({
 					thankYouUrlSearchParams,
 				);
 				if (nextStepRoute) {
+					setThankYouOrder({
+						...(paymentResult.type === 'stripe' && {
+							checkoutReference,
+							productKey: 'Contribution',
+							ratePlanKey: 'OneTime',
+						}),
+						paymentReference:
+							paymentResult.type === 'paypal' &&
+							paymentResult.result.type === 'success'
+								? paymentResult.result.data.paymentId
+								: undefined,
+						transactionId:
+							paymentResult.type === 'stripe'
+								? paymentResult.result.transactionId ?? undefined
+								: undefined,
+						firstName: '',
+						email,
+						paymentMethod,
+						status: paymentResult.type === 'paypal' ? 'pending' : 'success',
+						supportRegionId,
+						finalAmount,
+					});
 					window.location.href = nextStepRoute;
 				} else {
+					clearThankYouOrder();
 					setErrorMessage('Sorry, something went wrong.');
 					if (
 						paymentResult.type === 'stripe' &&
