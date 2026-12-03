@@ -14,10 +14,7 @@ import {
 	getLongMonth,
 } from 'helpers/utilities/dateFormatting';
 import { textLink } from 'helpers/utilities/textLink';
-import {
-	addDays,
-	getProductFirstDeliveryDate,
-} from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
+import { getProductFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
 import {
 	getBillingPeriodNoun,
 	getNumberOfMonthsInPeriod,
@@ -36,12 +33,10 @@ export const getFirstPaymentDate = (
 	productKey: ActiveProductKey,
 	paperProductOptions?: ActivePaperProductOptions,
 ): Date => {
-	// current PaymentTsAndCs.getProductFirstDeliveryDate implies
 	// paper and weekly are in line with first delivery
-	// digitalSubscriptions + GuardianAdLite 15day from today
-	// remaining products are assumed to be from today
-	if (productKey === 'DigitalSubscription') {
-		return addDays(new Date(), 15);
+	// all digital subscriptions (including GuardianAdLite) start from today
+	if (productKey === 'GuardianAdLite') {
+		return new Date();
 	} else {
 		return (
 			getProductFirstDeliveryDate(productKey, paperProductOptions) ?? new Date()

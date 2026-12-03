@@ -342,9 +342,7 @@ describe('getRenewalTermPolicyCopy', () => {
 	describe('getPromotionExpiryDate', () => {
 		const startDate = dayjs('2026-12-01');
 		const sixMonths = formatExpiry('2027-06-01');
-		const sixMonthsPlus15days = formatExpiry('2027-06-16');
 		const oneYear = formatExpiry('2027-12-01');
-		const oneYearPlus15days = formatExpiry('2027-12-16');
 		const weeklySixMonths = formatExpiry('2027-06-11');
 		const weeklyAnnual = formatExpiry('2027-12-11');
 		const homeDeliveryMon = formatExpiry('2027-06-04');
@@ -362,11 +360,11 @@ describe('getRenewalTermPolicyCopy', () => {
 			jest.useRealTimers();
 		});
 		it.each([
-			['GuardianAdLite', 'Monthly', sixMonthsPlus15days],
+			['GuardianAdLite', 'Monthly', sixMonths],
 			['SupporterPlus', 'Monthly', sixMonths],
 			['SupporterPlus', 'Annual', oneYear],
-			['DigitalSubscription', 'Monthly', sixMonthsPlus15days],
-			['DigitalSubscription', 'Annual', oneYearPlus15days],
+			['DigitalSubscription', 'Monthly', sixMonths],
+			['DigitalSubscription', 'Annual', oneYear],
 			['GuardianWeeklyDomestic', 'MonthlyPlus', weeklySixMonths],
 			['GuardianWeeklyDomestic', 'QuarterlyPlus', weeklySixMonths],
 			['GuardianWeeklyDomestic', 'AnnualPlus', weeklyAnnual],
