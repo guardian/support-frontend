@@ -22,7 +22,7 @@ export const getTestPricesAndPromotion = (
 	return { fullPrice, discountedPrice, promotion };
 };
 
-export const getTestDiscountPrice = (
+const getTestDiscountPrice = (
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
 ) => {
@@ -58,7 +58,21 @@ const fullPrices: Partial<
 		OneYearGift: 158.4,
 		ThreeMonthGift: 49.5,
 	},
+	GuardianWeeklyRestOfWorld: {
+		MonthlyPlus: 19,
+		QuarterlyPlus: 57,
+		AnnualPlus: 228,
+		OneYearGift: 158.4,
+		ThreeMonthGift: 49.5,
+	},
 	HomeDelivery: {
+		EverydayPlus: 88.99,
+		SixdayPlus: 77.99,
+		WeekendPlus: 36.99,
+		SaturdayPlus: 21.99,
+		Sunday: 23,
+	},
+	NationalDelivery: {
 		EverydayPlus: 88.99,
 		SixdayPlus: 77.99,
 		WeekendPlus: 36.99,
@@ -152,6 +166,10 @@ const promotions: Partial<
 		Partial<Record<ActiveRatePlanKey, PromoWithCatalogInformation>>
 	>
 > = {
+	Contribution: {
+		Monthly: promoCatalogDigitalMonthly,
+		Annual: promoCatalogDigitalAnnual,
+	},
 	GuardianAdLite: { Monthly: promoCatalogDigitalMonthly },
 	SupporterPlus: {
 		Monthly: promoCatalogDigitalMonthly,
@@ -165,8 +183,24 @@ const promotions: Partial<
 		MonthlyPlus: promoCatalogPrintMonthly,
 		QuarterlyPlus: promoCatalogWeeklyQuarterly,
 		AnnualPlus: promoCatalogWeeklyAnnual,
+		ThreeMonthGift: promoCatalogWeeklyQuarterly,
+		OneYearGift: promoCatalogWeeklyAnnual,
+	},
+	GuardianWeeklyRestOfWorld: {
+		MonthlyPlus: promoCatalogPrintMonthly,
+		QuarterlyPlus: promoCatalogWeeklyQuarterly,
+		AnnualPlus: promoCatalogWeeklyAnnual,
+		ThreeMonthGift: promoCatalogWeeklyQuarterly,
+		OneYearGift: promoCatalogWeeklyAnnual,
 	},
 	HomeDelivery: {
+		EverydayPlus: promoCatalogPrintMonthly,
+		SixdayPlus: promoCatalogPrintMonthly,
+		WeekendPlus: promoCatalogPrintMonthly,
+		SaturdayPlus: promoCatalogPrintMonthly,
+		Sunday: promoCatalogPrintMonthly,
+	},
+	NationalDelivery: {
 		EverydayPlus: promoCatalogPrintMonthly,
 		SixdayPlus: promoCatalogPrintMonthly,
 		WeekendPlus: promoCatalogPrintMonthly,

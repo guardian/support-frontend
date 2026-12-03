@@ -21,8 +21,8 @@ export function PriceRisePolicy({
 	}
 	return (
 		<p>
-			We may increase the price of your subscription in the future. If this
-			happens, we'll email you at least 30 days before it takes effect.
+			We may change the subscription price in the future by giving 30 days'{' '}
+			notice. Changes will apply from the next billing period.
 		</p>
 	);
 }
