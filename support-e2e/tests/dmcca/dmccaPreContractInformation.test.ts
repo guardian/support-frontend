@@ -3,16 +3,38 @@ import { setupPage } from '../utils/page';
 
 type Scenario = {
 	id: string;
+	productName: string;
+	productKey: string;
+	ratePlan: string;
+	billingPeriod: string;
+	discountLabel: string;
 	checkoutPath: string;
 	checkoutLabel?: string;
 	deliveryPostcode?: string;
+	observer?: boolean;
 	expectedCopy: string[];
 	expectedCopyOrder?: string[];
 	unexpectedCopy?: string[];
 	expectedLink?: string;
 	discounted?: boolean;
-	discountUnavailableReason?: string;
 	promoCode?: string;
+};
+
+const scenarioTitle = (scenario: Scenario): string =>
+	[
+		scenario.id.split('-')[0],
+		scenario.productName,
+		scenario.productKey,
+		scenario.ratePlan,
+		scenario.billingPeriod,
+		scenario.discountLabel,
+	].join(' - ');
+
+const productNames = {
+	GuardianAdLite: 'Guardian Ad-Lite',
+	DigitalSubscription: 'Digital Plus',
+	SupporterPlus: 'All-access digital',
+	GuardianWeeklyDomestic: 'Guardian Weekly - UK delivery',
 };
 
 const checkoutPath = (
@@ -44,9 +66,24 @@ const setupScenario = async (
 	baseURL: string | undefined,
 	scenario: Scenario,
 ) => {
-	await setupPage(page, context, baseURL, scenario.checkoutPath);
+	const checkoutBaseURL = new URL(baseURL ?? 'https://support.theguardian.com');
+	if (scenario.observer) {
+		if (!checkoutBaseURL.hostname.startsWith('support.')) {
+			throw new Error(
+				`Unexpected support hostname: ${checkoutBaseURL.hostname}`,
+			);
+		}
+		checkoutBaseURL.hostname = checkoutBaseURL.hostname.replace(
+			/^support\./,
+			'observer.',
+		);
+	}
+	await setupPage(page, context, checkoutBaseURL.origin, scenario.checkoutPath);
 	if (scenario.checkoutLabel) {
 		await page.getByLabel(scenario.checkoutLabel, { exact: true }).click();
+	}
+	if (scenario.observer) {
+		expect(new URL(page.url()).origin).toBe(checkoutBaseURL.origin);
 	}
 	if (scenario.deliveryPostcode) {
 		await page.locator('#delivery-postcode').fill(scenario.deliveryPostcode);
@@ -65,7 +102,7 @@ const setupScenario = async (
 
 const recurringScenario = (
 	id: string,
-	product: string,
+	product: keyof typeof productNames,
 	ratePlan: string,
 	billingPeriod: 'monthly' | 'quarterly' | 'annually',
 	expectedLink: string,
@@ -75,6 +112,11 @@ const recurringScenario = (
 	unexpectedCopy: string[] = discounted ? [] : ['first higher payment'],
 ): Scenario => ({
 	id,
+	productName: productNames[product],
+	productKey: product,
+	ratePlan,
+	billingPeriod: billingPeriod === 'annually' ? 'annual' : billingPeriod,
+	discountLabel: discounted ? 'discounted' : 'non-discounted',
 	checkoutPath: checkoutPath(product, ratePlan, promoCode),
 	expectedCopy: [
 		`Subscription auto-renews ${billingPeriod}.`,
@@ -99,6 +141,7 @@ const recurringScenario = (
 const guardianWeeklyGiftScenario = (
 	id: string,
 	ratePlan: string,
+	discounted = false,
 	promoCode?: string,
 ): Scenario => {
 	const checkoutLabel =
@@ -107,10 +150,17 @@ const guardianWeeklyGiftScenario = (
 			: '12 months- Subscribe now';
 	return {
 		id,
+		productName: 'Guardian Weekly gift - UK delivery',
+		productKey: 'GuardianWeeklyDomestic',
+		ratePlan,
+		billingPeriod:
+			ratePlan === 'ThreeMonthGift' ? '3-month gift' : '1-year gift',
+		discountLabel: discounted ? 'discounted' : 'non-discounted',
 		checkoutPath: promoCode
 			? `/uk/subscribe/weekly/gift?${new URLSearchParams({ promoCode })}`
 			: '/uk/subscribe/weekly/gift',
 		checkoutLabel,
+		discounted,
 		promoCode,
 		expectedCopy: [
 			'This subscription does not auto-renew.',
@@ -130,12 +180,22 @@ const newspaperScenario = (
 	const isObserver = /^C4[4-7]-/.test(id);
 	return {
 		id,
+		productName: isObserver
+			? 'Observer'
+			: id.startsWith('C4')
+			? 'Newspaper - national delivery'
+			: 'Newspaper',
+		productKey: product,
+		ratePlan,
+		billingPeriod: 'monthly',
+		discountLabel: discounted ? 'discounted' : 'non-discounted',
 		checkoutPath: checkoutPath(product, ratePlan, promoCode),
+		observer: isObserver,
 		expectedCopy: isObserver
 			? [
 					'Your Observer digital & print subscription renews automatically every month until you cancel.',
-					'You can cancel for a full refund within 14 days',
 					'We may increase the price in future.',
+					'You can cancel for a full refund within 14 days',
 			  ]
 			: [
 					'Subscription auto-renews monthly.',
@@ -148,8 +208,8 @@ const newspaperScenario = (
 		expectedCopyOrder: isObserver
 			? [
 					'Your Observer digital & print subscription renews automatically every month until you cancel.',
-					'You can cancel for a full refund within 14 days',
 					'We may increase the price in future.',
+					'You can cancel for a full refund within 14 days',
 			  ]
 			: [
 					'Subscription auto-renews monthly.',
@@ -168,6 +228,11 @@ const newspaperScenario = (
 const scenarios: Scenario[] = [
 	{
 		id: 'C01-one-off-contribution',
+		productName: 'One-off contribution',
+		productKey: 'OneTimeContribution',
+		ratePlan: 'OneTime',
+		billingPeriod: 'one-off',
+		discountLabel: 'non-discounted',
 		checkoutPath: '/uk/one-time-checkout',
 		expectedCopy: [],
 		unexpectedCopy: [
@@ -178,6 +243,11 @@ const scenarios: Scenario[] = [
 	},
 	{
 		id: 'C02-recurring-contribution-monthly',
+		productName: 'Recurring contribution',
+		productKey: 'Contribution',
+		ratePlan: 'Monthly',
+		billingPeriod: 'monthly',
+		discountLabel: 'non-discounted',
 		checkoutPath: checkoutPath('Contribution', 'Monthly'),
 		expectedCopy: ['This payment auto-renews monthly until you cancel.'],
 		unexpectedCopy: [
@@ -187,6 +257,11 @@ const scenarios: Scenario[] = [
 	},
 	{
 		id: 'C03-recurring-contribution-annual',
+		productName: 'Recurring contribution',
+		productKey: 'Contribution',
+		ratePlan: 'Annual',
+		billingPeriod: 'annual',
+		discountLabel: 'non-discounted',
 		checkoutPath: checkoutPath('Contribution', 'Annual'),
 		expectedCopy: ['This payment auto-renews every year until you cancel.'],
 		unexpectedCopy: [
@@ -233,17 +308,20 @@ const scenarios: Scenario[] = [
 		true,
 		'DIGIPLUS_ROUNDING',
 	),
-	recurringScenario(
-		'C10-all-access-monthly',
-		'SupporterPlus',
-		'Monthly',
-		'monthly',
-		allAccessLink,
-		false,
-		undefined,
-		[],
-		[],
-	),
+	{
+		...recurringScenario(
+			'C10-all-access-monthly',
+			'SupporterPlus',
+			'Monthly',
+			'monthly',
+			allAccessLink,
+			false,
+			undefined,
+			[],
+			[],
+		),
+		discountLabel: 'baseline (default offer may apply)',
+	},
 	recurringScenario(
 		'C11-all-access-monthly-discount',
 		'SupporterPlus',
@@ -271,6 +349,11 @@ const scenarios: Scenario[] = [
 	),
 	{
 		id: 'C14-all-access-student-one-off',
+		productName: 'All-access digital - student',
+		productKey: 'SupporterPlus',
+		ratePlan: 'OneYearStudent',
+		billingPeriod: 'annual (one-off)',
+		discountLabel: 'non-discounted',
 		checkoutPath: checkoutPath('SupporterPlus', 'OneYearStudent'),
 		expectedCopy: [
 			'This subscription does not auto-renew.',
@@ -303,17 +386,20 @@ const scenarios: Scenario[] = [
 		undefined,
 		['Your first payment will be taken on'],
 	),
-	recurringScenario(
-		'C18-guardian-weekly-annual',
-		'GuardianWeeklyDomestic',
-		'AnnualPlus',
-		'annually',
-		guardianWeeklyLink,
-		false,
-		undefined,
-		['Your first payment will be taken on'],
-		[],
-	),
+	{
+		...recurringScenario(
+			'C18-guardian-weekly-annual',
+			'GuardianWeeklyDomestic',
+			'AnnualPlus',
+			'annually',
+			guardianWeeklyLink,
+			false,
+			undefined,
+			['Your first payment will be taken on'],
+			[],
+		),
+		discountLabel: 'baseline (default offer may apply)',
+	},
 	recurringScenario(
 		'C19-guardian-weekly-monthly-discount',
 		'GuardianWeeklyDomestic',
@@ -348,14 +434,12 @@ const scenarios: Scenario[] = [
 		'C28-guardian-weekly-three-month-gift',
 		'ThreeMonthGift',
 	),
-	{
-		...guardianWeeklyGiftScenario(
-			'C29-guardian-weekly-three-month-gift-discount',
-			'ThreeMonthGift',
-		),
-		discountUnavailableReason:
-			'No active UK CODE promotion matches GuardianWeeklyDomestic ThreeMonthGift',
-	},
+	guardianWeeklyGiftScenario(
+		'C29-guardian-weekly-three-month-gift-discount',
+		'ThreeMonthGift',
+		true,
+		'DMCCA_GW_3M_GIFT',
+	),
 	guardianWeeklyGiftScenario(
 		'C30-guardian-weekly-one-year-gift',
 		'OneYearGift',
@@ -363,6 +447,7 @@ const scenarios: Scenario[] = [
 	guardianWeeklyGiftScenario(
 		'C31-guardian-weekly-one-year-gift-discount',
 		'OneYearGift',
+		true,
 		'GW26GIFT1Y',
 	),
 	newspaperScenario(
@@ -371,16 +456,13 @@ const scenarios: Scenario[] = [
 		'SixdayPlus',
 		false,
 	),
-	{
-		...newspaperScenario(
-			'C37-newspaper-subscription-card-every-day-discount',
-			'SubscriptionCard',
-			'EverydayPlus',
-			true,
-		),
-		discountUnavailableReason:
-			'No active UK CODE promotion matches SubscriptionCard EverydayPlus',
-	},
+	newspaperScenario(
+		'C37-newspaper-subscription-card-every-day-discount',
+		'SubscriptionCard',
+		'EverydayPlus',
+		true,
+		'DMCCA_CARD_EVERYDAY',
+	),
 	newspaperScenario(
 		'C38-newspaper-home-delivery-weekend',
 		'HomeDelivery',
@@ -467,120 +549,116 @@ const enableDmccaLayout = async (context: BrowserContext) => {
 
 test.describe('DMCCA checkout copy and layout on CODE', () => {
 	for (const scenario of scenarios) {
-		test(`${scenario.id}`, async ({ context, page, baseURL }, testInfo) => {
-			if (scenario.discountUnavailableReason) {
-				testInfo.annotations.push({
-					type: 'note',
-					description: `Discount assertions omitted: ${scenario.discountUnavailableReason}`,
-				});
-			}
-			await enableDmccaLayout(context);
+		test(
+			scenarioTitle(scenario),
+			async ({ context, page, baseURL }, testInfo) => {
+				await enableDmccaLayout(context);
 
-			const copyByViewport: Array<{ name: string; text: string }> = [];
+				const copyByViewport: Array<{ name: string; text: string }> = [];
 
-			for (const viewport of viewports) {
-				await page.setViewportSize({
-					width: viewport.width,
-					height: viewport.height,
-				});
-				await setupScenario(page, context, baseURL, scenario);
-				if (scenario.promoCode) {
-					expect(new URL(page.url()).searchParams.get('promoCode')).toBe(
-						scenario.promoCode,
-					);
-				}
-				await expect(
-					page.getByRole('radio', { name: 'Credit/Debit card' }),
-				).toBeVisible();
-
-				const text = await page.locator('body').innerText();
-				if (scenario.discounted && !scenario.discountUnavailableReason) {
-					expect
-						.soft(
-							text,
-							`${scenario.id} should not show a zero promotional price on ${viewport.name}`,
-						)
-						.not.toMatch(/£0(?:\/(?:month|quarter|year))/i);
-				}
-				copyByViewport.push({ name: viewport.name, text });
-				expect(
-					await page.evaluate(() => document.documentElement.scrollWidth),
-					`${scenario.id} should not overflow horizontally on ${viewport.name}`,
-				).toBeLessThanOrEqual(viewport.width);
-
-				await testInfo.attach(`${scenario.id}-${viewport.name}`, {
-					body: await page.screenshot({ fullPage: true }),
-					contentType: 'image/png',
-				});
-
-				if (scenario.expectedLink) {
-					await expect
-						.soft(
-							page.locator(`a[href="${scenario.expectedLink}"]`),
-							`${scenario.id} should render the expected link on ${viewport.name}`,
-						)
-						.toBeVisible();
-					await expect
-						.soft(
-							page.locator(`a[href="${scenario.expectedLink}"]`),
-							`${scenario.id} link should have an accessible name on ${viewport.name}`,
-						)
-						.toHaveAccessibleName(/.+/);
-				}
-			}
-
-			expect(
-				await page.evaluate(() => ({
-					digital: window.localStorage.getItem('enableDMCCLayoutDigital'),
-					print: window.localStorage.getItem('enableDMCCLayoutPrint'),
-				})),
-			).toEqual({
-				digital: JSON.stringify({ value: 'On' }),
-				print: JSON.stringify({ value: 'On' }),
-			});
-
-			for (const { name, text } of copyByViewport) {
-				for (const expected of scenario.expectedCopy) {
-					if (scenario.discountUnavailableReason && expected === 'then £') {
-						continue;
+				for (const viewport of viewports) {
+					await page.setViewportSize({
+						width: viewport.width,
+						height: viewport.height,
+					});
+					await setupScenario(page, context, baseURL, scenario);
+					if (scenario.promoCode) {
+						expect(new URL(page.url()).searchParams.get('promoCode')).toBe(
+							scenario.promoCode,
+						);
 					}
+					await expect(
+						page.getByRole('radio', { name: 'Credit/Debit card' }),
+					).toBeVisible();
+
+					const text = await page.locator('body').innerText();
+					if (scenario.discounted) {
+						expect
+							.soft(
+								text,
+								`${scenario.id} should not show a zero promotional price on ${viewport.name}`,
+							)
+							.not.toMatch(/£0(?:\/(?:month|quarter|year))/i);
+					}
+					copyByViewport.push({ name: viewport.name, text });
 					expect(
-						text,
-						`${scenario.id} should render "${expected}" on ${name}`,
-					).toContain(expected);
+						await page.evaluate(() => document.documentElement.scrollWidth),
+						`${scenario.id} should not overflow horizontally on ${viewport.name}`,
+					).toBeLessThanOrEqual(viewport.width);
+
+					await testInfo.attach(`${scenario.id}-${viewport.name}`, {
+						body: await page.screenshot({ fullPage: true }),
+						contentType: 'image/png',
+					});
+
+					if (scenario.expectedLink) {
+						await expect
+							.soft(
+								page.locator(`a[href="${scenario.expectedLink}"]`),
+								`${scenario.id} should render the expected link on ${viewport.name}`,
+							)
+							.toBeVisible();
+						await expect
+							.soft(
+								page.locator(`a[href="${scenario.expectedLink}"]`),
+								`${scenario.id} link should have an accessible name on ${viewport.name}`,
+							)
+							.toHaveAccessibleName(/.+/);
+					}
 				}
 
-				for (const unexpected of scenario.unexpectedCopy ?? []) {
-					expect(
-						text,
-						`${scenario.id} should not render "${unexpected}" on ${name}`,
-					).not.toContain(unexpected);
-				}
+				expect(
+					await page.evaluate(() => ({
+						digital: window.localStorage.getItem('enableDMCCLayoutDigital'),
+						print: window.localStorage.getItem('enableDMCCLayoutPrint'),
+					})),
+				).toEqual({
+					digital: JSON.stringify({ value: 'On' }),
+					print: JSON.stringify({ value: 'On' }),
+				});
 
-				const expectedCopyOrder =
-					scenario.expectedCopyOrder ?? scenario.expectedCopy;
-				if (expectedCopyOrder.length > 1) {
-					const positions = expectedCopyOrder.map((copy) => text.indexOf(copy));
-					expect(positions).toEqual(
-						[...positions].sort((first, second) => first - second),
-					);
-				}
+				for (const { name, text } of copyByViewport) {
+					for (const expected of scenario.expectedCopy) {
+						expect(
+							text,
+							`${scenario.id} should render "${expected}" on ${name}`,
+						).toContain(expected);
+					}
 
-				expect(text).not.toMatch(/£X{1,2}|\[[^\]]+\]/);
-				expect(text).not.toMatch(/\b(?:Apple Pay|Google Pay)\b/i);
-				if (scenario.discounted && !scenario.discountUnavailableReason) {
-					expect(
-						text,
-						`${scenario.id} should show an original and discounted price on ${name}`,
-					).toMatch(/Was\s+£[\d,.]+\s*,\s*now\s+£[\d,.]+/i);
+					for (const unexpected of scenario.unexpectedCopy ?? []) {
+						expect(
+							text,
+							`${scenario.id} should not render "${unexpected}" on ${name}`,
+						).not.toContain(unexpected);
+					}
+
+					const expectedCopyOrder =
+						scenario.expectedCopyOrder ?? scenario.expectedCopy;
+					if (expectedCopyOrder.length > 1) {
+						const positions = expectedCopyOrder.map((copy) =>
+							text.indexOf(copy),
+						);
+						expect(positions).toEqual(
+							[...positions].sort((first, second) => first - second),
+						);
+					}
+
+					expect(text).not.toMatch(/£X{1,2}|\[[^\]]+\]/);
+					expect(text).not.toMatch(/\b(?:Apple Pay|Google Pay)\b/i);
+					if (scenario.discounted) {
+						expect(
+							text,
+							`${scenario.id} should show an original and discounted price on ${name}`,
+						).toMatch(/Was\s+£[\d,.]+\s*,\s*now\s+£[\d,.]+/i);
+					}
 				}
-			}
-		});
+			},
+		);
 	}
 });
 
 test.describe('DMCCA checkout state on CODE', () => {
-	test('discount copy remains consistent after refresh', async ({
+	test('All-access digital - SupporterPlus - Monthly - monthly - discounted - copy remains consistent after refresh', async ({
 		context,
 		page,
 		baseURL,
@@ -606,7 +684,7 @@ test.describe('DMCCA checkout state on CODE', () => {
 		expect(await page.locator('body').innerText()).toBe(originalCopy);
 	});
 
-	test('invalid promo leaves the CODE baseline offer unchanged', async ({
+	test('All-access digital - SupporterPlus - Monthly - monthly - invalid promo leaves baseline offer unchanged', async ({
 		context,
 		page,
 		baseURL,
@@ -653,7 +731,7 @@ test.describe('DMCCA layout breakpoints on CODE', () => {
 			throw new Error(`Unknown responsive scenario: ${scenarioId}`);
 		}
 
-		test(`${scenario.id} fits supported breakpoints`, async ({
+		test(`${scenarioTitle(scenario)} - fits supported breakpoints`, async ({
 			context,
 			page,
 			baseURL,
