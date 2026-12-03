@@ -4,9 +4,7 @@ import { setupPage } from '../utils/page';
 type Scenario = {
 	id: string;
 	productName: string;
-	productKey: string;
 	ratePlan: string;
-	billingPeriod: string;
 	checkoutPath: string;
 	checkoutLabel?: string;
 	deliveryPostcode?: string;
@@ -23,10 +21,7 @@ const scenarioTitle = (scenario: Scenario): string =>
 	[
 		scenario.id.split('-')[0],
 		scenario.productName,
-		scenario.productKey,
-		scenario.ratePlan,
-		scenario.billingPeriod,
-		scenario.discounted ? 'discounted' : 'non-discounted',
+		scenario.discounted ? 'with a discount' : 'without a discount',
 	].join(' - ');
 
 const productNames = {
@@ -110,10 +105,10 @@ const recurringScenario = (
 	extraCopy: string[] = [],
 ): Scenario => ({
 	id,
-	productName: productNames[product],
-	productKey: product,
+	productName: `${productNames[product]} - ${
+		billingPeriod === 'annually' ? 'annual' : billingPeriod
+	}`,
 	ratePlan,
-	billingPeriod: billingPeriod === 'annually' ? 'annual' : billingPeriod,
 	checkoutPath: checkoutPath(product, ratePlan, promoCode),
 	expectedCopy: [
 		`Subscription auto-renews ${billingPeriod}.`,
@@ -146,11 +141,10 @@ const guardianWeeklyGiftScenario = (
 			: '12 months- Subscribe now';
 	return {
 		id,
-		productName: 'Guardian Weekly gift - UK delivery',
-		productKey: 'GuardianWeeklyDomestic',
+		productName: `Guardian Weekly gift - UK delivery - ${
+			ratePlan === 'ThreeMonthGift' ? '3 months' : '1 year'
+		}`,
 		ratePlan,
-		billingPeriod:
-			ratePlan === 'ThreeMonthGift' ? '3-month gift' : '1-year gift',
 		checkoutPath: promoCode
 			? `/uk/subscribe/weekly/gift?${new URLSearchParams({ promoCode })}`
 			: '/uk/subscribe/weekly/gift',
@@ -165,10 +159,18 @@ const guardianWeeklyGiftScenario = (
 	};
 };
 
+const newspaperPlans = {
+	SixdayPlus: 'six-day',
+	EverydayPlus: 'every-day',
+	WeekendPlus: 'weekend',
+	SaturdayPlus: 'Saturday',
+	Sunday: 'Sunday',
+};
+
 const newspaperScenario = (
 	id: string,
-	product: string,
-	ratePlan: string,
+	product: 'SubscriptionCard' | 'HomeDelivery',
+	ratePlan: keyof typeof newspaperPlans,
 	discounted: boolean,
 	promoCode?: string,
 ): Scenario => {
@@ -176,13 +178,17 @@ const newspaperScenario = (
 	return {
 		id,
 		productName: isObserver
-			? 'Observer'
-			: id.startsWith('C4')
-			? 'Newspaper - national delivery'
-			: 'Newspaper',
-		productKey: product,
+			? `Observer - ${
+					product === 'SubscriptionCard' ? 'subscription card' : 'home delivery'
+			  }`
+			: `Newspaper - ${
+					id.startsWith('C4')
+						? 'national delivery'
+						: product === 'SubscriptionCard'
+						? 'subscription card'
+						: 'home delivery'
+			  } - ${newspaperPlans[ratePlan]}`,
 		ratePlan,
-		billingPeriod: 'monthly',
 		checkoutPath: checkoutPath(product, ratePlan, promoCode),
 		observer: isObserver,
 		expectedCopy: isObserver
@@ -222,9 +228,7 @@ const scenarios: Scenario[] = [
 	{
 		id: 'C01-one-off-contribution',
 		productName: 'One-off contribution',
-		productKey: 'OneTimeContribution',
 		ratePlan: 'OneTime',
-		billingPeriod: 'one-off',
 		discounted: false,
 		checkoutPath: '/uk/one-time-checkout',
 		expectedCopy: [],
@@ -236,10 +240,8 @@ const scenarios: Scenario[] = [
 	},
 	{
 		id: 'C02-recurring-contribution-monthly',
-		productName: 'Recurring contribution',
-		productKey: 'Contribution',
+		productName: 'Monthly contribution',
 		ratePlan: 'Monthly',
-		billingPeriod: 'monthly',
 		discounted: false,
 		checkoutPath: checkoutPath('Contribution', 'Monthly'),
 		expectedCopy: ['This payment auto-renews monthly until you cancel.'],
@@ -250,10 +252,8 @@ const scenarios: Scenario[] = [
 	},
 	{
 		id: 'C03-recurring-contribution-annual',
-		productName: 'Recurring contribution',
-		productKey: 'Contribution',
+		productName: 'Annual contribution',
 		ratePlan: 'Annual',
-		billingPeriod: 'annual',
 		discounted: false,
 		checkoutPath: checkoutPath('Contribution', 'Annual'),
 		expectedCopy: ['This payment auto-renews every year until you cancel.'],
@@ -335,10 +335,8 @@ const scenarios: Scenario[] = [
 	),
 	{
 		id: 'C14-all-access-student-one-off',
-		productName: 'All-access digital - student',
-		productKey: 'SupporterPlus',
+		productName: 'All-access digital - student, 1 year',
 		ratePlan: 'OneYearStudent',
-		billingPeriod: 'annual (one-off)',
 		checkoutPath: checkoutPath('SupporterPlus', 'OneYearStudent'),
 		expectedCopy: [
 			'This subscription does not auto-renew.',
@@ -562,15 +560,25 @@ test.describe('DMCCA', () => {
 							.not.toMatch(/£0(?:\/(?:month|quarter|year))/i);
 					}
 					copyByViewport.push({ name: viewport.name, text });
-					expect(
-						await page.evaluate(() => document.documentElement.scrollWidth),
-						`${scenario.id} should not overflow horizontally on ${viewport.name}`,
-					).toBeLessThanOrEqual(viewport.width);
-
-					await testInfo.attach(`${scenario.id}-${viewport.name}`, {
-						body: await page.screenshot({ fullPage: true }),
+					const screenshotName = `${scenarioTitle(scenario)} - ${
+						viewport.name
+					}.png`;
+					const screenshotPath = testInfo.outputPath(
+						'screenshots',
+						screenshotName,
+					);
+					await page.screenshot({ path: screenshotPath, fullPage: true });
+					await testInfo.attach(screenshotName, {
+						path: screenshotPath,
 						contentType: 'image/png',
 					});
+
+					expect
+						.soft(
+							await page.evaluate(() => document.documentElement.scrollWidth),
+							`${scenario.id} should not overflow horizontally on ${viewport.name}`,
+						)
+						.toBeLessThanOrEqual(viewport.width);
 
 					if (scenario.expectedLink) {
 						await expect
@@ -654,7 +662,7 @@ test.describe('DMCCA', () => {
 });
 
 test.describe('DMCCA state', () => {
-	test('All-access digital - SupporterPlus - Monthly - monthly - discounted - copy remains consistent after refresh', async ({
+	test('All-access digital - monthly discount remains after refresh', async ({
 		context,
 		page,
 		baseURL,
@@ -680,7 +688,7 @@ test.describe('DMCCA state', () => {
 		expect(await page.locator('body').innerText()).toBe(originalCopy);
 	});
 
-	test('All-access digital - SupporterPlus - Monthly - monthly - invalid promo leaves baseline offer unchanged', async ({
+	test('All-access digital - invalid promo leaves the offer unchanged', async ({
 		context,
 		page,
 		baseURL,
