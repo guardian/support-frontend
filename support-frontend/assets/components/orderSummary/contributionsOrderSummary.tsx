@@ -32,7 +32,6 @@ import { ratePlanToBillingPeriod } from 'helpers/productPrice/billingPeriods';
 import { getPromotionDiscountedPrice } from 'helpers/productPrice/promotionPricing';
 import type { TaxRateConfig } from 'helpers/salesTax/getEstimatedSalesTaxConfig';
 import { isSundayOnlyNewspaperSub } from 'pages/[countryGroupId]/helpers/isSundayOnlyNewspaperSub';
-import { useDmccLayout } from 'pages/[countryGroupId]/helpers/useDMCCLayout';
 import type { StudentDiscount } from 'pages/[countryGroupId]/student/helpers/discountDetails';
 import {
 	isContributionOnlyProduct,
@@ -127,11 +126,6 @@ const detailsSection = css`
 	}
 `;
 
-const subscriptionStartAndDelivery = css`
-	${textSans15};
-	color: ${neutral[38]};
-	margin-top: ${space[3]}px;
-`;
 const termsAndConditions = css`
 	${textSans15};
 	color: ${neutral[7]};
@@ -143,6 +137,12 @@ const termsAndConditions = css`
 		margin-top: ${space[3]}px;
 		${textSans14};
 	}
+`;
+
+const termsAndConditionsDmcc = css`
+	${textSans15};
+	color: ${neutral[38]};
+	padding-top: ${space[2]}px;
 `;
 
 const startDateWeeklyDigitalList = css`
@@ -172,6 +172,7 @@ export type ContributionsOrderSummaryProps = {
 	onCheckListToggle?: (opening: boolean) => void;
 	headerButton?: React.ReactNode;
 	tsAndCs: React.ReactNode;
+	tsAndCsDmcc: React.ReactNode;
 	studentDiscount?: StudentDiscount;
 	supportRegionId: SupportRegionId;
 	nudgeSettings?: CheckoutNudgeSettings;
@@ -194,11 +195,12 @@ export function ContributionsOrderSummary({
 	onCheckListToggle,
 	headerButton,
 	tsAndCs,
+	tsAndCsDmcc,
 	studentDiscount,
 	supportRegionId,
 	nudgeSettings,
 }: ContributionsOrderSummaryProps): JSX.Element {
-	const { isDigitalDmcc, isPrintDmcc } = useDmccLayout(productKey);
+	const isDmcc = !(tsAndCsDmcc === null);
 	const { originalAmount } = payment;
 	const [showCheckList, setCheckList] = useState(false);
 	const isSundayOnlyNewspaperSubscription = isSundayOnlyNewspaperSub(
@@ -318,16 +320,17 @@ export function ContributionsOrderSummary({
 				studentDiscount={studentDiscount}
 				billingPeriod={billingPeriod}
 				isIntroductoryPricing={promotion?.isIntroductoryPricing ?? false}
+				isDmcc={isDmcc}
 			/>
-
-			{isPrintDmcc && <div css={subscriptionStartAndDelivery}>{tsAndCs}</div>}
-			{!(isPrintDmcc || isDigitalDmcc) && (
+			{isDmcc && <div css={termsAndConditionsDmcc}>{tsAndCsDmcc}</div>}
+			{!isDmcc && !!tsAndCs && (
 				<div css={priceRowSpacing(isWeeklyPricing)}>
 					{!!tsAndCs && <div css={termsAndConditions}>{tsAndCs}</div>}
 				</div>
 			)}
-
-			{startDate && <div css={startDateWeeklyDigitalList}>{startDate}</div>}
+			{!isDmcc && startDate && (
+				<div css={startDateWeeklyDigitalList}>{startDate}</div>
+			)}
 			{nudgeSettings && (
 				<CheckoutNudgeSelector
 					nudgeSettings={nudgeSettings}

@@ -28,14 +28,14 @@ const marginTop = css`
 interface FooterTsAndCsProps {
 	productKey: ActiveProductKey;
 	countryGroupId: CountryGroupId;
-	ratePlanKey?: ActiveRatePlanKey;
+	ratePlanKey: ActiveRatePlanKey;
 }
 export function FooterTsAndCs({
 	productKey,
 	countryGroupId,
 	ratePlanKey,
 }: FooterTsAndCsProps) {
-	const { isPrintDmcc } = useDmccLayout(productKey);
+	const { isPrintDmcc } = useDmccLayout(productKey, ratePlanKey);
 	const privacy = <a href={privacyLink}>Privacy Policy</a>;
 	const getProductNameSummary = (): string => {
 		switch (productKey) {
@@ -76,16 +76,27 @@ export function FooterTsAndCs({
 			{textLink('Customer Service', getHelpCentreUrl())}.
 		</>
 	);
-	const isWeeklyGift =
-		ratePlanKey && isGuardianWeeklyGiftProduct(productKey, ratePlanKey);
+	const isWeeklyGift = isGuardianWeeklyGiftProduct(productKey, ratePlanKey);
+
+	const personalData = (
+		<p css={marginTop}>
+			To find out what personal data we collect and how we use it, please visit
+			our {privacy}.
+		</p>
+	);
+	const personalDataDmccPrint = (
+		<p css={marginTop}>
+			We will share your contact and subscription details with our fulfilment
+			partners. To find out what personal data we collect and how we use it,
+			please visit our {privacy}.
+		</p>
+	);
+
 	return (
 		<div css={marginTop}>
 			By proceeding, you are agreeing to {getProductNameSummary()}{' '}
 			{getProductTerms()}. {!isPrintDmcc && isWeeklyGift && weeklyGiftTerms}
-			<p css={marginTop}>
-				To find out what personal data we collect and how we use it, please
-				visit our {privacy}.
-			</p>
+			{isPrintDmcc ? personalDataDmccPrint : personalData}
 			<p css={marginTop}>
 				<StripeDisclaimer />
 			</p>
