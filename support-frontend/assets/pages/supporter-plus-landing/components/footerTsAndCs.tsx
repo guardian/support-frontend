@@ -77,14 +77,26 @@ export function FooterTsAndCs({
 		</>
 	);
 	const isWeeklyGift = isGuardianWeeklyGiftProduct(productKey, ratePlanKey);
+
+	const personalData = (
+		<p css={marginTop}>
+			To find out what personal data we collect and how we use it, please visit
+			our {privacy}.
+		</p>
+	);
+	const personalDataDmccPrint = (
+		<p css={marginTop}>
+			We will share your contact and subscription details with our fulfilment
+			partners. To find out what personal data we collect and how we use it,
+			please visit our {privacy}.
+		</p>
+	);
+
 	return (
 		<div css={marginTop}>
 			By proceeding, you are agreeing to {getProductNameSummary()}{' '}
 			{getProductTerms()}. {!isPrintDmcc && isWeeklyGift && weeklyGiftTerms}
-			<p css={marginTop}>
-				To find out what personal data we collect and how we use it, please
-				visit our {privacy}.
-			</p>
+			{isPrintDmcc ? personalDataDmccPrint : personalData}
 			<p css={marginTop}>
 				<StripeDisclaimer />
 			</p>
