@@ -132,7 +132,10 @@ class StripeBackend(
             case "requires_confirmation" =>
               // Used for paypal
               EitherT.fromEither(
-                Right(StripePaymentIntentsApiResponse.RequiresConfirmation(paymentIntent.getClientSecret)),
+                Right(
+                  StripePaymentIntentsApiResponse
+                    .RequiresConfirmation(paymentIntent.getClientSecret, paymentIntent.getId),
+                ),
               )
 
             case "succeeded" =>
@@ -184,29 +187,29 @@ class StripeBackend(
         cloudWatchService.recordFailedPayment(err, PaymentProvider.Stripe)
         err
       })
-      .flatMap { paymentIntent =>
-        // At this point we expect the PaymentIntent to have been ready for confirmation. Status should be 'succeeded'
-        paymentIntent.getStatus match {
-          case "succeeded" => EitherT.liftF(paymentIntentSucceeded(request, paymentIntent, clientBrowserInfo))
-
-          case otherStatus =>
-            logger.info(s"Unexpected status on Stripe Payment Intent: $otherStatus. Request was $request")
-            val error =
-              StripeApiError.fromString(s"Unexpected status on Stripe Payment Intent: $otherStatus", publicKey = None)
-            cloudWatchService.recordFailedPayment(error, PaymentProvider.Stripe)
-            EitherT.fromEither(Left(error))
-        }
-      }
+      .flatMap(paymentIntent => completeSucceededIntent(request, paymentIntent, clientBrowserInfo))
   }
 
   def completeStripePaypalPayment(
       request: StripePaymentIntentRequest.CompleteStripePaypalPayment,
       clientBrowserInfo: ClientBrowserInfo,
-  ): EitherT[Future, StripeApiError, StripePaymentIntentsApiResponse.Success] = {
+  ): EitherT[Future, StripeApiError, StripePaymentIntentsApiResponse.Success] =
     stripeService
       .getPaymentIntent(request.paymentIntentId, request.publicKey)
-      .flatMap(paymentIntent => EitherT.liftF(paymentIntentSucceeded(request, paymentIntent, clientBrowserInfo)))
-  }
+      .flatMap(paymentIntent => completeSucceededIntent(request, paymentIntent, clientBrowserInfo))
+
+  private def completeSucceededIntent(
+      request: StripeRequest,
+      paymentIntent: PaymentIntent,
+      clientBrowserInfo: ClientBrowserInfo,
+  ): EitherT[Future, StripeApiError, StripePaymentIntentsApiResponse.Success] =
+    paymentIntent.getStatus match {
+      case "succeeded" => EitherT.liftF(paymentIntentSucceeded(request, paymentIntent, clientBrowserInfo))
+      case status =>
+        val error = StripeApiError.fromString(s"Unexpected status on Stripe Payment Intent: $status", publicKey = None)
+        cloudWatchService.recordFailedPayment(error, PaymentProvider.Stripe)
+        EitherT.leftT(error)
+    }
 
   private def paymentIntentSucceeded(
       request: StripeRequest,
@@ -218,7 +221,8 @@ class StripeBackend(
     cloudWatchService.recordPaymentSuccess(paymentProvider)
 
     getOrCreateIdentityIdFromEmail(request.paymentData.email.value).map { identityUserDetails =>
-      paymentIntent.getCharges.getData.asScala.toList.headOption match {
+      val charge = paymentIntent.getCharges.getData.asScala.toList.headOption
+      charge match {
         case Some(charge) =>
           postPaymentTasks(
             request.paymentData.email.value,
@@ -236,10 +240,13 @@ class StripeBackend(
             PaymentProvider.Stripe,
             s"No charge found on completed Stripe Payment Intent, cannot do post-payment tasks. Request was $request",
           )
-          identityUserDetails
+          ()
       }
 
-      StripePaymentIntentsApiResponse.Success(identityUserDetails.map(_.userType))
+      StripePaymentIntentsApiResponse.Success(
+        identityUserDetails.map(_.userType),
+        charge.map(_.getId),
+      )
     }
   }
 

@@ -1,5 +1,6 @@
 package actions
 
+import play.api.http.HeaderNames.CACHE_CONTROL
 import play.api.mvc.{Action, ActionBuilder, AnyContent, BodyParser, Request, Result}
 import play.filters.csrf.{CSRFAddToken, CSRFCheck, CSRFConfig}
 
@@ -19,5 +20,10 @@ class PrivateActionBuilder(
     new CSRFAction(action, csrfConfig, addToken, checkToken)
 
   override def invokeBlock[A](request: Request[A], block: (Request[A]) => Future[Result]): Future[Result] =
-    block(request).map(_.withHeaders(CacheControl.noCache))
+    block(request).map { result =>
+      val noStore = result.header.headers.get(CACHE_CONTROL).exists { value =>
+        value.split(",").exists(_.trim.equalsIgnoreCase("no-store"))
+      }
+      if (noStore) result else result.withHeaders(CacheControl.noCache)
+    }
 }

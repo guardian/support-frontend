@@ -18,6 +18,7 @@ object CacheControl {
   }
 
   val noCache: (String, String) = "Cache-Control" -> "no-cache, private"
+  val noStore: (String, String) = "Cache-Control" -> "private, no-store"
 
   private def standardDirectives(
       maxAge: FiniteDuration,

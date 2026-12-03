@@ -1,17 +1,30 @@
 import { storage } from '@guardian/libs';
 import type { SupportRegionId } from '@modules/internationalisation/countryGroup';
+import type { CurrencyCode } from '@modules/internationalisation/currency';
 import { BillingPeriod } from '@modules/product/billingPeriod';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
+import { useEffect, useMemo, useState } from 'react';
 import { useFeatureSwitches } from 'contexts/FeatureSwitchesContext';
+import type { StatusResponse } from 'helpers/forms/paymentIntegrations/readerRevenueApis';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
 import {
+	type ActiveProductKey,
 	type ActiveRatePlanKey,
 	isProductKey,
 	productCatalog,
 } from 'helpers/productCatalog';
 import { getAppliedPromotion } from 'helpers/productPrice/appliedPromotion';
-import { toRegularBillingPeriod } from 'helpers/productPrice/billingPeriods';
+import {
+	billingPeriodToContributionType,
+	ratePlanToBillingPeriod,
+	toRegularBillingPeriod,
+} from 'helpers/productPrice/billingPeriods';
 import { getPromotionDiscountedPrice } from 'helpers/productPrice/promotionPricing';
+import { successfulContributionConversion } from 'helpers/tracking/googleTagManager';
+import {
+	canUseMParticleConversions,
+	trackMParticleConversion,
+} from 'helpers/tracking/mparticleConversions';
 import { getQueryParameter } from 'helpers/urls/url';
 import type { UserType } from 'helpers/user/userType';
 import { logException } from 'helpers/utilities/logger';
@@ -20,11 +33,116 @@ import { AnalyticsProfileCacheProvider } from '../../helpers/customHooks/analyti
 import type { LandingPageVariant } from '../../helpers/globalsAndSwitches/landingPageSettings';
 import { setHideSupportMessaginCookie } from '../../helpers/storage/contributionsCookies';
 import { getSupportRegionIdConfig } from '../supportRegionConfig';
+import {
+	getGtmOrderIdResolver,
+	getThankYouOrder,
+	setThankYouOrder,
+} from './checkout/helpers/sessionStorage';
+import { getSupportWorkersStatusPath } from './components/createSubscription';
 import type { OnboardingProductKey } from './components/onboardingComponent';
 import OnboardingComponent from './components/onboardingComponent';
 import { ThankYouComponent } from './components/thankYouComponent';
 
 const SKIP_NEW_ONBOARDING_EXPERIENCE_KEY = 'gu.skipNewOnboardingExperience';
+
+type Order = ReturnType<typeof getThankYouOrder>;
+
+type ThankYouConversionTrackingProps = {
+	order: Order;
+	payment: { finalAmount: number };
+	productKey?: ActiveProductKey;
+	ratePlanKey?: ActiveRatePlanKey;
+	currencyKey: CurrencyCode;
+	mParticleConfig: AppConfig['mParticleConversions'];
+};
+
+function ThankYouConversionTracking({
+	order,
+	payment,
+	productKey,
+	ratePlanKey,
+	currencyKey,
+	mParticleConfig,
+}: ThankYouConversionTrackingProps) {
+	const { enableMParticleConversions } = useFeatureSwitches();
+	const { email, transactionId } = order ?? {};
+	const conversionValue = order?.finalAmount ?? payment.finalAmount;
+	const paymentMethod =
+		order?.paymentMethod === 'StripeExpressCheckoutElement'
+			? 'Stripe'
+			: order?.paymentMethod ?? 'None';
+	const billingPeriod = ratePlanToBillingPeriod(ratePlanKey ?? 'OneTime');
+	const conversionProductKey = productKey ?? 'Contribution';
+	const contributionType =
+		billingPeriodToContributionType(billingPeriod) ?? 'MONTHLY';
+
+	useEffect(() => {
+		if (order?.status !== 'success') {
+			return undefined;
+		}
+		const sendSuccessfulConversionToGtm = (source?: 'gtm' | 'mparticle') => {
+			const conversionData = [
+				conversionValue,
+				contributionType,
+				currencyKey,
+				paymentMethod,
+				conversionProductKey,
+			] as const;
+
+			successfulContributionConversion(
+				...conversionData,
+				source ?? 'gtm',
+				transactionId ?? getGtmOrderIdResolver(order),
+			);
+		};
+		if (!transactionId) {
+			sendSuccessfulConversionToGtm();
+			return undefined;
+		}
+
+		if (
+			mParticleConfig &&
+			canUseMParticleConversions(enableMParticleConversions, mParticleConfig)
+		) {
+			return trackMParticleConversion(
+				mParticleConfig,
+				() => ({
+					orderId: transactionId,
+					email,
+					value: conversionValue,
+					currency: currencyKey,
+					paymentMethod: paymentMethod,
+					contributionType:
+						billingPeriod === BillingPeriod.Quarterly
+							? 'QUARTERLY'
+							: contributionType,
+					productType: conversionProductKey,
+					ratePlan: ratePlanKey ?? 'OneTime',
+					billingPeriod,
+				}),
+				(source) => sendSuccessfulConversionToGtm(source),
+				transactionId,
+			);
+		}
+		sendSuccessfulConversionToGtm();
+		return undefined;
+	}, [
+		billingPeriod,
+		contributionType,
+		enableMParticleConversions,
+		mParticleConfig,
+		conversionProductKey,
+		currencyKey,
+		order,
+		conversionValue,
+		transactionId,
+		email,
+		paymentMethod,
+		ratePlanKey,
+	]);
+
+	return null;
+}
 
 type ThankYouProps = {
 	supportRegionId: SupportRegionId;
@@ -42,6 +160,21 @@ export function ThankYou({
 
 	const searchParams = new URLSearchParams(window.location.search);
 	const csrf = { token: window.guardian.csrf.token };
+	const [order, setOrder] = useState(getThankYouOrder);
+	const checkoutReference = searchParams.get('checkoutReference');
+	const paymentReference = searchParams.get('paymentReference');
+	const isPaymentReturn =
+		paymentReference !== null ||
+		searchParams.has('paymentStatus') ||
+		searchParams.has('transactionId');
+	const confirmation = appConfig.paymentConfirmation;
+	const matchesPaymentReturn =
+		paymentReference !== null &&
+		confirmation?.paymentReference === paymentReference &&
+		order?.paymentReference === paymentReference &&
+		(!order.supportRegionId || order.supportRegionId === supportRegionId) &&
+		!searchParams.has('product') &&
+		!searchParams.has('ratePlan');
 	// product
 	const productParam = searchParams.get('product');
 	const productKey =
@@ -55,6 +188,124 @@ export function ThankYou({
 			: undefined;
 	const ratePlan =
 		ratePlanKey && product ? product.ratePlans[ratePlanKey] : undefined;
+	const matchesCheckout =
+		!isPaymentReturn &&
+		checkoutReference !== null &&
+		checkoutReference === order?.checkoutReference &&
+		order.supportRegionId === supportRegionId &&
+		order.productKey === (productKey ?? 'Contribution') &&
+		order.ratePlanKey === (ratePlanKey ?? 'OneTime') &&
+		(!searchParams.has('product') || productKey !== undefined) &&
+		(!searchParams.has('ratePlan') || ratePlanKey !== undefined);
+	const confirmedTransactionId = confirmation?.transactionId;
+	const matchedOrder = useMemo(() => {
+		if (matchesPaymentReturn) {
+			return {
+				...order,
+				status: 'success' as const,
+				transactionId: confirmedTransactionId,
+			};
+		}
+		return matchesCheckout ? order : undefined;
+	}, [matchesPaymentReturn, matchesCheckout, confirmedTransactionId, order]);
+	const visibleOrder =
+		matchedOrder ??
+		(!order?.checkoutReference && !order?.paymentReference ? order : undefined);
+
+	useEffect(() => {
+		if (!matchesCheckout || order.status !== 'pending' || !order.trackingUri) {
+			return undefined;
+		}
+		const statusPath = getSupportWorkersStatusPath(order.trackingUri);
+		if (!statusPath) {
+			return undefined;
+		}
+
+		const abortController = new AbortController();
+		let cancelled = false;
+		const deadline = Date.now() + 120_000;
+		const isCancelled = (): boolean => cancelled || Date.now() >= deadline;
+		const deadlineTimer = window.setTimeout(() => {
+			abortController.abort();
+			window.clearTimeout(timeout);
+		}, 120_000);
+		let inFlight = false;
+		let timeout: number | undefined;
+		let interval = 5000;
+		const saveOrder = (updatedOrder: NonNullable<typeof order>) => {
+			setThankYouOrder(updatedOrder);
+			setOrder(updatedOrder);
+		};
+		const poll = async () => {
+			if (
+				isCancelled() ||
+				inFlight ||
+				getThankYouOrder()?.checkoutReference !== order.checkoutReference
+			) {
+				return;
+			}
+			if (document.visibilityState === 'hidden') {
+				return;
+			}
+			inFlight = true;
+			let finished = false;
+			try {
+				const response = await fetch(statusPath, {
+					signal: abortController.signal,
+					headers: { 'Content-Type': 'application/json' },
+				});
+				if (!response.ok) {
+					throw new Error('Could not retrieve subscription status');
+				}
+				const status = (await response.json()) as StatusResponse;
+				if (
+					isCancelled() ||
+					getThankYouOrder()?.checkoutReference !== order.checkoutReference
+				) {
+					return;
+				}
+				if (status.status === 'success') {
+					finished = true;
+					saveOrder({
+						...order,
+						status: 'success',
+						transactionId:
+							typeof status.transactionId === 'string'
+								? status.transactionId
+								: order.transactionId,
+						trackingUri: undefined,
+					});
+				} else if (status.status === 'failure') {
+					finished = true;
+					saveOrder({ ...order, trackingUri: undefined });
+				}
+			} catch {
+				// Keep waiting while the page is open; the status endpoint can be temporarily unavailable.
+			} finally {
+				inFlight = false;
+			}
+			if (!finished && !isCancelled()) {
+				interval = Math.min(interval * 1.5, 30000);
+				timeout = window.setTimeout(() => void poll(), interval);
+			}
+		};
+		const onVisibilityChange = () => {
+			if (document.visibilityState === 'visible') {
+				window.clearTimeout(timeout);
+				void poll();
+			}
+		};
+		document.addEventListener('visibilitychange', onVisibilityChange);
+		void poll();
+		return () => {
+			cancelled = true;
+			abortController.abort();
+			window.clearTimeout(timeout);
+			window.clearTimeout(deadlineTimer);
+			document.removeEventListener('visibilitychange', onVisibilityChange);
+		};
+	}, [matchesCheckout, order]);
+
 	// contributionAmount
 	const contributionParam = searchParams.get('contribution');
 	const contributionAmount = contributionParam
@@ -74,7 +325,7 @@ export function ThankYou({
 
 	if (!productParam && !ratePlanParam) {
 		/* OneTime product */
-		const finalAmount = contributionAmount ?? 0;
+		const finalAmount = matchedOrder?.finalAmount ?? contributionAmount ?? 0;
 		payment = {
 			originalAmount: finalAmount,
 			finalAmount: finalAmount,
@@ -136,6 +387,17 @@ export function ThankYou({
 		}
 	}
 
+	const conversionTracking = (
+		<ThankYouConversionTracking
+			order={matchedOrder}
+			payment={payment}
+			productKey={productKey}
+			ratePlanKey={ratePlanKey}
+			currencyKey={currencyKey}
+			mParticleConfig={appConfig.mParticleConversions}
+		/>
+	);
+
 	if (
 		enableThankYouOnboarding &&
 		productKey !== undefined &&
@@ -143,31 +405,39 @@ export function ThankYou({
 		storage.session.get(SKIP_NEW_ONBOARDING_EXPERIENCE_KEY) !== 'true'
 	) {
 		return (
-			<AnalyticsProfileCacheProvider>
-				<OnboardingComponent
-					supportRegionId={supportRegionId}
-					csrf={csrf}
-					payment={payment}
-					productKey={productKey as OnboardingProductKey}
-					ratePlanKey={ratePlanKey ?? 'OneTime'}
-					promotion={promotion}
-					identityUserType={userType}
-					landingPageSettings={landingPageSettings}
-				/>
-			</AnalyticsProfileCacheProvider>
+			<>
+				{conversionTracking}
+				<AnalyticsProfileCacheProvider>
+					<OnboardingComponent
+						order={visibleOrder}
+						supportRegionId={supportRegionId}
+						csrf={csrf}
+						payment={payment}
+						productKey={productKey as OnboardingProductKey}
+						ratePlanKey={ratePlanKey ?? 'OneTime'}
+						promotion={promotion}
+						identityUserType={userType}
+						landingPageSettings={landingPageSettings}
+					/>
+				</AnalyticsProfileCacheProvider>
+			</>
 		);
 	}
 
 	return (
-		<ThankYouComponent
-			supportRegionId={supportRegionId}
-			csrf={csrf}
-			payment={payment}
-			productKey={productKey}
-			ratePlanKey={ratePlanKey}
-			promotion={promotion}
-			identityUserType={userType}
-			landingPageSettings={landingPageSettings}
-		/>
+		<>
+			{conversionTracking}
+			<ThankYouComponent
+				order={visibleOrder}
+				supportRegionId={supportRegionId}
+				csrf={csrf}
+				payment={payment}
+				productKey={productKey}
+				ratePlanKey={ratePlanKey}
+				promotion={promotion}
+				identityUserType={userType}
+				landingPageSettings={landingPageSettings}
+			/>
+		</>
 	);
 }
