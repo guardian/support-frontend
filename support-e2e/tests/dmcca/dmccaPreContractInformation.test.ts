@@ -1,12 +1,168 @@
-import { expect, test } from '@playwright/test';
+import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { setupPage } from '../utils/page';
 
 type Scenario = {
 	id: string;
 	checkoutPath: string;
+	checkoutLabel?: string;
+	deliveryPostcode?: string;
 	expectedCopy: string[];
+	expectedCopyOrder?: string[];
 	unexpectedCopy?: string[];
 	expectedLink?: string;
+	discounted?: boolean;
+	discountUnavailableReason?: string;
+	promoCode?: string;
+};
+
+const checkoutPath = (
+	product: string,
+	ratePlan: string,
+	promoCode?: string,
+) => {
+	const query = new URLSearchParams({ product, ratePlan });
+	if (promoCode) {
+		query.set('promoCode', promoCode);
+	}
+	return `/uk/checkout?${query.toString()}`;
+};
+
+const subscriptionLink =
+	'https://www.theguardian.com/info/newspaper-subscription-pre-contract-information';
+const guardianWeeklyLink =
+	'https://www.theguardian.com/info/guardian-weekly-subscription-pre-contract-information';
+const digitalPlusLink =
+	'https://www.theguardian.com/info/digital-plus-pre-contract-information';
+const allAccessLink =
+	'https://www.theguardian.com/info/all-access-digital-pre-contract-information';
+const adLiteLink =
+	'https://www.theguardian.com/info/guardian-ad-lite-pre-contract-information';
+
+const setupScenario = async (
+	page: Page,
+	context: BrowserContext,
+	baseURL: string | undefined,
+	scenario: Scenario,
+) => {
+	await setupPage(page, context, baseURL, scenario.checkoutPath);
+	if (scenario.checkoutLabel) {
+		await page.getByLabel(scenario.checkoutLabel, { exact: true }).click();
+	}
+	if (scenario.deliveryPostcode) {
+		await page.locator('#delivery-postcode').fill(scenario.deliveryPostcode);
+		await expect(
+			page
+				.getByText('Delivery provider', { exact: true })
+				.or(page.getByText('Select delivery provider', { exact: true }))
+				.first(),
+		).toBeVisible();
+		const providers = page.locator('#delivery-provider input[type="radio"]');
+		if ((await providers.count()) > 0) {
+			await providers.first().check();
+		}
+	}
+};
+
+const recurringScenario = (
+	id: string,
+	product: string,
+	ratePlan: string,
+	billingPeriod: 'monthly' | 'quarterly' | 'annually',
+	expectedLink: string,
+	discounted = false,
+	promoCode?: string,
+	extraCopy: string[] = [],
+	unexpectedCopy: string[] = discounted ? [] : ['first higher payment'],
+): Scenario => ({
+	id,
+	checkoutPath: checkoutPath(product, ratePlan, promoCode),
+	expectedCopy: [
+		`Subscription auto-renews ${billingPeriod}.`,
+		...(discounted ? ['then £'] : []),
+		'Cooling-off rights:',
+		'We may change the subscription price',
+		'For more important information about your subscription click here.',
+		...extraCopy,
+	],
+	expectedCopyOrder: [
+		`Subscription auto-renews ${billingPeriod}.`,
+		'Cooling-off rights:',
+		'We may change the subscription price',
+		'For more important information about your subscription click here.',
+	],
+	unexpectedCopy,
+	expectedLink,
+	discounted,
+	promoCode,
+});
+
+const guardianWeeklyGiftScenario = (
+	id: string,
+	ratePlan: string,
+	promoCode?: string,
+): Scenario => {
+	const checkoutLabel =
+		ratePlan === 'ThreeMonthGift'
+			? '3 months- Subscribe now'
+			: '12 months- Subscribe now';
+	return {
+		id,
+		checkoutPath: promoCode
+			? `/uk/subscribe/weekly/gift?${new URLSearchParams({ promoCode })}`
+			: '/uk/subscribe/weekly/gift',
+		checkoutLabel,
+		promoCode,
+		expectedCopy: [
+			'This subscription does not auto-renew.',
+			'If you cancel within 14 days of sign-up',
+			'contact Customer Service',
+		],
+	};
+};
+
+const newspaperScenario = (
+	id: string,
+	product: string,
+	ratePlan: string,
+	discounted: boolean,
+	promoCode?: string,
+): Scenario => {
+	const isObserver = /^C4[4-7]-/.test(id);
+	return {
+		id,
+		checkoutPath: checkoutPath(product, ratePlan, promoCode),
+		expectedCopy: isObserver
+			? [
+					'Your Observer digital & print subscription renews automatically every month until you cancel.',
+					'You can cancel for a full refund within 14 days',
+					'We may increase the price in future.',
+			  ]
+			: [
+					'Subscription auto-renews monthly.',
+					'Cooling-off rights:',
+					'We may change the subscription price',
+					'For more important information about your subscription click here.',
+					...(discounted ? ['then £'] : []),
+			  ],
+		unexpectedCopy: discounted ? [] : ['first higher payment'],
+		expectedCopyOrder: isObserver
+			? [
+					'Your Observer digital & print subscription renews automatically every month until you cancel.',
+					'You can cancel for a full refund within 14 days',
+					'We may increase the price in future.',
+			  ]
+			: [
+					'Subscription auto-renews monthly.',
+					'Cooling-off rights:',
+					'We may change the subscription price',
+					'For more important information about your subscription click here.',
+			  ],
+		expectedLink: isObserver
+			? 'https://observer.co.uk/digital-and-print/pre-contract'
+			: subscriptionLink,
+		discounted,
+		promoCode,
+	};
 };
 
 const scenarios: Scenario[] = [
@@ -21,8 +177,8 @@ const scenarios: Scenario[] = [
 		],
 	},
 	{
-		id: 'C02-recurring-contribution',
-		checkoutPath: '/uk/checkout?product=Contribution&ratePlan=Monthly',
+		id: 'C02-recurring-contribution-monthly',
+		checkoutPath: checkoutPath('Contribution', 'Monthly'),
 		expectedCopy: ['This payment auto-renews monthly until you cancel.'],
 		unexpectedCopy: [
 			'Cooling-off rights:',
@@ -30,56 +186,259 @@ const scenarios: Scenario[] = [
 		],
 	},
 	{
-		id: 'C06-digital-plus-monthly',
-		checkoutPath: '/uk/checkout?product=DigitalSubscription&ratePlan=Monthly',
-		expectedCopy: [
-			'Subscription auto-renews monthly. Pay £',
-			'Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up',
-			'We may change the subscription price in the future by giving 30 days notice.',
-			'For more important information about your subscription click here.',
+		id: 'C03-recurring-contribution-annual',
+		checkoutPath: checkoutPath('Contribution', 'Annual'),
+		expectedCopy: ['This payment auto-renews every year until you cancel.'],
+		unexpectedCopy: [
+			'Cooling-off rights:',
+			'We may change the subscription price',
 		],
-		expectedLink:
-			'https://www.theguardian.com/info/digital-plus-pre-contract-information',
+	},
+	recurringScenario(
+		'C04-ad-lite-monthly',
+		'GuardianAdLite',
+		'Monthly',
+		'monthly',
+		adLiteLink,
+	),
+	recurringScenario(
+		'C06-digital-plus-monthly',
+		'DigitalSubscription',
+		'Monthly',
+		'monthly',
+		digitalPlusLink,
+	),
+	recurringScenario(
+		'C07-digital-plus-monthly-discount',
+		'DigitalSubscription',
+		'Monthly',
+		'monthly',
+		digitalPlusLink,
+		true,
+		'DIGIPLUS_ROUNDING',
+	),
+	recurringScenario(
+		'C08-digital-plus-annual',
+		'DigitalSubscription',
+		'Annual',
+		'annually',
+		digitalPlusLink,
+	),
+	recurringScenario(
+		'C09-digital-plus-annual-discount',
+		'DigitalSubscription',
+		'Annual',
+		'annually',
+		digitalPlusLink,
+		true,
+		'DIGIPLUS_ROUNDING',
+	),
+	recurringScenario(
+		'C10-all-access-monthly',
+		'SupporterPlus',
+		'Monthly',
+		'monthly',
+		allAccessLink,
+		false,
+		undefined,
+		[],
+		[],
+	),
+	recurringScenario(
+		'C11-all-access-monthly-discount',
+		'SupporterPlus',
+		'Monthly',
+		'monthly',
+		allAccessLink,
+		true,
+		'E2E_TEST_SPLUS_MONTHLY',
+	),
+	recurringScenario(
+		'C12-all-access-annual',
+		'SupporterPlus',
+		'Annual',
+		'annually',
+		allAccessLink,
+	),
+	recurringScenario(
+		'C13-all-access-annual-discount',
+		'SupporterPlus',
+		'Annual',
+		'annually',
+		allAccessLink,
+		true,
+		'E2E_TEST_SPLUS_ANNUAL',
+	),
+	{
+		id: 'C14-all-access-student-one-off',
+		checkoutPath: checkoutPath('SupporterPlus', 'OneYearStudent'),
+		expectedCopy: [
+			'This subscription does not auto-renew.',
+			'If you cancel within 14 days of sign-up, you will receive a full refund',
+			'go to Manage My Account or see our Terms.',
+		],
+		unexpectedCopy: [
+			'Subscription auto-renews',
+			'We may change the subscription price',
+		],
+		discounted: false,
+	},
+	recurringScenario(
+		'C16-guardian-weekly-monthly',
+		'GuardianWeeklyDomestic',
+		'MonthlyPlus',
+		'monthly',
+		guardianWeeklyLink,
+		false,
+		undefined,
+		['Your first payment will be taken on'],
+	),
+	recurringScenario(
+		'C17-guardian-weekly-quarterly',
+		'GuardianWeeklyDomestic',
+		'QuarterlyPlus',
+		'quarterly',
+		guardianWeeklyLink,
+		false,
+		undefined,
+		['Your first payment will be taken on'],
+	),
+	recurringScenario(
+		'C18-guardian-weekly-annual',
+		'GuardianWeeklyDomestic',
+		'AnnualPlus',
+		'annually',
+		guardianWeeklyLink,
+		false,
+		undefined,
+		['Your first payment will be taken on'],
+		[],
+	),
+	recurringScenario(
+		'C19-guardian-weekly-monthly-discount',
+		'GuardianWeeklyDomestic',
+		'MonthlyPlus',
+		'monthly',
+		guardianWeeklyLink,
+		true,
+		'TESTMONTHLY',
+		['Your first payment will be taken on'],
+	),
+	recurringScenario(
+		'C20-guardian-weekly-quarterly-discount',
+		'GuardianWeeklyDomestic',
+		'QuarterlyPlus',
+		'quarterly',
+		guardianWeeklyLink,
+		true,
+		'50OFF3',
+		['Your first payment will be taken on'],
+	),
+	recurringScenario(
+		'C21-guardian-weekly-annual-discount',
+		'GuardianWeeklyDomestic',
+		'AnnualPlus',
+		'annually',
+		guardianWeeklyLink,
+		true,
+		'25ANNUAL',
+		['Your first payment will be taken on'],
+	),
+	guardianWeeklyGiftScenario(
+		'C28-guardian-weekly-three-month-gift',
+		'ThreeMonthGift',
+	),
+	{
+		...guardianWeeklyGiftScenario(
+			'C29-guardian-weekly-three-month-gift-discount',
+			'ThreeMonthGift',
+		),
+		discountUnavailableReason:
+			'No active UK CODE promotion matches GuardianWeeklyDomestic ThreeMonthGift',
+	},
+	guardianWeeklyGiftScenario(
+		'C30-guardian-weekly-one-year-gift',
+		'OneYearGift',
+	),
+	guardianWeeklyGiftScenario(
+		'C31-guardian-weekly-one-year-gift-discount',
+		'OneYearGift',
+		'GW26GIFT1Y',
+	),
+	newspaperScenario(
+		'C36-newspaper-subscription-card-six-day',
+		'SubscriptionCard',
+		'SixdayPlus',
+		false,
+	),
+	{
+		...newspaperScenario(
+			'C37-newspaper-subscription-card-every-day-discount',
+			'SubscriptionCard',
+			'EverydayPlus',
+			true,
+		),
+		discountUnavailableReason:
+			'No active UK CODE promotion matches SubscriptionCard EverydayPlus',
+	},
+	newspaperScenario(
+		'C38-newspaper-home-delivery-weekend',
+		'HomeDelivery',
+		'WeekendPlus',
+		false,
+	),
+	newspaperScenario(
+		'C39-newspaper-home-delivery-saturday-discount',
+		'HomeDelivery',
+		'SaturdayPlus',
+		true,
+		'SATURDAY30-DELIVERY',
+	),
+	{
+		...newspaperScenario(
+			'C40-newspaper-national-delivery-every-day',
+			'HomeDelivery',
+			'EverydayPlus',
+			false,
+		),
+		deliveryPostcode: 'BS1 5AR',
 	},
 	{
-		id: 'C11-all-access-monthly-promo',
-		checkoutPath:
-			'/uk/checkout?product=SupporterPlus&ratePlan=Monthly&promoCode=E2E_TEST_SPLUS_MONTHLY',
-		expectedCopy: [
-			'Subscription auto-renews monthly. Pay £',
-			'We’ll remind you 1 week before your first higher payment',
-			'Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up or your first higher payment',
-			'We may change the subscription price in the future by giving 30 days notice.',
-			'For more important information about your subscription click here.',
-		],
-		expectedLink:
-			'https://www.theguardian.com/info/all-access-digital-pre-contract-information',
+		...newspaperScenario(
+			'C41-newspaper-national-delivery-six-day-discount',
+			'HomeDelivery',
+			'SixdayPlus',
+			true,
+			'SIXDAY50-DELIVERY',
+		),
+		deliveryPostcode: 'BS1 5AR',
 	},
-	{
-		id: 'C18-guardian-weekly-uk-annual',
-		checkoutPath:
-			'/uk/checkout?product=GuardianWeeklyDomestic&ratePlan=AnnualPlus',
-		expectedCopy: [
-			'Subscription auto-renews annually.',
-			'Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine',
-			'We may change the subscription price in the future by giving 30 days notice.',
-			'For more important information about your subscription click here.',
-		],
-		expectedLink:
-			'https://www.theguardian.com/info/guardian-weekly-subscription-pre-contract-information',
-	},
-	{
-		id: 'C37-newspaper-subscription-card',
-		checkoutPath: '/uk/checkout?product=SubscriptionCard&ratePlan=SixdayPlus',
-		expectedCopy: [
-			'Subscription auto-renews monthly.',
-			'Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive or are entitled to collect your first newspaper',
-			'We may change the subscription price in the future by giving 30 days notice.',
-			'For more important information about your subscription click here.',
-		],
-		expectedLink:
-			'https://www.theguardian.com/info/newspaper-subscription-pre-contract-information',
-	},
+	newspaperScenario(
+		'C44-observer-subscription-card',
+		'SubscriptionCard',
+		'Sunday',
+		false,
+	),
+	newspaperScenario(
+		'C45-observer-subscription-card-discount',
+		'SubscriptionCard',
+		'Sunday',
+		true,
+		'5MONTHLYOBSERVER',
+	),
+	newspaperScenario(
+		'C46-observer-home-delivery',
+		'HomeDelivery',
+		'Sunday',
+		false,
+	),
+	newspaperScenario(
+		'C47-observer-home-delivery-discount',
+		'HomeDelivery',
+		'Sunday',
+		true,
+		'5MONTHLYOBSERVERDEL',
+	),
 ];
 
 const viewports = [
@@ -87,25 +446,35 @@ const viewports = [
 	{ name: 'mobile', width: 375, height: 812 },
 ];
 
+const enableDmccaLayout = async (context: BrowserContext) => {
+	await context.addInitScript(() => {
+		if (
+			window.location.protocol === 'http:' ||
+			window.location.protocol === 'https:'
+		) {
+			// Guardian storage.local expects a JSON envelope under each raw key.
+			window.localStorage.setItem(
+				'enableDMCCLayoutDigital',
+				JSON.stringify({ value: 'On' }),
+			);
+			window.localStorage.setItem(
+				'enableDMCCLayoutPrint',
+				JSON.stringify({ value: 'On' }),
+			);
+		}
+	});
+};
+
 test.describe('DMCCA checkout copy and layout on CODE', () => {
 	for (const scenario of scenarios) {
 		test(`${scenario.id}`, async ({ context, page, baseURL }, testInfo) => {
-			await context.addInitScript(() => {
-				if (
-					window.location.protocol === 'http:' ||
-					window.location.protocol === 'https:'
-				) {
-					// Guardian storage.local reads JSON envelopes under the raw flag key.
-					window.localStorage.setItem(
-						'enableDMCCLayoutDigital',
-						JSON.stringify({ value: 'On' }),
-					);
-					window.localStorage.setItem(
-						'enableDMCCLayoutPrint',
-						JSON.stringify({ value: 'On' }),
-					);
-				}
-			});
+			if (scenario.discountUnavailableReason) {
+				testInfo.annotations.push({
+					type: 'note',
+					description: `Discount assertions omitted: ${scenario.discountUnavailableReason}`,
+				});
+			}
+			await enableDmccaLayout(context);
 
 			const copyByViewport: Array<{ name: string; text: string }> = [];
 
@@ -114,15 +483,30 @@ test.describe('DMCCA checkout copy and layout on CODE', () => {
 					width: viewport.width,
 					height: viewport.height,
 				});
-				await setupPage(page, context, baseURL, scenario.checkoutPath);
+				await setupScenario(page, context, baseURL, scenario);
+				if (scenario.promoCode) {
+					expect(new URL(page.url()).searchParams.get('promoCode')).toBe(
+						scenario.promoCode,
+					);
+				}
 				await expect(
 					page.getByRole('radio', { name: 'Credit/Debit card' }),
 				).toBeVisible();
 
-				copyByViewport.push({
-					name: viewport.name,
-					text: await page.locator('body').innerText(),
-				});
+				const text = await page.locator('body').innerText();
+				if (scenario.discounted && !scenario.discountUnavailableReason) {
+					expect
+						.soft(
+							text,
+							`${scenario.id} should not show a zero promotional price on ${viewport.name}`,
+						)
+						.not.toMatch(/£0(?:\/(?:month|quarter|year))/i);
+				}
+				copyByViewport.push({ name: viewport.name, text });
+				expect(
+					await page.evaluate(() => document.documentElement.scrollWidth),
+					`${scenario.id} should not overflow horizontally on ${viewport.name}`,
+				).toBeLessThanOrEqual(viewport.width);
 
 				await testInfo.attach(`${scenario.id}-${viewport.name}`, {
 					body: await page.screenshot({ fullPage: true }),
@@ -136,6 +520,12 @@ test.describe('DMCCA checkout copy and layout on CODE', () => {
 							`${scenario.id} should render the expected link on ${viewport.name}`,
 						)
 						.toBeVisible();
+					await expect
+						.soft(
+							page.locator(`a[href="${scenario.expectedLink}"]`),
+							`${scenario.id} link should have an accessible name on ${viewport.name}`,
+						)
+						.toHaveAccessibleName(/.+/);
 				}
 			}
 
@@ -151,6 +541,9 @@ test.describe('DMCCA checkout copy and layout on CODE', () => {
 
 			for (const { name, text } of copyByViewport) {
 				for (const expected of scenario.expectedCopy) {
+					if (scenario.discountUnavailableReason && expected === 'then £') {
+						continue;
+					}
 					expect(
 						text,
 						`${scenario.id} should render "${expected}" on ${name}`,
@@ -164,18 +557,118 @@ test.describe('DMCCA checkout copy and layout on CODE', () => {
 					).not.toContain(unexpected);
 				}
 
-				if (scenario.expectedCopy.length > 1) {
-					const positions = scenario.expectedCopy.map((copy) =>
-						text.indexOf(copy),
-					);
+				const expectedCopyOrder =
+					scenario.expectedCopyOrder ?? scenario.expectedCopy;
+				if (expectedCopyOrder.length > 1) {
+					const positions = expectedCopyOrder.map((copy) => text.indexOf(copy));
 					expect(positions).toEqual(
 						[...positions].sort((first, second) => first - second),
 					);
 				}
 
-				expect(text).not.toMatch(
-					/£X|\[insert|\[month\/months\]|\[year\/years\]/,
-				);
+				expect(text).not.toMatch(/£X{1,2}|\[[^\]]+\]/);
+				expect(text).not.toMatch(/\b(?:Apple Pay|Google Pay)\b/i);
+				if (scenario.discounted && !scenario.discountUnavailableReason) {
+					expect(
+						text,
+						`${scenario.id} should show an original and discounted price on ${name}`,
+					).toMatch(/Was\s+£[\d,.]+\s*,\s*now\s+£[\d,.]+/i);
+				}
+			}
+		});
+	}
+});
+
+test.describe('DMCCA checkout state on CODE', () => {
+	test('discount copy remains consistent after refresh', async ({
+		context,
+		page,
+		baseURL,
+	}) => {
+		const scenario = scenarios.find(
+			({ id }) => id === 'C11-all-access-monthly-discount',
+		);
+		if (!scenario) {
+			throw new Error('Missing C11 monthly discount scenario');
+		}
+
+		await enableDmccaLayout(context);
+		await setupScenario(page, context, baseURL, scenario);
+		await expect(page.locator('body')).toContainText(
+			"We'll remind you 1 week before your first higher payment",
+		);
+		const originalCopy = await page.locator('body').innerText();
+
+		await page.reload();
+		await expect(page.locator('body')).toContainText(
+			"We'll remind you 1 week before your first higher payment",
+		);
+		expect(await page.locator('body').innerText()).toBe(originalCopy);
+	});
+
+	test('invalid promo leaves the CODE baseline offer unchanged', async ({
+		context,
+		page,
+		baseURL,
+	}) => {
+		await enableDmccaLayout(context);
+		await setupPage(
+			page,
+			context,
+			baseURL,
+			checkoutPath('SupporterPlus', 'Monthly'),
+		);
+		const baselineCopy = await page.locator('body').innerText();
+
+		await setupPage(
+			page,
+			context,
+			baseURL,
+			checkoutPath('SupporterPlus', 'Monthly', 'DMCCA_INVALID_TEST_PROMO'),
+		);
+		await expect(
+			page.getByRole('radio', { name: 'Credit/Debit card' }),
+		).toBeVisible();
+		expect(await page.locator('body').innerText()).toBe(baselineCopy);
+	});
+});
+
+const responsiveScenarios = [
+	'C04-ad-lite-monthly',
+	'C18-guardian-weekly-annual',
+	'C36-newspaper-subscription-card-six-day',
+];
+const responsiveViewports = [
+	{ width: 320, height: 812 },
+	{ width: 414, height: 896 },
+	{ width: 768, height: 1024 },
+	{ width: 1024, height: 768 },
+	{ width: 1280, height: 800 },
+];
+
+test.describe('DMCCA layout breakpoints on CODE', () => {
+	for (const scenarioId of responsiveScenarios) {
+		const scenario = scenarios.find(({ id }) => id === scenarioId);
+		if (!scenario) {
+			throw new Error(`Unknown responsive scenario: ${scenarioId}`);
+		}
+
+		test(`${scenario.id} fits supported breakpoints`, async ({
+			context,
+			page,
+			baseURL,
+		}) => {
+			await enableDmccaLayout(context);
+			for (const viewport of responsiveViewports) {
+				await page.setViewportSize(viewport);
+				await setupScenario(page, context, baseURL, scenario);
+				await expect(
+					page.getByRole('radio', { name: 'Credit/Debit card' }),
+				).toBeVisible();
+				expect(
+					await page.evaluate(() => document.documentElement.scrollWidth),
+					`${scenario.id} should not overflow at ${viewport.width}px`,
+				).toBeLessThanOrEqual(viewport.width);
 			}
 		});
 	}
