@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useParams } from 'react-router';
 import { InvitationUnavailable } from 'components/onboarding/sections/invitationUnavailable';
 import { GuardianHoldingContent } from 'components/serverSideRendered/guardianHoldingContent';
+import { useAbParticipations } from 'contexts/AbParticipationsContext';
 import { AnalyticsProfileCacheProvider } from 'helpers/customHooks/analyticsProfileCache';
 import type { LandingPageVariant } from 'helpers/globalsAndSwitches/landingPageSettings';
 import type {
@@ -29,6 +30,7 @@ export function Invitation({
 	mode,
 }: InvitationProps) {
 	const { code: invitationCode } = useParams<{ code: string }>();
+	const abParticipations = useAbParticipations();
 
 	const [verification, setVerification] = useState<VerifyInvitationResult>();
 
@@ -37,8 +39,10 @@ export function Invitation({
 			return;
 		}
 
-		void verifyInvitation(invitationCode).then(setVerification);
-	}, [invitationCode]);
+		void verifyInvitation(invitationCode, abParticipations).then(
+			setVerification,
+		);
+	}, [invitationCode, abParticipations]);
 
 	if (isInvitationUnavailable(invitationCode, verification, mode)) {
 		return <InvitationUnavailable />;
