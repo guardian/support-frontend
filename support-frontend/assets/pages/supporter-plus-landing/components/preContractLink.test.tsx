@@ -19,7 +19,6 @@ describe('getPreContractLinkByProduct', () => {
 		['GuardianWeeklyDomestic', 'OneYearGift', undefined],
 		['GuardianWeeklyDomestic', 'ThreeMonthGift', undefined],
 		['GuardianWeeklyRestOfWorld', 'AnnualPlus', undefined],
-
 		['Contribution', 'Monthly', undefined],
 		['OneTimeContribution', 'OneTime', undefined],
 	] as const)(
