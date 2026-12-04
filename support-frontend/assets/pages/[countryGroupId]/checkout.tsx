@@ -2,9 +2,12 @@ import { ThemeProvider } from '@emotion/react';
 import type { CountryCode } from '@modules/internationalisation/country';
 import { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import { BillingPeriod } from '@modules/product/billingPeriod';
+import {
+	productAndRatePlanKeySchema,
+	type ProductRatePlanKey,
+} from '@modules/product-catalog/productCatalog';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import { useEffect, useState } from 'react';
 import ObserverPageLayout from 'components/observer-layout/ObserverPageLayout';
 import { observerThemeButton } from 'components/observer-layout/styles';
 import type { Payment } from 'helpers/forms/checkouts';
@@ -17,8 +20,9 @@ import { isObserverSubdomain } from 'helpers/globalsAndSwitches/observer';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
 import { Country } from 'helpers/internationalisation/classes/country';
 import { fromCountryGroupId } from 'helpers/internationalisation/currency';
+import type { ActiveRatePlanKey } from 'helpers/productCatalog';
 import {
-	type ActiveRatePlanKey,
+	type ActiveProductKey,
 	isProductKey,
 	productCatalog,
 } from 'helpers/productCatalog';
@@ -35,6 +39,7 @@ import {
 } from 'helpers/urls/url';
 import { logException } from 'helpers/utilities/logger';
 import { getWeeklyDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
+import { useEffect, useState } from 'react';
 import type { CheckoutNudgeSettings } from '../../helpers/abTests/checkoutNudgeAbTests';
 import type { LandingPageVariant } from '../../helpers/globalsAndSwitches/landingPageSettings';
 import { getSupportRegionIdConfig } from '../supportRegionConfig';
@@ -56,6 +61,78 @@ type Props = {
 
 const countryId: CountryCode = Country.detect();
 
+type ActiveProductAndRatePlanKey = {
+	[P in ActiveProductKey]: {
+		productKey: P;
+		ratePlanKey: ProductRatePlanKey<P>;
+	};
+}[ActiveProductKey];
+
+/**
+ * Validates that the product is active and that the rate plan belongs to it.
+ * The pairing is checked by the product catalog library's schema.
+ */
+export function parseProductAndRatePlanKey(
+	productParam: string | null,
+	ratePlanParam: string | null,
+): ActiveProductAndRatePlanKey | undefined {
+	const result = productAndRatePlanKeySchema.safeParse({
+		productKey: productParam,
+		productRatePlanKey: ratePlanParam,
+	});
+	if (!result.success || !isProductKey(result.data.productKey)) {
+		return undefined;
+	}
+	// The schema has validated the pairing, but TypeScript can't correlate the two fields
+	return {
+		productKey: result.data.productKey,
+		ratePlanKey: result.data.productRatePlanKey,
+	} as ActiveProductAndRatePlanKey;
+}
+
+// Valid according to the compiler
+// export const validPair: ActiveProductAndRatePlanKey = {
+// 	productKey: 'SupporterPlus',
+// 	ratePlanKey: 'Monthly',
+// };
+
+// Invalid according to the compiler
+// export const invalidPair: ActiveProductAndRatePlanKey = {
+// 	productKey: 'GuardianAdLite',
+// 	ratePlanKey: 'AnnualPlus',
+// };
+
+const getMessageForProductAndRatePlan = (
+	p: ActiveProductAndRatePlanKey,
+): string => {
+	if (p.productKey != 'Contribution') {
+		return 'some default copy';
+	}
+
+	switch (p.ratePlanKey) {
+		case 'Annual':
+			return 'An annual contribution';
+		case 'Monthly':
+			return 'A monthly contribution';
+	}
+};
+
+const getMessageForProductAndRatePlanSeparately = (
+	p: ActiveProductKey,
+	r: ActiveRatePlanKey,
+): string => {
+	if (p != 'Contribution') {
+		return 'some default copy';
+	}
+
+	switch (r) {
+		case 'Annual':
+			return 'An annual contribution';
+		case 'Monthly':
+			return 'A monthly contribution';
+	}
+};
+
 export function Checkout({
 	supportRegionId,
 	appConfig,
@@ -66,28 +143,31 @@ export function Checkout({
 	const urlSearchParams = new URLSearchParams(window.location.search);
 
 	/** 👇 a lot of this is copy/pasted into the thank you page */
-	/** Get and validate product */
-	const productParam = urlSearchParams.get('product');
-	const productKey =
-		productParam && isProductKey(productParam) ? productParam : undefined;
-	const product = productKey && productCatalog[productKey];
-	if (!product) {
-		logException('Product not found');
-		return <div>Product not found</div>;
+	/** Get and validate product and ratePlan */
+	const productAndRatePlan = parseProductAndRatePlanKey(
+		urlSearchParams.get('product'),
+		urlSearchParams.get('ratePlan'),
+	);
+	if (!productAndRatePlan) {
+		logException('Product or rate plan not found');
+		return <div>Product or rate plan not found</div>;
 	}
-
-	/** Get and validate active ratePlan */
-	const ratePlanParam = urlSearchParams.get('ratePlan');
-	const ratePlanKey =
-		ratePlanParam && ratePlanParam in product.ratePlans
-			? (ratePlanParam as ActiveRatePlanKey)
-			: undefined;
-	const ratePlan = ratePlanKey && product.ratePlans[ratePlanKey];
+	const { productKey, ratePlanKey } = productAndRatePlan;
+	const product = productCatalog[productKey];
+	const ratePlan = product?.ratePlans[ratePlanKey];
 	if (!ratePlan) {
-		logException('Rate plan not found');
-		return <div>Rate plan not found</div>;
+		logException('Product or rate plan not found in catalog');
+		return <div>Product or rate plan not found</div>;
 	}
 
+	const message = getMessageForProductAndRatePlan(productAndRatePlan);
+	console.log(message);
+
+	const anotherMessage = getMessageForProductAndRatePlanSeparately(
+		productAndRatePlan.productKey,
+		productAndRatePlan.ratePlanKey,
+	);
+	console.log(anotherMessage);
 	/**
 	 * Get and validate the amount
 	 *
