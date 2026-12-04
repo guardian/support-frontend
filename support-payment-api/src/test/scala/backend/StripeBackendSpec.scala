@@ -700,6 +700,11 @@ class StripeBackendSpec
           StripePaymentIntentsApiResponse.Success(None)
 
         verifyNoInteractions(mockIdentityService)
+        verify(mockCloudWatchService, times(1)).recordPaymentSuccess(PaymentProvider.Stripe)
+        verify(mockCloudWatchService, times(1)).recordPostPaymentTasksError(
+          PaymentProvider.Stripe,
+          "Failed to get payment data from intent id: Payment Intent is missing required details",
+        )
       }
     }
   }
