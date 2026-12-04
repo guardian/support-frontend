@@ -7,7 +7,7 @@ import PreContractLink, {
 describe('getPreContractLinkByProduct', () => {
 	it.each([
 		['SupporterPlus', 'Monthly', preContractLinks.ALL_ACCESS_DIGITAL],
-		['SupporterPlus', 'OneYearStudent', preContractLinks.ALL_ACCESS_DIGITAL],
+		['SupporterPlus', 'OneYearStudent', undefined],
 		['DigitalSubscription', 'Annual', preContractLinks.DIGITAL_PLUS],
 		['GuardianAdLite', 'Monthly', preContractLinks.GUARDIAN_AD_LITE],
 		['HomeDelivery', 'EverydayPlus', preContractLinks.NEWSPAPER],
@@ -16,6 +16,8 @@ describe('getPreContractLinkByProduct', () => {
 		['SubscriptionCard', 'SaturdayPlus', preContractLinks.NEWSPAPER],
 		['SubscriptionCard', 'SundayPlus', preContractLinks.NEWSPAPER],
 		['GuardianWeeklyDomestic', 'AnnualPlus', preContractLinks.GUARDIAN_WEEKLY],
+		['GuardianWeeklyDomestic', 'OneYearGift', undefined],
+		['GuardianWeeklyDomestic', 'ThreeMonthGift', undefined],
 		['GuardianWeeklyRestOfWorld', 'AnnualPlus', undefined],
 		['Contribution', 'Monthly', undefined],
 		['OneTimeContribution', 'OneTime', undefined],
