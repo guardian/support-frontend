@@ -136,7 +136,7 @@ const digitalAnnual = (fullPrice: number): JSX.Element => {
 	return (
 		<>
 			Subscription <strong>auto-renews annually</strong>. Pay{' '}
-			<strong>£{fullPrice}</strong>/year, unless you cancel (if payments were
+			<strong>£{fullPrice}/year</strong>, unless you cancel (if payments were
 			due monthly this would be £{monthlyEquivalent}
 			/month). We'll send you a reminder 14 and 7 days before each renewal. To
 			stop auto-renewal, cancel via{' '}
