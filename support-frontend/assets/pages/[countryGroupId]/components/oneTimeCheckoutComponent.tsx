@@ -674,10 +674,7 @@ export function OneTimeCheckoutComponent({
 						confirmParams: {
 							return_url: stripePayPalReturnUrl(
 								countryGroupId,
-								email,
 								stripePublicKey,
-								currencyKey,
-								finalAmount,
 							),
 						},
 					});
