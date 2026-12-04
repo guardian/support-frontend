@@ -220,7 +220,14 @@ class StripeBackend(
       case "succeeded" =>
         paymentDataFromIntent(paymentIntent) match {
           case Left(error) => {
-            logger.warn(s"Failed to get payment data from intent ${paymentIntent.getId}: ${error.message}")
+            // This payment provider is consistent with what is sent for PayPal payments via Stripe in paymentIntentSucceeded
+            cloudWatchService.recordPaymentSuccess(PaymentProvider.Stripe)
+
+            // We consider failing to get data from the intent a post payment error
+            cloudWatchService.recordPostPaymentTasksError(
+              PaymentProvider.Stripe,
+              s"Failed to get payment data from intent ${paymentIntent.getId}: ${error.message}",
+            )
 
             // If we get here, the payment succeeded so we want to redirect the user to the thank you page
             EitherT.rightT[Future, StripeApiError](
