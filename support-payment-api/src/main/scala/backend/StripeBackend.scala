@@ -221,11 +221,11 @@ class StripeBackend(
         paymentDataFromIntent(paymentIntent) match {
           case Left(error) => {
             // This payment provider is consistent with what is sent for PayPal payments via Stripe in paymentIntentSucceeded
-            cloudWatchService.recordPaymentSuccess(PaymentProvider.Stripe)
-
+            val paymentProvider = PaymentProvider.Stripe
+            cloudWatchService.recordPaymentSuccess(paymentProvider)
             // We consider failing to get data from the intent a post payment error
             cloudWatchService.recordPostPaymentTasksError(
-              PaymentProvider.Stripe,
+              paymentProvider,
               s"Failed to get payment data from intent ${paymentIntent.getId}: ${error.message}",
             )
 
