@@ -39,38 +39,124 @@ export type ActiveProductKey = Extract<
 >;
 
 /*
- * Ideally, would prefer to loop the ActiveProductKey's generating an ActiveRatePlanKey
+ * Allowlist of the rate plans we treat as active for each active product.
+ * A rate plan added to the catalog is not active until it is listed here.
+ * `satisfies` checks each listed plan belongs to its product, not that the list is complete.
  */
-type OneTimeContributionRatePlanKey = ProductRatePlanKey<'OneTimeContribution'>;
-type GuardianAdLiteRatePlanKey = ProductRatePlanKey<'GuardianAdLite'>;
-type DigitalSubscriptionRatePlanKey = ProductRatePlanKey<'DigitalSubscription'>;
-type NationalDeliveryRatePlanKey = ProductRatePlanKey<'NationalDelivery'>;
-type HomeDeliveryRatePlanKey = ProductRatePlanKey<'HomeDelivery'>;
-type SupporterPlusRatePlanKey = ProductRatePlanKey<'SupporterPlus'>;
-type GuardianWeeklyRestOfWorldRatePlanKey =
-	ProductRatePlanKey<'GuardianWeeklyRestOfWorld'>;
-type GuardianWeeklyDomesticRatePlanKey =
-	ProductRatePlanKey<'GuardianWeeklyDomestic'>;
-type SubscriptionCardRatePlanKey = ProductRatePlanKey<'SubscriptionCard'>;
-type ContributionRatePlanKey = ProductRatePlanKey<'Contribution'>;
-type PatronRatePlanKey = ProductRatePlanKey<'Patron'>;
+const activeRatePlanKeys = {
+	GuardianWeeklyDomestic: [
+		'Annual',
+		'AnnualPlus',
+		'AnnualPlusLegacy',
+		'Discount',
+		'Monthly',
+		'MonthlyPlus',
+		'MonthlyPlusLegacy',
+		'OneYearGift',
+		'Quarterly',
+		'QuarterlyPlus',
+		'QuarterlyPlusLegacy',
+		'ThreeMonthGift',
+	],
+	GuardianWeeklyRestOfWorld: [
+		'Annual',
+		'AnnualPlus',
+		'AnnualPlusLegacy',
+		'Discount',
+		'Monthly',
+		'MonthlyPlus',
+		'MonthlyPlusLegacy',
+		'OneYearGift',
+		'Quarterly',
+		'QuarterlyPlus',
+		'QuarterlyPlusLegacy',
+		'ThreeMonthGift',
+	],
+	GuardianAdLite: ['Monthly'],
+	DigitalSubscription: [
+		'Annual',
+		'AnnualTaxExclusive',
+		'Discount',
+		'Monthly',
+		'MonthlyTaxExclusive',
+		'OneYearGift',
+		'Quarterly',
+		'ThreeMonthGift',
+	],
+	NationalDelivery: [
+		'Discount',
+		'Everyday',
+		'EverydayPlus',
+		'Sixday',
+		'SixdayPlus',
+		'Weekend',
+		'WeekendPlus',
+	],
+	HomeDelivery: [
+		'Discount',
+		'Everyday',
+		'EverydayPlus',
+		'Saturday',
+		'SaturdayPlus',
+		'Sixday',
+		'SixdayPlus',
+		'Sunday',
+		'SundayPlus',
+		'Weekend',
+		'WeekendPlus',
+	],
+	SupporterPlus: [
+		'Annual',
+		'AnnualTaxExclusive',
+		'Monthly',
+		'MonthlyTaxExclusive',
+		'OneYearStudent',
+	],
+	SubscriptionCard: [
+		'Discount',
+		'Everyday',
+		'EverydayPlus',
+		'Saturday',
+		'SaturdayPlus',
+		'Sixday',
+		'SixdayPlus',
+		'Sunday',
+		'SundayPlus',
+		'Weekend',
+		'WeekendPlus',
+	],
+	Contribution: ['Annual', 'Monthly'],
+	OneTimeContribution: ['OneTime'],
+	Patron: [
+		'Annual',
+		'BylineAnnual',
+		'BylineMonthly',
+		'Discount',
+		'HeadlineAnnual',
+		'HeadlineMonthly',
+		'MastheadAnnual',
+		'MastheadMonthly',
+		'Monthly',
+		'V1DeprecatedAnnual',
+		'V1DeprecatedMonthly',
+	],
+} as const satisfies {
+	[P in ActiveProductKey]: ReadonlyArray<ProductRatePlanKey<P>>;
+};
 
-export type ActiveRatePlanKey = keyof Record<
-	| OneTimeContributionRatePlanKey
-	| GuardianAdLiteRatePlanKey
-	| DigitalSubscriptionRatePlanKey
-	| NationalDeliveryRatePlanKey
-	| HomeDeliveryRatePlanKey
-	| SupporterPlusRatePlanKey
-	| GuardianWeeklyRestOfWorldRatePlanKey
-	// eslint-disable-next-line @typescript-eslint/no-duplicate-type-constituents -- we need to investigate how to avoid this duplication, but for now it's easier to maintain the types separately across products
-	| GuardianWeeklyDomesticRatePlanKey
-	// eslint-disable-next-line @typescript-eslint/no-duplicate-type-constituents -- we need to investigate how to avoid this duplication, but for now it's easier to maintain the types separately across products
-	| SubscriptionCardRatePlanKey
-	| ContributionRatePlanKey
-	| PatronRatePlanKey,
-	true
->;
+export type ActiveRatePlanKeyFor<P extends ActiveProductKey> =
+	(typeof activeRatePlanKeys)[P][number];
+
+export type ActiveRatePlanKey = ActiveRatePlanKeyFor<ActiveProductKey>;
+
+export function isActiveRatePlanKey<P extends ActiveProductKey>(
+	productKey: P,
+	ratePlanKey: unknown,
+): ratePlanKey is ActiveRatePlanKeyFor<P> {
+	return (activeRatePlanKeys[productKey] as readonly unknown[]).includes(
+		ratePlanKey,
+	);
+}
 
 export const productCatalog = window.guardian.productCatalog;
 // TODO: we should probably move into using this function so we can acess the an updated version of the product catalog
