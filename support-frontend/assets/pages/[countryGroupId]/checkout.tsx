@@ -146,22 +146,26 @@ export function Checkout({
 	const { currencyKey } = getSupportRegionIdConfig(supportRegionId);
 	const urlSearchParams = new URLSearchParams(window.location.search);
 
-	/** 👇 a lot of this is copy/pasted into the thank you page */
 	/** Get and validate product and ratePlan */
+	const productFromQs = urlSearchParams.get('product');
+	const ratePlanFromQs = urlSearchParams.get('ratePlan');
 	const productAndRatePlan = parseProductAndRatePlanKey(
-		urlSearchParams.get('product'),
-		urlSearchParams.get('ratePlan'),
+		productFromQs,
+		ratePlanFromQs,
 	);
 	if (!productAndRatePlan) {
-		logException('Product or rate plan not found');
-		return <div>Product or rate plan not found</div>;
+		const message = `Invalid product and rate plan supplied. Product: ${productFromQs}. Rate Plan: ${ratePlanFromQs} `;
+		logException(message);
+		throw new Error(message);
 	}
+
 	const { productKey, ratePlanKey } = productAndRatePlan;
 	const product = productCatalog[productKey];
 	const ratePlan = product?.ratePlans[ratePlanKey];
 	if (!ratePlan) {
-		logException('Product or rate plan not found in catalog');
-		return <div>Product or rate plan not found</div>;
+		const message = `Product or rate plan not found in catalog. Product: ${productKey}. Rate Plan: ${ratePlanKey} `;
+		logException(message);
+		throw new Error(message);
 	}
 
 	const message = getMessageForProductAndRatePlan(productAndRatePlan);
