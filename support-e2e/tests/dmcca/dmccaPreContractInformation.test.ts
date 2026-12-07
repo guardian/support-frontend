@@ -581,18 +581,52 @@ test.describe('DMCCA', () => {
 						.toBeLessThanOrEqual(viewport.width);
 
 					if (scenario.expectedLink) {
-						await expect
-							.soft(
-								page.locator(`a[href="${scenario.expectedLink}"]`),
-								`${scenario.id} should render the expected link on ${viewport.name}`,
-							)
-							.toBeVisible();
-						await expect
-							.soft(
-								page.locator(`a[href="${scenario.expectedLink}"]`),
-								`${scenario.id} link should have an accessible name on ${viewport.name}`,
-							)
-							.toHaveAccessibleName(/.+/);
+						const links = scenario.observer
+							? [
+									{
+										name: 'pre-contract information',
+										locator: page.locator(`a[href="${scenario.expectedLink}"]`),
+									},
+							  ]
+							: [
+									{
+										name: 'cooling-off',
+										locator: page
+											.getByRole('paragraph')
+											.filter({ hasText: 'Cooling-off rights:' })
+											.locator('a'),
+									},
+									{
+										name: 'pre-contract information',
+										locator: page
+											.getByRole('paragraph')
+											.filter({
+												hasText:
+													'For more important information about your subscription',
+											})
+											.locator('a'),
+									},
+							  ];
+						for (const { name, locator } of links) {
+							await expect
+								.soft(
+									locator,
+									`${scenario.id} ${name} link on ${viewport.name}`,
+								)
+								.toBeVisible();
+							await expect
+								.soft(
+									locator,
+									`${scenario.id} ${name} link on ${viewport.name}`,
+								)
+								.toHaveAttribute('href', scenario.expectedLink);
+							await expect
+								.soft(
+									locator,
+									`${scenario.id} ${name} link on ${viewport.name}`,
+								)
+								.toHaveAccessibleName(/.+/);
+						}
 					}
 				}
 
