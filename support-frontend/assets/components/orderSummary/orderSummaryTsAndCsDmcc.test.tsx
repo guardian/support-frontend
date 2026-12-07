@@ -36,10 +36,10 @@ describe('orderSummaryTs&Cs Dmcc Snapshot comparison', () => {
 		['GuardianWeeklyDomestic', 'ThreeMonthGift', undefined, mockDate],
 		['SubscriptionCard', 'WeekendPlus', 'weekend', undefined],
 		['SubscriptionCard', 'Sunday', 'Observer', undefined],
-		['NationalDelivery', 'SixdayPlus', 'six day', undefined],
-		['NationalDelivery', 'Sunday', 'Observer', undefined],
 		['HomeDelivery', 'SixdayPlus', 'six day', undefined],
 		['HomeDelivery', 'Sunday', 'Observer', undefined],
+		['NationalDelivery', 'SixdayPlus', 'six day', undefined],
+		['NationalDelivery', 'Sunday', 'Observer', undefined],
 	];
 	it.each(orderSummaryProductKeys)(
 		`dmcca orderSummaryTs&Cs render product:%s/ratePlan:%s correctly (%s)`,

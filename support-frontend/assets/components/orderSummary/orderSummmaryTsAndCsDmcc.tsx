@@ -86,7 +86,7 @@ function getSummaryTsAndCs(
 			SixdayPlus: paperDeliveryMonthly(ratePlanName, startDate),
 			WeekendPlus: paperDeliveryMonthly(ratePlanName, startDate),
 			SaturdayPlus: paperDeliveryMonthly(ratePlanName, startDate),
-			Sunday: paperSundayDeliveryMonthly(startDate),
+			Sunday: undefined, // Observer National delivery not supported
 		},
 		HomeDelivery: {
 			EverydayPlus: paperDeliveryMonthly(ratePlanName, startDate),
