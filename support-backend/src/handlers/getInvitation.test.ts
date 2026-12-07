@@ -102,7 +102,7 @@ describe('GET /invitation/:invitationCode', () => {
 	});
 
 	it('returns the upstream invitation as JSON when it has not expired', async () => {
-		const body = invitationBody(Date.now() + 60_000);
+		const body = invitationBody(Math.floor(Date.now() / 1000) + 60);
 		const getInvitationSpy = jest
 			.spyOn(service, 'getInvitation')
 			.mockResolvedValueOnce({ status: 200, body });
