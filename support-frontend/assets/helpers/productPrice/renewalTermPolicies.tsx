@@ -1,7 +1,9 @@
+import { getCurrencyByCode } from '@modules/internationalisation/currency';
 import type { RecurringBillingPeriod } from '@modules/product/billingPeriod';
 import { BillingPeriod } from '@modules/product/billingPeriod';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import dayjs from 'dayjs';
+import { simpleFormatAmount } from 'helpers/forms/checkouts';
 import { manageAccountLink } from 'helpers/legal';
 import type {
 	ActiveProductKey,
@@ -28,6 +30,9 @@ import {
 import { monthlyEquivalentPrice } from './monthlyEquivalentPrice';
 
 export const promotionExpiryDateFormat = 'dddd, MMMM D, YYYY';
+
+const formatAsGBP = (amount: number) =>
+	simpleFormatAmount(getCurrencyByCode('GBP'), amount);
 
 const getFirstPaymentDate = (
 	productKey: ActiveProductKey,
@@ -80,10 +85,11 @@ const contributionMonthly = (
 const digitalMonthly = (fullPrice: number): JSX.Element => (
 	<>
 		Subscription <strong>auto-renews monthly</strong>. Pay{' '}
-		<strong>£{fullPrice}/month</strong>, unless you cancel. We'll remind you
-		every 6 months, 1 week before your subscription auto-renews. To stop
-		auto-renewal, cancel via {textLink('Manage My Account', manageAccountLink)}{' '}
-		before your next renewal date.
+		<strong>{formatAsGBP(fullPrice)}/month</strong>, unless you cancel. We'll
+		remind you every 6 months, 1 week before your subscription auto-renews. To
+		stop auto-renewal, cancel via{' '}
+		{textLink('Manage My Account', manageAccountLink)} before your next renewal
+		date.
 	</>
 );
 const printMonthly = (
@@ -99,9 +105,9 @@ const printMonthly = (
 		<>
 			Subscription <strong>auto-renews monthly</strong>. Your first payment will
 			be taken on {formatUserDate(firstPaymentDate)}. You'll pay{' '}
-			<strong>£{fullPrice}/month</strong>, unless you cancel. We'll remind you
-			every 6 months, 1 week before your subscription auto-renews. To stop
-			auto-renewal, cancel via{' '}
+			<strong>{formatAsGBP(fullPrice)}/month</strong>, unless you cancel. We'll
+			remind you every 6 months, 1 week before your subscription auto-renews. To
+			stop auto-renewal, cancel via{' '}
 			{textLink('Manage My Account', manageAccountLink)} before your next
 			renewal date.
 		</>
@@ -136,8 +142,8 @@ const digitalAnnual = (fullPrice: number): JSX.Element => {
 	return (
 		<>
 			Subscription <strong>auto-renews annually</strong>. Pay{' '}
-			<strong>£{fullPrice}/year</strong>, unless you cancel (if payments were
-			due monthly this would be £{monthlyEquivalent}
+			<strong>{formatAsGBP(fullPrice)}/year</strong>, unless you cancel (if
+			payments were due monthly this would be {formatAsGBP(monthlyEquivalent)}
 			/month). We'll send you a reminder 14 and 7 days before each renewal. To
 			stop auto-renewal, cancel via{' '}
 			{textLink('Manage My Account', manageAccountLink)} before your next
@@ -163,8 +169,8 @@ const printAnnual = (
 		<>
 			Subscription <strong>auto-renews annually</strong>. Your first payment
 			will be taken on {formatUserDate(firstPaymentDate)}. You'll pay{' '}
-			<strong>£{fullPrice}/year</strong>, unless you cancel (if payments were
-			due monthly this would be £{monthlyEquivalent}
+			<strong>{formatAsGBP(fullPrice)}/year</strong>, unless you cancel (if
+			payments were due monthly this would be {formatAsGBP(monthlyEquivalent)}
 			/month). We'll send you a reminder 14 and 7 days before each renewal. To
 			stop auto-renewal, cancel via{' '}
 			{textLink('Manage My Account', manageAccountLink)} before your next
@@ -190,10 +196,10 @@ const printQuarterly = (
 		<>
 			Subscription <strong>auto-renews quarterly</strong>. Your first payment
 			will be taken on {formatUserDate(firstPaymentDate)}. You'll pay{' '}
-			<strong>£{fullPrice}/quarter</strong>, unless you cancel (if payments were
-			due monthly this would be £{monthlyEquivalent}/month). We'll remind you
-			every 6 months, 1 week before your subscription auto-renews. To stop
-			auto-renewal, cancel via{' '}
+			<strong>{formatAsGBP(fullPrice)}/quarter</strong>, unless you cancel (if
+			payments were due monthly this would be {formatAsGBP(monthlyEquivalent)}
+			/month). We'll remind you every 6 months, 1 week before your subscription
+			auto-renews. To stop auto-renewal, cancel via{' '}
 			{textLink('Manage My Account', manageAccountLink)} before your next
 			renewal date.
 		</>
@@ -274,14 +280,14 @@ const promotionDigitalMonthly = (
 	return (
 		<>
 			Subscription <strong>auto-renews monthly</strong>. Pay{' '}
-			<strong>£{discountPrice}/month</strong> for{' '}
+			<strong>{formatAsGBP(discountPrice)}/month</strong> for{' '}
 			<strong>
 				{durationPeriods} {periodName}
 			</strong>
-			, then <strong>£{fullPrice}/month</strong> from <strong>{expiry}</strong>,
-			unless you cancel. We'll remind you 1 week before your first higher
-			payment, then every 6 months, 1 week before your subscription auto-renews.
-			To stop auto-renewal, cancel via{' '}
+			, then <strong>{formatAsGBP(fullPrice)}/month</strong> from{' '}
+			<strong>{expiry}</strong>, unless you cancel. We'll remind you 1 week
+			before your first higher payment, then every 6 months, 1 week before your
+			subscription auto-renews. To stop auto-renewal, cancel via{' '}
 			{textLink('Manage My Account', manageAccountLink)} before your next
 			renewal date.
 		</>
@@ -308,14 +314,14 @@ const promotionPrintMonthly = (
 		<>
 			Subscription <strong>auto-renews monthly</strong>. Your first payment will
 			be taken on <strong>{firstPaymentDate}</strong>. You'll pay{' '}
-			<strong>£{discountedPrice}/month</strong> for{' '}
+			<strong>{formatAsGBP(discountedPrice)}/month</strong> for{' '}
 			<strong>
 				{durationPeriods} {periodName}
 			</strong>
-			, then <strong>£{fullPrice}/month</strong> from <strong>{expiry}</strong>,
-			unless you cancel. We'll remind you 1 week before your first higher
-			payment, then every 6 months, 1 week before your subscription auto-renews.
-			To stop auto-renewal, cancel via{' '}
+			, then <strong>{formatAsGBP(fullPrice)}/month</strong> from{' '}
+			<strong>{expiry}</strong>, unless you cancel. We'll remind you 1 week
+			before your first higher payment, then every 6 months, 1 week before your
+			subscription auto-renews. To stop auto-renewal, cancel via{' '}
 			{textLink('Manage My Account', manageAccountLink)} before your next
 			renewal date.
 		</>
@@ -345,16 +351,17 @@ const promotionPrintQuarterly = (
 		<>
 			Subscription <strong>auto-renews quarterly</strong>. Your first payment
 			will be taken on {firstPaymentDate}. You'll pay{' '}
-			<strong>£{discountedPrice}/quarter</strong> for{' '}
+			<strong>{formatAsGBP(discountedPrice)}/quarter</strong> for{' '}
 			<strong>
 				{durationPeriods} {periodName}
 			</strong>
-			, then <strong>£{fullPrice}/quarter</strong> from{' '}
+			, then <strong>{formatAsGBP(fullPrice)}/quarter</strong> from{' '}
 			<strong>{expiry}</strong>, unless you cancel (if payments were due monthly
-			this would be £{discountMonthlyEquivalent}/month for {durationPeriods}{' '}
-			{periodName}, then £{monthlyEquivalent}/month). We'll remind you 1 week
-			before your first higher payment, then every 6 months, 1 week before your
-			subscription auto-renews. To stop auto-renewal, cancel via{' '}
+			this would be {formatAsGBP(discountMonthlyEquivalent)}/month for{' '}
+			{durationPeriods} {periodName}, then {formatAsGBP(monthlyEquivalent)}
+			/month). We'll remind you 1 week before your first higher payment, then
+			every 6 months, 1 week before your subscription auto-renews. To stop
+			auto-renewal, cancel via{' '}
 			{textLink('Manage My Account', manageAccountLink)} before your next
 			renewal date.
 		</>
@@ -393,14 +400,15 @@ const promotionDigitalAnnual = (
 	return (
 		<>
 			Subscription <strong>auto-renews annually</strong>. Pay{' '}
-			<strong>£{discountPrice}/year</strong> for{' '}
+			<strong>{formatAsGBP(discountPrice)}/year</strong> for{' '}
 			<strong>
 				{durationPeriods} {periodName}
 			</strong>
-			, then <strong>£{fullPrice}/year</strong> from <strong>{expiry}</strong>,
-			unless you cancel (if payments were due monthly this would be £
-			{discountPriceMonthlyEquivalent}/month for {durationPeriods} {periodName},
-			then £{fullPriceMonthlyEquivalent}
+			, then <strong>{formatAsGBP(fullPrice)}/year</strong> from{' '}
+			<strong>{expiry}</strong>, unless you cancel (if payments were due monthly
+			this would be {formatAsGBP(discountPriceMonthlyEquivalent)}/month for{' '}
+			{durationPeriods} {periodName}, then{' '}
+			{formatAsGBP(fullPriceMonthlyEquivalent)}
 			/month). We'll send you a reminder 14 and 7 days before each renewal. To
 			stop auto-renewal, cancel via{' '}
 			{textLink('Manage My Account', manageAccountLink)} before your next
@@ -447,14 +455,15 @@ const promotionPrintAnnual = (
 		<>
 			Subscription <strong>auto-renews annually</strong>. Your first payment
 			will be taken on {firstPaymentDate}. You'll pay{' '}
-			<strong>£{discountPrice}/year</strong> for{' '}
+			<strong>{formatAsGBP(discountPrice)}/year</strong> for{' '}
 			<strong>
 				{durationPeriods} {periodName}
 			</strong>
-			, then <strong>£{fullPrice}/year</strong> from <strong>{expiry}</strong>,
-			unless you cancel (if payments were due monthly this would be £
-			{discountPriceMonthlyEquivalent}/month for {durationPeriods} {periodName},
-			then £{fullPriceMonthlyEquivalent}
+			, then <strong>{formatAsGBP(fullPrice)}/year</strong> from{' '}
+			<strong>{expiry}</strong>, unless you cancel (if payments were due monthly
+			this would be {formatAsGBP(discountPriceMonthlyEquivalent)}/month for{' '}
+			{durationPeriods} {periodName}, then{' '}
+			{formatAsGBP(fullPriceMonthlyEquivalent)}
 			/month). We'll send you a reminder 14 and 7 days before each renewal. To
 			stop auto-renewal, cancel via{' '}
 			{textLink('Manage My Account', manageAccountLink)} before your next
