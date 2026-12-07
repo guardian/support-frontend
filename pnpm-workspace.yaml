@@ -40,7 +40,7 @@ overrides:
   shell-quote@<1.11.0: 1.11.0
   nanoid@3: 3.3.18
   postcss: 8.5.23
-  websocket-driver@<0.8.1: 0.8.1
+  websocket-driver@<0.8.3: 0.8.3
 
 allowBuilds:
   '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/7ef14a8584206be825431e9f94664db6c8e06253': true
