@@ -109,19 +109,15 @@ export function parseProductAndRatePlanKey(
 const getMessageForProductAndRatePlan = (
 	p: ActiveProductAndRatePlanKey,
 ): string => {
-	if (p.productKey != 'SupporterPlus') {
+	if (p.productKey != 'Contribution') {
 		return 'some default copy';
 	}
 
 	switch (p.ratePlanKey) {
 		case 'Annual':
-		case 'AnnualTaxExclusive':
-			return 'An annual S+';
+			return 'An annual contribution';
 		case 'Monthly':
-		case 'MonthlyTaxExclusive':
-			return 'A monthly S+';
-		case 'OneYearStudent':
-			return 'A student S+';
+			return 'A monthly contribution';
 	}
 };
 
