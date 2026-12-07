@@ -36,7 +36,6 @@ export function FooterTsAndCs({
 	ratePlanKey,
 }: FooterTsAndCsProps) {
 	const { isPrintDmcc } = useDmccLayout(productKey, ratePlanKey);
-	const privacy = <a href={privacyLink}>Privacy Policy</a>;
 	const getProductNameSummary = (): string => {
 		switch (productKey) {
 			case 'GuardianAdLite':
@@ -81,14 +80,14 @@ export function FooterTsAndCs({
 	const personalData = (
 		<p css={marginTop}>
 			To find out what personal data we collect and how we use it, please visit
-			our {privacy}.
+			our {textLink('Privacy Policy', privacyLink)}.
 		</p>
 	);
 	const personalDataDmccPrint = (
 		<p css={marginTop}>
 			We will share your contact and subscription details with our fulfilment
 			partners. To find out what personal data we collect and how we use it,
-			please visit our {privacy}.
+			please visit our {textLink('Privacy Policy', privacyLink)}.
 		</p>
 	);
 
