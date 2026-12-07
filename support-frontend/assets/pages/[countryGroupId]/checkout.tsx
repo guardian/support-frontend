@@ -2,7 +2,6 @@ import { ThemeProvider } from '@emotion/react';
 import type { CountryCode } from '@modules/internationalisation/country';
 import { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import { BillingPeriod } from '@modules/product/billingPeriod';
-import { productAndRatePlanKeySchema } from '@modules/product-catalog/productCatalog';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import { useEffect, useState } from 'react';
@@ -19,11 +18,7 @@ import type { AppConfig } from 'helpers/globalsAndSwitches/window';
 import { Country } from 'helpers/internationalisation/classes/country';
 import { fromCountryGroupId } from 'helpers/internationalisation/currency';
 import {
-	type ActiveProductKey,
-	type ActiveRatePlanKey,
-	type ActiveRatePlanKeyFor,
-	isActiveRatePlanKey,
-	isProductKey,
+	parseProductAndRatePlanKey,
 	productCatalog,
 } from 'helpers/productCatalog';
 import { getAppliedPromotion } from 'helpers/productPrice/appliedPromotion';
@@ -60,40 +55,6 @@ type Props = {
 
 const countryId: CountryCode = Country.detect();
 
-type ActiveProductAndRatePlanKey = {
-	[P in ActiveProductKey]: {
-		productKey: P;
-		ratePlanKey: ActiveRatePlanKeyFor<P>;
-	};
-}[ActiveProductKey];
-
-/**
- * Validates that the product is active and that the rate plan is an active
- * rate plan of that product. The pairing is checked by the product catalog
- * library's schema, and active rate plans by the allowlist in productCatalog.
- */
-export function parseProductAndRatePlanKey(
-	productParam: string | null,
-	ratePlanParam: string | null,
-): ActiveProductAndRatePlanKey | undefined {
-	const result = productAndRatePlanKeySchema.safeParse({
-		productKey: productParam,
-		productRatePlanKey: ratePlanParam,
-	});
-	if (
-		!result.success ||
-		!isProductKey(result.data.productKey) ||
-		!isActiveRatePlanKey(result.data.productKey, result.data.productRatePlanKey)
-	) {
-		return undefined;
-	}
-	// The schema has validated the pairing, but TypeScript can't correlate the two fields
-	return {
-		productKey: result.data.productKey,
-		ratePlanKey: result.data.productRatePlanKey,
-	} as ActiveProductAndRatePlanKey;
-}
-
 // Valid according to the compiler
 // export const validPair: ActiveProductAndRatePlanKey = {
 // 	productKey: 'SupporterPlus',
@@ -106,36 +67,36 @@ export function parseProductAndRatePlanKey(
 // 	ratePlanKey: 'AnnualPlus',
 // };
 
-const getMessageForProductAndRatePlan = (
-	p: ActiveProductAndRatePlanKey,
-): string => {
-	if (p.productKey != 'Contribution') {
-		return 'some default copy';
-	}
+// const getMessageForProductAndRatePlan = (
+// 	p: ActiveProductAndRatePlanKey,
+// ): string => {
+// 	if (p.productKey != 'Contribution') {
+// 		return 'some default copy';
+// 	}
 
-	switch (p.ratePlanKey) {
-		case 'Annual':
-			return 'An annual contribution';
-		case 'Monthly':
-			return 'A monthly contribution';
-	}
-};
+// 	switch (p.ratePlanKey) {
+// 		case 'Annual':
+// 			return 'An annual contribution';
+// 		case 'Monthly':
+// 			return 'A monthly contribution';
+// 	}
+// };
 
-const getMessageForProductAndRatePlanSeparately = (
-	p: ActiveProductKey,
-	r: ActiveRatePlanKey,
-): string => {
-	if (p != 'Contribution') {
-		return 'some default copy';
-	}
+// const getMessageForProductAndRatePlanSeparately = (
+// 	p: ActiveProductKey,
+// 	r: ActiveRatePlanKey,
+// ): string => {
+// 	if (p != 'Contribution') {
+// 		return 'some default copy';
+// 	}
 
-	switch (r) {
-		case 'Annual':
-			return 'An annual contribution';
-		case 'Monthly':
-			return 'A monthly contribution';
-	}
-};
+// 	switch (r) {
+// 		case 'Annual':
+// 			return 'An annual contribution';
+// 		case 'Monthly':
+// 			return 'A monthly contribution';
+// 	}
+// };
 
 export function Checkout({
 	supportRegionId,
@@ -168,14 +129,6 @@ export function Checkout({
 		throw new Error(message);
 	}
 
-	const message = getMessageForProductAndRatePlan(productAndRatePlan);
-	console.log(message);
-
-	const anotherMessage = getMessageForProductAndRatePlanSeparately(
-		productAndRatePlan.productKey,
-		productAndRatePlan.ratePlanKey,
-	);
-	console.log(anotherMessage);
 	/**
 	 * Get and validate the amount
 	 *
