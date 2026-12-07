@@ -1304,6 +1304,7 @@ export default function CheckoutForm({
 								paypalClientId={paypalClientId}
 								setErrorMessage={setErrorMessage}
 								setErrorContext={setErrorContext}
+								dmcc={dmcc}
 							/>
 						</div>
 						{errorMessage && (

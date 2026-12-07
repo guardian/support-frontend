@@ -12,6 +12,7 @@ import {
 	getPayPalEnv,
 	paypalSdkFundingBlocklist,
 } from '../checkout/helpers/payPalSdkOptions';
+import type { DmccLayouts } from '../helpers/useDMCCLayout';
 import type { PaymentMethod } from './paymentFields';
 
 type ApprovedSetupToken = {
@@ -30,6 +31,7 @@ type SubmitButtonProps = {
 	paypalClientId: string;
 	setErrorMessage: (message: string) => void;
 	setErrorContext: (context: string) => void;
+	dmcc: DmccLayouts;
 };
 
 const useFormIsValid = (
@@ -90,15 +92,19 @@ export function SubmitButton({
 	paypalClientId,
 	setErrorMessage,
 	setErrorContext,
+	dmcc,
 }: SubmitButtonProps) {
 	// We only need this for PayPalCompletePayments
 	const formIsValid = useFormIsValid(paymentMethod, formRef);
 
+	const dmccPrintButtonText = dmcc.isPrintDmcc
+		? buttonText
+		: 'Continue to payment'; // StripeHostedCheckout applies to Observer-only currently
 	switch (paymentMethod) {
 		case 'StripeHostedCheckout':
 			return (
 				<DefaultPaymentButton
-					buttonText="Continue to payment"
+					buttonText={dmccPrintButtonText}
 					onClick={() => {
 						// no-op
 						// This isn't needed because we are now using the formOnSubmit handler
