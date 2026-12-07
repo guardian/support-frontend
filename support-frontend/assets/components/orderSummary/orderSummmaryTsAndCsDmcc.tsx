@@ -9,6 +9,7 @@ import { formatUserDate } from 'helpers/utilities/dateConversions';
 import { getProductFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
 import {
 	isGuardianWeeklyGiftProduct,
+	isObserverProduct,
 	isPrintProduct,
 } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
 
@@ -124,6 +125,7 @@ export function OrderSummaryTsAndCsDmcca({
 	);
 	const digitalBenefits =
 		isPrintProduct(productKey) &&
+		!isObserverProduct(productKey, ratePlanKey) &&
 		!isGuardianWeeklyGiftProduct(productKey, ratePlanKey) ? (
 			<p css={rowSpacing}>Your digital benefits will start today.</p>
 		) : null;

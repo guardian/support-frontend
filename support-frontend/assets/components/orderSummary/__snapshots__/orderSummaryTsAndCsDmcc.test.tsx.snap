@@ -14,13 +14,13 @@ exports[`orderSummaryTs&Cs Dmcc Snapshot comparison dmcca orderSummaryTs&Cs rend
 
 exports[`orderSummaryTs&Cs Dmcc Snapshot comparison dmcca orderSummaryTs&Cs render product:HomeDelivery/ratePlan:SixdayPlus correctly (six day) 1`] = `"You will receive your first newspaper delivery on Saturday, November 28, 2026 as part of your six day subscription.Your digital benefits will start today."`;
 
-exports[`orderSummaryTs&Cs Dmcc Snapshot comparison dmcca orderSummaryTs&Cs render product:HomeDelivery/ratePlan:Sunday correctly (Observer) 1`] = `"You will receive your first newspaper delivery on Sunday, November 29, 2026, as part of your Observer subscription.Your digital benefits will start today."`;
+exports[`orderSummaryTs&Cs Dmcc Snapshot comparison dmcca orderSummaryTs&Cs render product:HomeDelivery/ratePlan:Sunday correctly (Observer) 1`] = `"You will receive your first newspaper delivery on Sunday, November 29, 2026, as part of your Observer subscription."`;
 
 exports[`orderSummaryTs&Cs Dmcc Snapshot comparison dmcca orderSummaryTs&Cs render product:NationalDelivery/ratePlan:SixdayPlus correctly (six day) 1`] = `"You will receive your first newspaper delivery on Saturday, November 28, 2026 as part of your six day subscription.Your digital benefits will start today."`;
 
 exports[`orderSummaryTs&Cs Dmcc Snapshot comparison dmcca orderSummaryTs&Cs render product:NationalDelivery/ratePlan:Sunday correctly (Observer) 1`] = `"You will receive your first newspaper delivery on Sunday, November 29, 2026, as part of your Observer subscription.Your digital benefits will start today."`;
 
-exports[`orderSummaryTs&Cs Dmcc Snapshot comparison dmcca orderSummaryTs&Cs render product:SubscriptionCard/ratePlan:Sunday correctly (Observer) 1`] = `"Your physical subscription card will be delivered to your door by Sunday, December 6, 2026. Use it to collect your newspaper in store each Sunday, starting Sunday, December 6, 2026.Your digital benefits will start today."`;
+exports[`orderSummaryTs&Cs Dmcc Snapshot comparison dmcca orderSummaryTs&Cs render product:SubscriptionCard/ratePlan:Sunday correctly (Observer) 1`] = `"Your physical subscription card will be delivered to your door by Sunday, December 6, 2026. Use it to collect your newspaper in store each Sunday, starting Sunday, December 6, 2026."`;
 
 exports[`orderSummaryTs&Cs Dmcc Snapshot comparison dmcca orderSummaryTs&Cs render product:SubscriptionCard/ratePlan:WeekendPlus correctly (weekend) 1`] = `"Your physical subscription card will be delivered to your door by Saturday, December 5, 2026, for you to collect in store the first newspaper edition you are entitled to in your weekend subscription.Your digital benefits will start today."`;
 
