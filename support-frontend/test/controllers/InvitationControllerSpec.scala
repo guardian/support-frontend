@@ -38,18 +38,18 @@ class InvitationControllerSpec extends AnyWordSpec with Matchers {
     }
 
     "return 200 when the invitation has not expired" in {
-      val result = InvitationController.resultFromGetInvitation(200, invitationBody(2000), nowMillis = 1500)
+      val result = InvitationController.resultFromGetInvitation(200, invitationBody(2), nowMillis = 1500)
       result.header.status mustBe 200
     }
 
     "return 410 with reason expired when the invitation has expired" in {
-      val result = InvitationController.resultFromGetInvitation(200, invitationBody(1000), nowMillis = 2000)
+      val result = InvitationController.resultFromGetInvitation(200, invitationBody(1), nowMillis = 2000)
       result.header.status mustBe 410
       jsonBody(result) mustBe Json.obj("reason" -> "expired")
     }
 
     "return 410 with reason expired when expiryDate equals now" in {
-      val result = InvitationController.resultFromGetInvitation(200, invitationBody(1000), nowMillis = 1000)
+      val result = InvitationController.resultFromGetInvitation(200, invitationBody(1), nowMillis = 1000)
       result.header.status mustBe 410
       jsonBody(result) mustBe Json.obj("reason" -> "expired")
     }

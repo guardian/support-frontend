@@ -22,7 +22,7 @@ const parseExpiryDate = (body: string): number | undefined => {
 	}
 };
 
-// A 200 whose expiryDate has passed is returned as 410 with reason "expired"
+// expiryDate is in epoch seconds. A 200 whose expiryDate has passed is returned as 410 with reason "expired"
 // so expiry is decided with server time. Upstream 410 is returned with reason
 // "alreadyAccepted". Any other non-200 upstream response is passed through.
 export const resultFromGetInvitation = (
@@ -47,7 +47,7 @@ export const resultFromGetInvitation = (
 		};
 	}
 
-	if (expiryDate <= nowMillis) {
+	if (expiryDate * 1000 <= nowMillis) {
 		return { status: 410, type: 'json', body: { reason: 'expired' } };
 	}
 

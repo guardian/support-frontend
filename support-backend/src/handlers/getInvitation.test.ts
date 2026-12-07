@@ -31,14 +31,14 @@ describe('resultFromGetInvitation', () => {
 	});
 
 	it('returns 200 when the invitation has not expired', () => {
-		const body = invitationBody(2000);
+		const body = invitationBody(2);
 		const result = resultFromGetInvitation({ status: 200, body }, 1500);
 		expect(result).toEqual({ status: 200, type: 'json', body });
 	});
 
 	it('returns 410 with reason expired when the invitation has expired', () => {
 		const result = resultFromGetInvitation(
-			{ status: 200, body: invitationBody(1000) },
+			{ status: 200, body: invitationBody(1) },
 			2000,
 		);
 		expect(result).toEqual({
@@ -50,7 +50,7 @@ describe('resultFromGetInvitation', () => {
 
 	it('returns 410 with reason expired when expiryDate equals now', () => {
 		const result = resultFromGetInvitation(
-			{ status: 200, body: invitationBody(1000) },
+			{ status: 200, body: invitationBody(1) },
 			1000,
 		);
 		expect(result).toEqual({
