@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { space } from '@guardian/source/foundations';
+import { brand, space } from '@guardian/source/foundations';
 import type { CountryGroupId } from '@modules/internationalisation/countryGroup';
 import { StripeDisclaimer } from 'components/stripe/stripeDisclaimer';
 import {
@@ -23,6 +23,10 @@ import { textLink } from '../../../helpers/utilities/textLink';
 
 const marginTop = css`
 	margin-top: ${space[1]}px;
+	& a,
+	a:visited {
+		color: ${brand[500]};
+	}
 `;
 
 interface FooterTsAndCsProps {
@@ -55,10 +59,10 @@ export function FooterTsAndCs({
 			case 'HomeDelivery':
 			case 'NationalDelivery':
 			case 'SubscriptionCard':
-				return textLink('Terms & Conditions', paperTermsLink);
+				return textLink('Terms and Conditions', paperTermsLink);
 			case 'GuardianWeeklyDomestic':
 			case 'GuardianWeeklyRestOfWorld':
-				return textLink('Terms & Conditions', guardianWeeklyTermsLink);
+				return textLink('Terms and Conditions', guardianWeeklyTermsLink);
 			default:
 				return textLink(
 					'Terms and Conditions',
