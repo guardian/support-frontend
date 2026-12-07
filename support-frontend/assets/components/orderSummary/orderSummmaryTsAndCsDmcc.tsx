@@ -42,6 +42,19 @@ const paperSubscriptionMonthly = (
 type SummaryTsAndCs = Partial<
 	Record<ActiveProductKey, Partial<Record<ActiveRatePlanKey, string>>>
 >;
+const paperSundaySubscriptionMonthly = (startDate: Date): string => {
+	return `You will receive your first newspaper delivery on ${formatUserDate(
+		startDate,
+	)}, as part of your Observer subscription.`;
+};
+const paperSundayDeliveryMonthly = (startDate: Date): string => {
+	return `Your physical subscription card will be delivered to your door by ${formatUserDate(
+		startDate,
+	)}. Use it to collect your newspaper in store each Sunday, starting ${formatUserDate(
+		startDate,
+	)}.`;
+};
+
 function getSummaryTsAndCs(
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
@@ -65,21 +78,21 @@ function getSummaryTsAndCs(
 			SixdayPlus: paperSubscriptionMonthly(ratePlanName, startDate),
 			WeekendPlus: paperSubscriptionMonthly(ratePlanName, startDate),
 			SaturdayPlus: paperSubscriptionMonthly(ratePlanName, startDate),
-			Sunday: paperSubscriptionMonthly(ratePlanName, startDate),
+			Sunday: paperSundaySubscriptionMonthly(startDate),
 		},
 		NationalDelivery: {
 			EverydayPlus: paperDeliveryMonthly(ratePlanName, startDate),
 			SixdayPlus: paperDeliveryMonthly(ratePlanName, startDate),
 			WeekendPlus: paperDeliveryMonthly(ratePlanName, startDate),
 			SaturdayPlus: paperDeliveryMonthly(ratePlanName, startDate),
-			Sunday: paperDeliveryMonthly(ratePlanName, startDate),
+			Sunday: paperSundayDeliveryMonthly(startDate),
 		},
 		HomeDelivery: {
 			EverydayPlus: paperDeliveryMonthly(ratePlanName, startDate),
 			SixdayPlus: paperDeliveryMonthly(ratePlanName, startDate),
 			WeekendPlus: paperDeliveryMonthly(ratePlanName, startDate),
 			SaturdayPlus: paperDeliveryMonthly(ratePlanName, startDate),
-			Sunday: paperDeliveryMonthly(ratePlanName, startDate),
+			Sunday: paperSundayDeliveryMonthly(startDate),
 		},
 	};
 	return summaryTsAndCs[productKey]?.[ratePlanKey] ?? undefined;
