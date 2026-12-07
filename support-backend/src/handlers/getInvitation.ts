@@ -27,7 +27,7 @@ const parseExpiryDate = (body: string): number | undefined => {
 // "alreadyAccepted". Any other non-200 upstream response is passed through.
 export const resultFromGetInvitation = (
 	{ status, body }: MultipleAccountApiResponse,
-	nowMillis: number = Date.now(),
+	nowSeconds: number = Math.floor(Date.now() / 1000),
 ): GetInvitationResult => {
 	if (status === 410) {
 		return { status: 410, type: 'json', body: { reason: 'alreadyAccepted' } };
@@ -47,7 +47,7 @@ export const resultFromGetInvitation = (
 		};
 	}
 
-	if (expiryDate * 1000 <= nowMillis) {
+	if (expiryDate <= nowSeconds) {
 		return { status: 410, type: 'json', body: { reason: 'expired' } };
 	}
 

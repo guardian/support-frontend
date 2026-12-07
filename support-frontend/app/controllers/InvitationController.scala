@@ -23,14 +23,14 @@ object InvitationController extends Results {
   private val AlreadyAcceptedBody = Json.obj("reason" -> "alreadyAccepted")
 
   // expiryDate from the multiple-account API is in epoch seconds
-  def resultFromGetInvitation(status: Int, body: String, nowMillis: Long = System.currentTimeMillis()): Result =
+  def resultFromGetInvitation(status: Int, body: String, nowSeconds: Long = System.currentTimeMillis() / 1000): Result =
     if (status == GONE) {
       Status(GONE)(AlreadyAcceptedBody)
     } else if (status != OK) {
       Status(status)(body).as(JSON)
     } else {
       Try((Json.parse(body) \ "expiryDate").asOpt[Long]).toOption.flatten match {
-        case Some(expiryDate) if expiryDate * 1000 <= nowMillis => Status(GONE)(ExpiredBody)
+        case Some(expiryDate) if expiryDate <= nowSeconds => Status(GONE)(ExpiredBody)
         case Some(_) => Ok(body).as(JSON)
         case None => InternalServerError("Invitation response missing expiryDate")
       }
