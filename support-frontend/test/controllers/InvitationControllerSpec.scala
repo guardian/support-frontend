@@ -54,6 +54,18 @@ class InvitationControllerSpec extends AnyWordSpec with Matchers {
       jsonBody(result) mustBe Json.obj("reason" -> "expired")
     }
 
+    "use the current time in epoch seconds by default" in {
+      val nowSeconds = System.currentTimeMillis() / 1000
+      InvitationController
+        .resultFromGetInvitation(200, invitationBody(nowSeconds + 60))
+        .header
+        .status mustBe 200
+      InvitationController
+        .resultFromGetInvitation(200, invitationBody(nowSeconds - 60))
+        .header
+        .status mustBe 410
+    }
+
     "return 410 with reason alreadyAccepted when upstream reports the invitation is gone" in {
       val result = InvitationController.resultFromGetInvitation(
         410,
