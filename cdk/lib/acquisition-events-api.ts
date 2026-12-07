@@ -9,13 +9,7 @@ import {
 	PassthroughBehavior,
 	RestApi,
 } from 'aws-cdk-lib/aws-apigateway';
-import {
-	CfnApiMapping,
-	CfnIntegration,
-	CfnRoute,
-	DomainName,
-	HttpApi,
-} from 'aws-cdk-lib/aws-apigatewayv2';
+import { CfnApiMapping, DomainName } from 'aws-cdk-lib/aws-apigatewayv2';
 import { Certificate } from 'aws-cdk-lib/aws-certificatemanager';
 import { ComparisonOperator, Metric } from 'aws-cdk-lib/aws-cloudwatch';
 import {
@@ -26,6 +20,7 @@ import {
 } from 'aws-cdk-lib/aws-iam';
 import { CfnRecordSet } from 'aws-cdk-lib/aws-route53';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
+import { Construct } from 'constructs';
 
 export interface AcquisitionEventsApiProps extends GuStackProps {
 	stack: string;
@@ -66,10 +61,7 @@ export class AcquisitionEventsApi extends GuStack {
 				statistic: 'Sum',
 				period: Duration.seconds(300),
 				dimensionsMap: {
-					ApiName:
-						this.stage === 'CODE'
-							? `acquisitions-eventbridge-api-${this.stage}`
-							: `${app}-${this.stage}`,
+					ApiName: `acquisitions-eventbridge-api-${this.stage}`,
 				},
 			}),
 		});
@@ -104,26 +96,31 @@ export class AcquisitionEventsApi extends GuStack {
 			}),
 		);
 
-		if (props.stage === 'CODE') {
-			const restApi = new RestApi(this, 'AcquisitionEventsRestApi', {
-				restApiName: `acquisitions-eventbridge-api-${props.stage}`,
-				endpointTypes: [EndpointType.REGIONAL],
-				cloudWatchRole: false,
-				deployOptions: { stageName: props.stage },
-			});
+		const restApi = new RestApi(this, 'AcquisitionEventsRestApi', {
+			restApiName: `acquisitions-eventbridge-api-${props.stage}`,
+			endpointTypes: [EndpointType.REGIONAL],
+			cloudWatchRole: false,
+			deployOptions: { stageName: props.stage },
+		});
 
-			// Keep the existing mapping resource so CloudFormation updates it in place.
-			const mapping = new CfnApiMapping(this, 'RestApiMapping', {
-				apiId: restApi.restApiId,
-				domainName: domainName.name,
-				stage: restApi.deploymentStage.stageName,
-			});
-			mapping.overrideLogicalId(
-				'acquisitionseventbridgeapiCODEDefaultStageAcquisitionEventsAPICODEDomainNameundefined4F0D5A11',
-			);
-			mapping.node.addDependency(restApi.deploymentStage);
+		// Preserve the HTTP API mapping's construct path so CloudFormation updates it in place.
+		const legacyApi = new Construct(
+			this,
+			`acquisitions-eventbridge-api-${props.stage}`,
+		);
+		const legacyStage = new Construct(legacyApi, 'DefaultStage');
+		const legacyMapping = new Construct(
+			legacyStage,
+			`${domainName.toString()}undefined`,
+		);
+		const mapping = new CfnApiMapping(legacyMapping, 'Resource', {
+			apiId: restApi.restApiId,
+			domainName: domainName.name,
+			stage: restApi.deploymentStage.stageName,
+		});
+		mapping.node.addDependency(restApi.deploymentStage);
 
-			const requestTemplate = `{
+		const requestTemplate = `{
   "Entries": [{
     "Source": "ApiGateway",
     "DetailType": "AcquisitionsEvent",
@@ -131,89 +128,45 @@ export class AcquisitionEventsApi extends GuStack {
     "EventBusName": "${eventBusArn}"
   }]
 }`;
-			const integration = new AwsIntegration({
-				service: 'events',
-				action: 'PutEvents',
-				options: {
-					credentialsRole: apiRole,
-					timeout: Duration.seconds(10),
-					passthroughBehavior: PassthroughBehavior.NEVER,
-					requestParameters: {
-						'integration.request.header.X-Amz-Target': "'AWSEvents.PutEvents'",
-						'integration.request.header.Content-Type':
-							"'application/x-amz-json-1.1'",
-					},
-					requestTemplates: {
-						'application/json': requestTemplate,
-						'application/x-www-form-urlencoded': requestTemplate,
-						'text/plain': requestTemplate,
-					},
-					integrationResponses: [
-						{ statusCode: '200', selectionPattern: '2\\d{2}' },
-						{ statusCode: '400', selectionPattern: '4\\d{2}' },
-						{ statusCode: '500' },
-					],
+		const integration = new AwsIntegration({
+			service: 'events',
+			action: 'PutEvents',
+			options: {
+				credentialsRole: apiRole,
+				timeout: Duration.seconds(10),
+				passthroughBehavior: PassthroughBehavior.NEVER,
+				requestParameters: {
+					'integration.request.header.X-Amz-Target': "'AWSEvents.PutEvents'",
+					'integration.request.header.Content-Type':
+						"'application/x-amz-json-1.1'",
 				},
-			});
-			const methodOptions = {
-				methodResponses: [
-					{ statusCode: '200' },
-					{ statusCode: '400' },
+				requestTemplates: {
+					'application/json': requestTemplate,
+					'application/x-www-form-urlencoded': requestTemplate,
+					'text/plain': requestTemplate,
+				},
+				integrationResponses: [
+					{ statusCode: '200', selectionPattern: '2\\d{2}' },
+					{ statusCode: '400', selectionPattern: '4\\d{2}' },
 					{ statusCode: '500' },
 				],
-			};
-			restApi.root.addMethod('POST', integration, methodOptions);
-			restApi.root
-				.addResource('acquisition')
-				.addMethod('POST', integration, methodOptions);
-
-			new StringParameter(this, 'WafApiGatewayArnParameter', {
-				parameterName: `/infosec/waf/services/${props.stage}/${app}-api-gateway-arn`,
-				stringValue: `arn:${this.partition}:apigateway:${this.region}::/restapis/${restApi.restApiId}/stages/${restApi.deploymentStage.stageName}`,
-			}).node.addDependency(restApi.deploymentStage);
-			return;
-		}
-
-		const httpApi = new HttpApi(
-			this,
-			`acquisitions-eventbridge-api-${props.stage}`,
-			{
-				defaultDomainMapping: {
-					domainName: domainName,
-				},
 			},
-		);
-
-		const eventBridgeIntegration = new CfnIntegration(
-			this,
-			'EventBridgeIntegration',
-			{
-				apiId: httpApi.httpApiId,
-				integrationType: 'AWS_PROXY',
-				integrationSubtype: 'EventBridge-PutEvents',
-				credentialsArn: apiRole.roleArn,
-				requestParameters: {
-					Source: 'ApiGateway',
-					DetailType: 'AcquisitionsEvent',
-					Detail: '$request.body',
-					EventBusName: eventBusArn,
-				},
-				payloadFormatVersion: '1.0',
-				timeoutInMillis: 10000,
-			},
-		);
-
-		// Routes
-		new CfnRoute(this, 'AcquisitionRoute', {
-			apiId: httpApi.httpApiId,
-			routeKey: 'POST /acquisition',
-			target: `integrations/${eventBridgeIntegration.ref}`,
 		});
+		const methodOptions = {
+			methodResponses: [
+				{ statusCode: '200' },
+				{ statusCode: '400' },
+				{ statusCode: '500' },
+			],
+		};
+		restApi.root.addMethod('POST', integration, methodOptions);
+		restApi.root
+			.addResource('acquisition')
+			.addMethod('POST', integration, methodOptions);
 
-		new CfnRoute(this, 'FallbackRoute', {
-			apiId: httpApi.httpApiId,
-			routeKey: 'POST /',
-			target: `integrations/${eventBridgeIntegration.ref}`,
-		});
+		new StringParameter(this, 'WafApiGatewayArnParameter', {
+			parameterName: `/infosec/waf/services/${props.stage}/${app}-api-gateway-arn`,
+			stringValue: `arn:${this.partition}:apigateway:${this.region}::/restapis/${restApi.restApiId}/stages/${restApi.deploymentStage.stageName}`,
+		}).node.addDependency(restApi.deploymentStage);
 	}
 }
