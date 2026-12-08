@@ -21,7 +21,7 @@ const containerSummaryTsCs = css`
 	margin-top: ${space[5]}px;
 	border-radius: ${space[2]}px;
 	background-color: ${neutral[97]};
-	padding: ${space[2]}px ${space[3]}px;
+	padding: ${space[3]}px;
 	& p {
 		${textSans15};
 		color: ${neutral[7]};
