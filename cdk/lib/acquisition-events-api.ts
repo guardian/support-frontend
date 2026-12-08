@@ -9,7 +9,6 @@ import {
 	EndpointType,
 	LogGroupLogDestination,
 	PassthroughBehavior,
-	ResponseType,
 	RestApi,
 } from 'aws-cdk-lib/aws-apigateway';
 import type { JsonSchema } from 'aws-cdk-lib/aws-apigateway';
@@ -217,17 +216,8 @@ export class AcquisitionEventsApi extends GuStack {
 			'AcquisitionEventBodyValidator',
 			{ validateRequestBody: true },
 		);
-		// Plain text because gateway response templates can't JSON-escape the
-		// validation errors, which contain double quotes.
-		restApi.addGatewayResponse('BadRequestBody', {
-			type: ResponseType.BAD_REQUEST_BODY,
-			statusCode: '400',
-			responseHeaders: { 'Content-Type': "'text/plain'" },
-			templates: {
-				'application/json':
-					'Invalid request body: $context.error.validationErrorString',
-			},
-		});
+		// The default BAD_REQUEST_BODY response deliberately omits validation
+		// details; they're recorded in the access logs instead.
 		const methodOptions = {
 			requestValidator,
 			// iOS sends JSON bodies without a Content-Type, so URLSession defaults to form-urlencoded
