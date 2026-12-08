@@ -7,8 +7,10 @@ import {
 	AwsIntegration,
 	EndpointType,
 	PassthroughBehavior,
+	ResponseType,
 	RestApi,
 } from 'aws-cdk-lib/aws-apigateway';
+import type { JsonSchema } from 'aws-cdk-lib/aws-apigateway';
 import { CfnApiMapping, DomainName } from 'aws-cdk-lib/aws-apigatewayv2';
 import { Certificate } from 'aws-cdk-lib/aws-certificatemanager';
 import { ComparisonOperator, Metric } from 'aws-cdk-lib/aws-cloudwatch';
@@ -21,6 +23,8 @@ import {
 import { CfnRecordSet } from 'aws-cdk-lib/aws-route53';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
 import { Construct } from 'constructs';
+// Generated from the zod schema in support-lambdas/bigquery-acquisitions-publisher
+import requestSchema from './acquisition-events-api-request-schema.json';
 
 export interface AcquisitionEventsApiProps extends GuStackProps {
 	stack: string;
@@ -150,7 +154,30 @@ export class AcquisitionEventsApi extends GuStack {
 				],
 			},
 		});
+		const requestModel = restApi.addModel('AcquisitionEventModel', {
+			contentType: 'application/json',
+			schema: requestSchema as JsonSchema,
+		});
+		const requestValidator = restApi.addRequestValidator(
+			'AcquisitionEventBodyValidator',
+			{ validateRequestBody: true },
+		);
+		restApi.addGatewayResponse('BadRequestBody', {
+			type: ResponseType.BAD_REQUEST_BODY,
+			statusCode: '400',
+			templates: {
+				'application/json':
+					'{"message": $context.error.messageString, "validationErrors": "$context.error.validationErrorString"}',
+			},
+		});
 		const methodOptions = {
+			requestValidator,
+			// iOS sends JSON bodies without a Content-Type, so URLSession defaults to form-urlencoded
+			requestModels: {
+				'application/json': requestModel,
+				'application/x-www-form-urlencoded': requestModel,
+				'text/plain': requestModel,
+			},
 			methodResponses: [
 				{ statusCode: '200' },
 				{ statusCode: '400' },
