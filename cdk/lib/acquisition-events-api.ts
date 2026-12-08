@@ -162,12 +162,15 @@ export class AcquisitionEventsApi extends GuStack {
 			'AcquisitionEventBodyValidator',
 			{ validateRequestBody: true },
 		);
+		// Plain text because gateway response templates can't JSON-escape the
+		// validation errors, which contain double quotes.
 		restApi.addGatewayResponse('BadRequestBody', {
 			type: ResponseType.BAD_REQUEST_BODY,
 			statusCode: '400',
+			responseHeaders: { 'Content-Type': "'text/plain'" },
 			templates: {
 				'application/json':
-					'{"message": $context.error.messageString, "validationErrors": "$context.error.validationErrorString"}',
+					'Invalid request body: $context.error.validationErrorString',
 			},
 		});
 		const methodOptions = {

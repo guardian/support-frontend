@@ -989,8 +989,11 @@ exports[`The Acquisition Events API stack matches the snapshot 1`] = `
     },
     "AcquisitionEventsRestApiBadRequestBody255F5EEA": {
       "Properties": {
+        "ResponseParameters": {
+          "gatewayresponse.header.Content-Type": "'text/plain'",
+        },
         "ResponseTemplates": {
-          "application/json": "{"message": $context.error.messageString, "validationErrors": "$context.error.validationErrorString"}",
+          "application/json": "Invalid request body: $context.error.validationErrorString",
         },
         "ResponseType": "BAD_REQUEST_BODY",
         "RestApiId": {
@@ -1000,7 +1003,7 @@ exports[`The Acquisition Events API stack matches the snapshot 1`] = `
       },
       "Type": "AWS::ApiGateway::GatewayResponse",
     },
-    "AcquisitionEventsRestApiDeploymentA4FEADE68d7204461795b9a12c4f5f20a1dc98b7": {
+    "AcquisitionEventsRestApiDeploymentA4FEADE6c0c63c651b17cec9480313184c93a512": {
       "DependsOn": [
         "AcquisitionEventsRestApiAcquisitionEventBodyValidatorF3505897",
         "AcquisitionEventsRestApiAcquisitionEventModel07B58254",
@@ -1023,7 +1026,7 @@ exports[`The Acquisition Events API stack matches the snapshot 1`] = `
     "AcquisitionEventsRestApiDeploymentStageCODE67746840": {
       "Properties": {
         "DeploymentId": {
-          "Ref": "AcquisitionEventsRestApiDeploymentA4FEADE68d7204461795b9a12c4f5f20a1dc98b7",
+          "Ref": "AcquisitionEventsRestApiDeploymentA4FEADE6c0c63c651b17cec9480313184c93a512",
         },
         "RestApiId": {
           "Ref": "AcquisitionEventsRestApiE51C5C81",
@@ -2523,8 +2526,11 @@ exports[`The Acquisition Events API stack matches the snapshot 2`] = `
     },
     "AcquisitionEventsRestApiBadRequestBody255F5EEA": {
       "Properties": {
+        "ResponseParameters": {
+          "gatewayresponse.header.Content-Type": "'text/plain'",
+        },
         "ResponseTemplates": {
-          "application/json": "{"message": $context.error.messageString, "validationErrors": "$context.error.validationErrorString"}",
+          "application/json": "Invalid request body: $context.error.validationErrorString",
         },
         "ResponseType": "BAD_REQUEST_BODY",
         "RestApiId": {
@@ -2534,7 +2540,7 @@ exports[`The Acquisition Events API stack matches the snapshot 2`] = `
       },
       "Type": "AWS::ApiGateway::GatewayResponse",
     },
-    "AcquisitionEventsRestApiDeploymentA4FEADE618b62d69aeb43f0ad33fd3ac131562f6": {
+    "AcquisitionEventsRestApiDeploymentA4FEADE63e8239a5335ce9dcec8af248a5a05851": {
       "DependsOn": [
         "AcquisitionEventsRestApiAcquisitionEventBodyValidatorF3505897",
         "AcquisitionEventsRestApiAcquisitionEventModel07B58254",
@@ -2557,7 +2563,7 @@ exports[`The Acquisition Events API stack matches the snapshot 2`] = `
     "AcquisitionEventsRestApiDeploymentStagePROD3CC99456": {
       "Properties": {
         "DeploymentId": {
-          "Ref": "AcquisitionEventsRestApiDeploymentA4FEADE618b62d69aeb43f0ad33fd3ac131562f6",
+          "Ref": "AcquisitionEventsRestApiDeploymentA4FEADE63e8239a5335ce9dcec8af248a5a05851",
         },
         "RestApiId": {
           "Ref": "AcquisitionEventsRestApiE51C5C81",
