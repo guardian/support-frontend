@@ -32,6 +32,9 @@ const containerSummaryTsCs = css`
 	p:not(:first-child) {
 		margin-top: ${space[2]}px;
 	}
+	p:last-child {
+		margin-top: ${space[3]}px;
+	}
 	& a {
 		color: ${brand[500]};
 	}
