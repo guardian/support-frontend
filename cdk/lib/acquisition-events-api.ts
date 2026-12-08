@@ -4,8 +4,10 @@ import { GuStack } from '@guardian/cdk/lib/constructs/core';
 import type { App } from 'aws-cdk-lib';
 import { Duration } from 'aws-cdk-lib';
 import {
+	AccessLogFormat,
 	AwsIntegration,
 	EndpointType,
+	LogGroupLogDestination,
 	PassthroughBehavior,
 	ResponseType,
 	RestApi,
@@ -13,13 +15,19 @@ import {
 import type { JsonSchema } from 'aws-cdk-lib/aws-apigateway';
 import { CfnApiMapping, DomainName } from 'aws-cdk-lib/aws-apigatewayv2';
 import { Certificate } from 'aws-cdk-lib/aws-certificatemanager';
-import { ComparisonOperator, Metric } from 'aws-cdk-lib/aws-cloudwatch';
+import {
+	ComparisonOperator,
+	MathExpression,
+	Metric,
+	TreatMissingData,
+} from 'aws-cdk-lib/aws-cloudwatch';
 import {
 	Effect,
 	PolicyStatement,
 	Role,
 	ServicePrincipal,
 } from 'aws-cdk-lib/aws-iam';
+import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
 import { CfnRecordSet } from 'aws-cdk-lib/aws-route53';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
 import { Construct } from 'constructs';
@@ -49,24 +57,38 @@ export class AcquisitionEventsApi extends GuStack {
 		const alarmDescription = (description: string) =>
 			`Impact - ${description}. Follow the process in https://docs.google.com/document/d/1_3El3cly9d7u_jPgTcRjLxmdG2e919zCLvmcFCLOYAk/edit`;
 
-		new GuAlarm(this, 'ApiGateway4XXAlarmCDK', {
-			app,
-			alarmName: alarmName('API gateway 4XX response'),
-			alarmDescription: alarmDescription(
-				'Acquisition Events API received an invalid request',
-			),
-			evaluationPeriods: 1,
-			threshold: 1,
-			snsTopicName: `alarms-handler-topic-${this.stage}`,
-			actionsEnabled: this.stage === 'PROD',
-			comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
-			metric: new Metric({
-				metricName: '4XXError',
+		const apiGatewayMetric = (metricName: string) =>
+			new Metric({
+				metricName,
 				namespace: 'AWS/ApiGateway',
 				statistic: 'Sum',
-				period: Duration.seconds(300),
-				dimensionsMap: {
-					ApiName: apiName,
+				period: Duration.minutes(15),
+				dimensionsMap: { ApiName: apiName },
+			});
+
+		// Temporary while request body validation beds in: alert if a meaningful
+		// share of requests is rejected, e.g. an app release sending a value the
+		// schema doesn't allow. Remove once validation has proved stable.
+		new GuAlarm(this, 'ApiGateway4XXRateAlarm', {
+			app,
+			alarmName: alarmName('API gateway 4XX response rate'),
+			alarmDescription: alarmDescription(
+				'More than 5% of Acquisition Events API requests were rejected with a 4XX. Check the access logs for validation errors',
+			),
+			evaluationPeriods: 1,
+			threshold: 5,
+			snsTopicName: `alarms-handler-topic-${this.stage}`,
+			actionsEnabled: this.stage === 'PROD',
+			comparisonOperator: ComparisonOperator.GREATER_THAN_THRESHOLD,
+			treatMissingData: TreatMissingData.NOT_BREACHING,
+			// Ignore low-traffic periods so a handful of junk requests can't trigger it
+			metric: new MathExpression({
+				expression: 'IF(requests >= 10, 100 * errors / requests, 0)',
+				label: '4XX error rate (%)',
+				period: Duration.minutes(15),
+				usingMetrics: {
+					errors: apiGatewayMetric('4XXError'),
+					requests: apiGatewayMetric('Count'),
 				},
 			}),
 		});
@@ -101,11 +123,44 @@ export class AcquisitionEventsApi extends GuStack {
 			}),
 		);
 
+		const accessLogGroup = new LogGroup(this, 'AccessLogs', {
+			logGroupName: `/aws/apigateway/${apiName}/access-logs`,
+			retention: RetentionDays.TWO_WEEKS,
+		});
+
 		const restApi = new RestApi(this, 'AcquisitionEventsRestApi', {
 			restApiName: apiName,
 			endpointTypes: [EndpointType.REGIONAL],
+			// The account-level API Gateway CloudWatch role is already set in this account
 			cloudWatchRole: false,
-			deployOptions: { stageName: props.stage },
+			deployOptions: {
+				stageName: props.stage,
+				accessLogDestination: new LogGroupLogDestination(accessLogGroup),
+				// validationErrorString isn't JSON-escaped, so lines with validation
+				// errors may not parse as JSON in Logs Insights
+				accessLogFormat: AccessLogFormat.custom(
+					JSON.stringify({
+						requestId: '$context.requestId',
+						requestTime: '$context.requestTime',
+						ip: '$context.identity.sourceIp',
+						userAgent: '$context.identity.userAgent',
+						httpMethod: '$context.httpMethod',
+						resourcePath: '$context.resourcePath',
+						status: '$context.status',
+						responseLength: '$context.responseLength',
+						responseLatency: '$context.responseLatency',
+						integrationStatus: '$context.integration.status',
+						integrationLatency: '$context.integration.latency',
+						errorResponseType: '$context.error.responseType',
+						errorMessage: '$context.error.message',
+						wafResponseCode: '$context.wafResponseCode',
+						wafStatus: '$context.waf.status',
+						wafLatency: '$context.waf.latency',
+						webAclArn: '$context.webaclArn',
+						validationErrors: '$context.error.validationErrorString',
+					}),
+				),
+			},
 		});
 
 		// Preserve the HTTP API mapping's construct path so CloudFormation updates it in place.

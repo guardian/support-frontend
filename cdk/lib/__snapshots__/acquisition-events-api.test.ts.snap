@@ -37,6 +37,33 @@ exports[`The Acquisition Events API stack matches the snapshot 1`] = `
     },
   },
   "Resources": {
+    "AccessLogs8B620ECA": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "LogGroupName": "/aws/apigateway/acquisitions-eventbridge-api-CODE/access-logs",
+        "RetentionInDays": 14,
+        "Tags": [
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/support-frontend",
+          },
+          {
+            "Key": "Stack",
+            "Value": "support",
+          },
+          {
+            "Key": "Stage",
+            "Value": "CODE",
+          },
+        ],
+      },
+      "Type": "AWS::Logs::LogGroup",
+      "UpdateReplacePolicy": "Retain",
+    },
     "AcquisitionEventsRestApiAcquisitionEventBodyValidatorF3505897": {
       "Properties": {
         "RestApiId": {
@@ -1025,6 +1052,15 @@ exports[`The Acquisition Events API stack matches the snapshot 1`] = `
     },
     "AcquisitionEventsRestApiDeploymentStageCODE67746840": {
       "Properties": {
+        "AccessLogSetting": {
+          "DestinationArn": {
+            "Fn::GetAtt": [
+              "AccessLogs8B620ECA",
+              "Arn",
+            ],
+          },
+          "Format": "{"requestId":"$context.requestId","requestTime":"$context.requestTime","ip":"$context.identity.sourceIp","userAgent":"$context.identity.userAgent","httpMethod":"$context.httpMethod","resourcePath":"$context.resourcePath","status":"$context.status","responseLength":"$context.responseLength","responseLatency":"$context.responseLatency","integrationStatus":"$context.integration.status","integrationLatency":"$context.integration.latency","errorResponseType":"$context.error.responseType","errorMessage":"$context.error.message","wafResponseCode":"$context.wafResponseCode","wafStatus":"$context.waf.status","wafLatency":"$context.waf.latency","webAclArn":"$context.webaclArn","validationErrors":"$context.error.validationErrorString"}",
+        },
         "DeploymentId": {
           "Ref": "AcquisitionEventsRestApiDeploymentA4FEADE6c0c63c651b17cec9480313184c93a512",
         },
@@ -1318,7 +1354,7 @@ exports[`The Acquisition Events API stack matches the snapshot 1`] = `
       },
       "Type": "AWS::ApiGateway::Method",
     },
-    "ApiGateway4XXAlarmCDKC83EACCA": {
+    "ApiGateway4XXRateAlarm6AA90542": {
       "Properties": {
         "ActionsEnabled": false,
         "AlarmActions": [
@@ -1339,20 +1375,54 @@ exports[`The Acquisition Events API stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "AlarmDescription": "Impact - Acquisition Events API received an invalid request. Follow the process in https://docs.google.com/document/d/1_3El3cly9d7u_jPgTcRjLxmdG2e919zCLvmcFCLOYAk/edit",
-        "AlarmName": "ACQUISITION-EVENTS-API-CDK- CODE API gateway 4XX response",
-        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
-        "Dimensions": [
+        "AlarmDescription": "Impact - More than 5% of Acquisition Events API requests were rejected with a 4XX. Check the access logs for validation errors. Follow the process in https://docs.google.com/document/d/1_3El3cly9d7u_jPgTcRjLxmdG2e919zCLvmcFCLOYAk/edit",
+        "AlarmName": "ACQUISITION-EVENTS-API-CDK- CODE API gateway 4XX response rate",
+        "ComparisonOperator": "GreaterThanThreshold",
+        "EvaluationPeriods": 1,
+        "Metrics": [
           {
-            "Name": "ApiName",
-            "Value": "acquisitions-eventbridge-api-CODE",
+            "Expression": "IF(requests >= 10, 100 * errors / requests, 0)",
+            "Id": "expr_1",
+            "Label": "4XX error rate (%)",
+            "ReturnData": true,
+          },
+          {
+            "Id": "errors",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "ApiName",
+                    "Value": "acquisitions-eventbridge-api-CODE",
+                  },
+                ],
+                "MetricName": "4XXError",
+                "Namespace": "AWS/ApiGateway",
+              },
+              "Period": 900,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "requests",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "ApiName",
+                    "Value": "acquisitions-eventbridge-api-CODE",
+                  },
+                ],
+                "MetricName": "Count",
+                "Namespace": "AWS/ApiGateway",
+              },
+              "Period": 900,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
           },
         ],
-        "EvaluationPeriods": 1,
-        "MetricName": "4XXError",
-        "Namespace": "AWS/ApiGateway",
-        "Period": 300,
-        "Statistic": "Sum",
         "Tags": [
           {
             "Key": "gu:cdk:version",
@@ -1371,7 +1441,8 @@ exports[`The Acquisition Events API stack matches the snapshot 1`] = `
             "Value": "CODE",
           },
         ],
-        "Threshold": 1,
+        "Threshold": 5,
+        "TreatMissingData": "notBreaching",
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
@@ -1574,6 +1645,33 @@ exports[`The Acquisition Events API stack matches the snapshot 2`] = `
     },
   },
   "Resources": {
+    "AccessLogs8B620ECA": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "LogGroupName": "/aws/apigateway/acquisitions-eventbridge-api-PROD/access-logs",
+        "RetentionInDays": 14,
+        "Tags": [
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/support-frontend",
+          },
+          {
+            "Key": "Stack",
+            "Value": "support",
+          },
+          {
+            "Key": "Stage",
+            "Value": "PROD",
+          },
+        ],
+      },
+      "Type": "AWS::Logs::LogGroup",
+      "UpdateReplacePolicy": "Retain",
+    },
     "AcquisitionEventsRestApiAcquisitionEventBodyValidatorF3505897": {
       "Properties": {
         "RestApiId": {
@@ -2562,6 +2660,15 @@ exports[`The Acquisition Events API stack matches the snapshot 2`] = `
     },
     "AcquisitionEventsRestApiDeploymentStagePROD3CC99456": {
       "Properties": {
+        "AccessLogSetting": {
+          "DestinationArn": {
+            "Fn::GetAtt": [
+              "AccessLogs8B620ECA",
+              "Arn",
+            ],
+          },
+          "Format": "{"requestId":"$context.requestId","requestTime":"$context.requestTime","ip":"$context.identity.sourceIp","userAgent":"$context.identity.userAgent","httpMethod":"$context.httpMethod","resourcePath":"$context.resourcePath","status":"$context.status","responseLength":"$context.responseLength","responseLatency":"$context.responseLatency","integrationStatus":"$context.integration.status","integrationLatency":"$context.integration.latency","errorResponseType":"$context.error.responseType","errorMessage":"$context.error.message","wafResponseCode":"$context.wafResponseCode","wafStatus":"$context.waf.status","wafLatency":"$context.waf.latency","webAclArn":"$context.webaclArn","validationErrors":"$context.error.validationErrorString"}",
+        },
         "DeploymentId": {
           "Ref": "AcquisitionEventsRestApiDeploymentA4FEADE63e8239a5335ce9dcec8af248a5a05851",
         },
@@ -2855,7 +2962,7 @@ exports[`The Acquisition Events API stack matches the snapshot 2`] = `
       },
       "Type": "AWS::ApiGateway::Method",
     },
-    "ApiGateway4XXAlarmCDKC83EACCA": {
+    "ApiGateway4XXRateAlarm6AA90542": {
       "Properties": {
         "ActionsEnabled": true,
         "AlarmActions": [
@@ -2876,20 +2983,54 @@ exports[`The Acquisition Events API stack matches the snapshot 2`] = `
             ],
           },
         ],
-        "AlarmDescription": "Impact - Acquisition Events API received an invalid request. Follow the process in https://docs.google.com/document/d/1_3El3cly9d7u_jPgTcRjLxmdG2e919zCLvmcFCLOYAk/edit",
-        "AlarmName": "ACQUISITION-EVENTS-API-CDK- PROD API gateway 4XX response",
-        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
-        "Dimensions": [
+        "AlarmDescription": "Impact - More than 5% of Acquisition Events API requests were rejected with a 4XX. Check the access logs for validation errors. Follow the process in https://docs.google.com/document/d/1_3El3cly9d7u_jPgTcRjLxmdG2e919zCLvmcFCLOYAk/edit",
+        "AlarmName": "ACQUISITION-EVENTS-API-CDK- PROD API gateway 4XX response rate",
+        "ComparisonOperator": "GreaterThanThreshold",
+        "EvaluationPeriods": 1,
+        "Metrics": [
           {
-            "Name": "ApiName",
-            "Value": "acquisitions-eventbridge-api-PROD",
+            "Expression": "IF(requests >= 10, 100 * errors / requests, 0)",
+            "Id": "expr_1",
+            "Label": "4XX error rate (%)",
+            "ReturnData": true,
+          },
+          {
+            "Id": "errors",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "ApiName",
+                    "Value": "acquisitions-eventbridge-api-PROD",
+                  },
+                ],
+                "MetricName": "4XXError",
+                "Namespace": "AWS/ApiGateway",
+              },
+              "Period": 900,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "requests",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "ApiName",
+                    "Value": "acquisitions-eventbridge-api-PROD",
+                  },
+                ],
+                "MetricName": "Count",
+                "Namespace": "AWS/ApiGateway",
+              },
+              "Period": 900,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
           },
         ],
-        "EvaluationPeriods": 1,
-        "MetricName": "4XXError",
-        "Namespace": "AWS/ApiGateway",
-        "Period": 300,
-        "Statistic": "Sum",
         "Tags": [
           {
             "Key": "gu:cdk:version",
@@ -2908,7 +3049,8 @@ exports[`The Acquisition Events API stack matches the snapshot 2`] = `
             "Value": "PROD",
           },
         ],
-        "Threshold": 1,
+        "Threshold": 5,
+        "TreatMissingData": "notBreaching",
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
