@@ -1,5 +1,6 @@
 import sbt.Keys.{organization, publishTo, resolvers, scalaVersion, skip, updateOptions}
 import sbtrelease.ReleaseStateTransformations._
+import sbtversionpolicy.withsbtrelease.ReleaseVersion
 import LibraryVersions._
 
 import scala.sys.process._
@@ -35,6 +36,18 @@ lazy val release = Seq[ReleaseStep](
   setNextVersion,
   commitNextVersion,
   pushChanges,
+)
+
+lazy val actionRelease = Seq[ReleaseStep](
+  checkSnapshotDependencies,
+  inquireVersions,
+  runClean,
+  runTest,
+  setReleaseVersion,
+  commitReleaseVersion,
+  tagRelease,
+  setNextVersion,
+  commitNextVersion,
 )
 
 inThisBuild(
@@ -257,6 +270,11 @@ lazy val `support-internationalisation` = (project in file("support-internationa
   .configs(IntegrationTest)
   .settings(
     releaseSettings,
+    releaseProcess := actionRelease,
+    releaseVersion := ReleaseVersion.fromAssessedCompatibilityWithLatestRelease().value,
+    releaseCrossBuild := true,
+    publishTo := (ThisBuild / publishTo).value,
+    scmInfo := (ThisBuild / scmInfo).value,
     integrationTestSettings,
     scalafmtSettings,
     libraryDependencies ++= commonDependencies,

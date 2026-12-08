@@ -1,4 +1,4 @@
-java corretto-21
+java corretto-21.0.3.9.1
 node 24
 github:guardian/devenv 20261125-075550
 sbt 1

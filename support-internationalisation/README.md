@@ -7,13 +7,10 @@ Releasing to local repo
 Run `sbt +publishLocal`.
 
 
-Releasing to maven
+Releasing to Maven
 ==================
 
-We use sbt to release to Maven. This document describes the setup steps required to enable you to release:
-https://docs.google.com/document/d/1rNXjoZDqZMsQblOVXPAIIOMWuwUKe3KzTCttuqS7AcY/edit#
-
-1. You should run the release on your local branch not `main` - this is because the final release step updates the library versions then commits and pushes the changes and this will not work on main as it is protected.
-2. Ensure that your branch is up to date with `main` in case of regressions - to do this you should run `git pull origin main` and fix any merge conflicts
-3. Run ` sbt "project support-internationalisation" +release` and follow the instructions - you will have to enter the passphrase for your pgp key during the process
-4. Make a PR and merge your branch to `main`
+Releases use the [Scala library release workflow](https://github.com/guardian/gha-scala-library-release-workflow).
+To release this module, run the **Release Scala library** workflow from the `Actions` tab on the `main` branch.
+The workflow calculates the compatible version, publishes the artifacts, and updates the version file. It uses
+organisation-level publishing credentials; developers do not need personal Sonatype or PGP credentials.
