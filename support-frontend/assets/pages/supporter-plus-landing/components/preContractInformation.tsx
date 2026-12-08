@@ -29,7 +29,7 @@ const containerSummaryTsCs = css`
 	p:first-child {
 		margin-top: 0;
 	} // dependent on product and rateplan this could be renewal terms or cancellation
-	p:not(:first-child) {
+	p:not(:first-child):not(:last-child) {
 		margin-top: ${space[2]}px;
 	}
 	p:last-child {
