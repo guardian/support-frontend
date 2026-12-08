@@ -1014,10 +1014,27 @@ exports[`The Acquisition Events API stack matches the snapshot 1`] = `
       },
       "Type": "AWS::ApiGateway::Model",
     },
-    "AcquisitionEventsRestApiDeploymentA4FEADE61b2b6e937a90fdfeccbd067b63bc5b8e": {
+    "AcquisitionEventsRestApiBadRequestBody255F5EEA": {
+      "Properties": {
+        "ResponseParameters": {
+          "gatewayresponse.header.Content-Type": "'application/json'",
+        },
+        "ResponseTemplates": {
+          "application/json": "{"message":$context.error.messageString}",
+        },
+        "ResponseType": "BAD_REQUEST_BODY",
+        "RestApiId": {
+          "Ref": "AcquisitionEventsRestApiE51C5C81",
+        },
+        "StatusCode": "400",
+      },
+      "Type": "AWS::ApiGateway::GatewayResponse",
+    },
+    "AcquisitionEventsRestApiDeploymentA4FEADE612cff0e22af908dbc7380db9e7a7931e": {
       "DependsOn": [
         "AcquisitionEventsRestApiAcquisitionEventBodyValidatorF3505897",
         "AcquisitionEventsRestApiAcquisitionEventModel07B58254",
+        "AcquisitionEventsRestApiBadRequestBody255F5EEA",
         "AcquisitionEventsRestApiacquisitionPOSTC42B75F0",
         "AcquisitionEventsRestApiacquisition2965A322",
         "AcquisitionEventsRestApiPOST2D76236E",
@@ -1045,7 +1062,7 @@ exports[`The Acquisition Events API stack matches the snapshot 1`] = `
           "Format": "{"requestId":"$context.requestId","requestTime":"$context.requestTime","ip":"$context.identity.sourceIp","userAgent":"$context.identity.userAgent","httpMethod":"$context.httpMethod","resourcePath":"$context.resourcePath","status":"$context.status","responseLength":"$context.responseLength","responseLatency":"$context.responseLatency","integrationStatus":"$context.integration.status","integrationLatency":"$context.integration.latency","errorResponseType":"$context.error.responseType","errorMessage":"$context.error.message","wafResponseCode":"$context.wafResponseCode","wafStatus":"$context.waf.status","wafLatency":"$context.waf.latency","webAclArn":"$context.webaclArn","validationErrors":"$context.error.validationErrorString"}",
         },
         "DeploymentId": {
-          "Ref": "AcquisitionEventsRestApiDeploymentA4FEADE61b2b6e937a90fdfeccbd067b63bc5b8e",
+          "Ref": "AcquisitionEventsRestApiDeploymentA4FEADE612cff0e22af908dbc7380db9e7a7931e",
         },
         "RestApiId": {
           "Ref": "AcquisitionEventsRestApiE51C5C81",
@@ -2605,10 +2622,27 @@ exports[`The Acquisition Events API stack matches the snapshot 2`] = `
       },
       "Type": "AWS::ApiGateway::Model",
     },
-    "AcquisitionEventsRestApiDeploymentA4FEADE639b60a5ca8327bc8c56f92044f24f106": {
+    "AcquisitionEventsRestApiBadRequestBody255F5EEA": {
+      "Properties": {
+        "ResponseParameters": {
+          "gatewayresponse.header.Content-Type": "'application/json'",
+        },
+        "ResponseTemplates": {
+          "application/json": "{"message":$context.error.messageString}",
+        },
+        "ResponseType": "BAD_REQUEST_BODY",
+        "RestApiId": {
+          "Ref": "AcquisitionEventsRestApiE51C5C81",
+        },
+        "StatusCode": "400",
+      },
+      "Type": "AWS::ApiGateway::GatewayResponse",
+    },
+    "AcquisitionEventsRestApiDeploymentA4FEADE6d6ae77ca9b39ef87e24ad3ec251a31ac": {
       "DependsOn": [
         "AcquisitionEventsRestApiAcquisitionEventBodyValidatorF3505897",
         "AcquisitionEventsRestApiAcquisitionEventModel07B58254",
+        "AcquisitionEventsRestApiBadRequestBody255F5EEA",
         "AcquisitionEventsRestApiacquisitionPOSTC42B75F0",
         "AcquisitionEventsRestApiacquisition2965A322",
         "AcquisitionEventsRestApiPOST2D76236E",
@@ -2636,7 +2670,7 @@ exports[`The Acquisition Events API stack matches the snapshot 2`] = `
           "Format": "{"requestId":"$context.requestId","requestTime":"$context.requestTime","ip":"$context.identity.sourceIp","userAgent":"$context.identity.userAgent","httpMethod":"$context.httpMethod","resourcePath":"$context.resourcePath","status":"$context.status","responseLength":"$context.responseLength","responseLatency":"$context.responseLatency","integrationStatus":"$context.integration.status","integrationLatency":"$context.integration.latency","errorResponseType":"$context.error.responseType","errorMessage":"$context.error.message","wafResponseCode":"$context.wafResponseCode","wafStatus":"$context.waf.status","wafLatency":"$context.waf.latency","webAclArn":"$context.webaclArn","validationErrors":"$context.error.validationErrorString"}",
         },
         "DeploymentId": {
-          "Ref": "AcquisitionEventsRestApiDeploymentA4FEADE639b60a5ca8327bc8c56f92044f24f106",
+          "Ref": "AcquisitionEventsRestApiDeploymentA4FEADE6d6ae77ca9b39ef87e24ad3ec251a31ac",
         },
         "RestApiId": {
           "Ref": "AcquisitionEventsRestApiE51C5C81",
