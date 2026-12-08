@@ -57,11 +57,11 @@ export class AcquisitionEventsApi extends GuStack {
 		const alarmDescription = (description: string) =>
 			`Impact - ${description}. Follow the process in https://docs.google.com/document/d/1_3El3cly9d7u_jPgTcRjLxmdG2e919zCLvmcFCLOYAk/edit`;
 
-		const apiGatewayMetric = (metricName: string) =>
+		const apiGatewayMetric = (metricName: string, statistic: string) =>
 			new Metric({
 				metricName,
 				namespace: 'AWS/ApiGateway',
-				statistic: 'Sum',
+				statistic,
 				period: Duration.minutes(15),
 				dimensionsMap: { ApiName: apiName },
 			});
@@ -87,8 +87,9 @@ export class AcquisitionEventsApi extends GuStack {
 				label: '4XX error rate (%)',
 				period: Duration.minutes(15),
 				usingMetrics: {
-					errors: apiGatewayMetric('4XXError'),
-					requests: apiGatewayMetric('Count'),
+					errors: apiGatewayMetric('4XXError', 'Sum'),
+					// AWS documents SampleCount, not Sum, as the statistic for Count
+					requests: apiGatewayMetric('Count', 'SampleCount'),
 				},
 			}),
 		});
