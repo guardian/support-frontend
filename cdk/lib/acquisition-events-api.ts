@@ -36,6 +36,7 @@ export class AcquisitionEventsApi extends GuStack {
 		super(scope, id, props);
 
 		const app = 'acquisition-events-api';
+		const apiName = `acquisitions-eventbridge-api-${this.stage}`;
 
 		// ---- Alarms ---- //
 		const alarmName = (shortDescription: string) =>
@@ -61,7 +62,7 @@ export class AcquisitionEventsApi extends GuStack {
 				statistic: 'Sum',
 				period: Duration.seconds(300),
 				dimensionsMap: {
-					ApiName: `acquisitions-eventbridge-api-${this.stage}`,
+					ApiName: apiName,
 				},
 			}),
 		});
@@ -97,17 +98,14 @@ export class AcquisitionEventsApi extends GuStack {
 		);
 
 		const restApi = new RestApi(this, 'AcquisitionEventsRestApi', {
-			restApiName: `acquisitions-eventbridge-api-${props.stage}`,
+			restApiName: apiName,
 			endpointTypes: [EndpointType.REGIONAL],
 			cloudWatchRole: false,
 			deployOptions: { stageName: props.stage },
 		});
 
 		// Preserve the HTTP API mapping's construct path so CloudFormation updates it in place.
-		const legacyApi = new Construct(
-			this,
-			`acquisitions-eventbridge-api-${props.stage}`,
-		);
+		const legacyApi = new Construct(this, apiName);
 		const legacyStage = new Construct(legacyApi, 'DefaultStage');
 		const legacyMapping = new Construct(
 			legacyStage,
