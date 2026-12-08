@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { brand, space } from '@guardian/source/foundations';
+import { space } from '@guardian/source/foundations';
 import type { CountryGroupId } from '@modules/internationalisation/countryGroup';
 import { StripeDisclaimer } from 'components/stripe/stripeDisclaimer';
 import {
@@ -23,10 +23,6 @@ import { textLink } from '../../../helpers/utilities/textLink';
 
 const marginTop = css`
 	margin-top: ${space[1]}px;
-	& a,
-	a:visited {
-		color: ${brand[500]};
-	}
 `;
 
 interface FooterTsAndCsProps {
