@@ -38,7 +38,7 @@ function setup() {
 		setConsent: jest.fn(),
 		setOptOut: jest.fn(),
 		preparePurchase: jest.fn(),
-		hasActiveGoogleAdsKit: jest.fn(() => true),
+		hasSingleActiveGoogleAdsKit: jest.fn(() => true),
 		logPurchase: jest.fn(),
 		upload: jest.fn(),
 	};
@@ -99,10 +99,10 @@ describe('mParticle conversions', () => {
 	);
 
 	it.each`
-		name                                 | canTarget | mparticle | remarketing | expectedRoute
-		${'vendor grants without targeting'} | ${false}  | ${true}   | ${true}     | ${'mparticle'}
-		${'mParticle is denied'}             | ${true}   | ${false}  | ${true}     | ${'gtm'}
-		${'Google remarketing is denied'}    | ${true}   | ${true}   | ${false}    | ${'gtm'}
+		name                                 | canTarget | mparticle | remarketing | expectedRoute | expectedReason
+		${'vendor grants without targeting'} | ${false}  | ${true}   | ${true}     | ${'mparticle'} | ${'mparticle-selected'}
+		${'mParticle is denied'}             | ${true}   | ${false}  | ${true}     | ${'gtm'}       | ${'consent-requirements-not-met'}
+		${'Google remarketing is denied'}    | ${true}   | ${true}   | ${false}    | ${'gtm'}       | ${'consent-requirements-not-met'}
 	`(
 		'uses $expectedRoute when $name and GTM is allowed',
 		async ({
@@ -110,11 +110,13 @@ describe('mParticle conversions', () => {
 			mparticle,
 			remarketing,
 			expectedRoute,
+			expectedReason,
 		}: {
 			canTarget: boolean;
 			mparticle: boolean;
 			remarketing: boolean;
 			expectedRoute: 'gtm' | 'mparticle';
+			expectedReason: string;
 		}) => {
 			const { tracker, loader, sdk, consent } = setup();
 			const createPurchase = jest.fn(() => purchase);
@@ -124,7 +126,10 @@ describe('mParticle conversions', () => {
 			expect(loader.loadMParticleSdk).not.toHaveBeenCalled();
 			consent(canTarget, mparticle, remarketing, true);
 			await flushDispatchPromises();
-			expect(onRouteSelected).toHaveBeenCalledWith(expectedRoute);
+			expect(onRouteSelected).toHaveBeenCalledWith(
+				expectedRoute,
+				expectedReason,
+			);
 			expect(onRouteSelected).toHaveBeenCalledTimes(1);
 			if (expectedRoute === 'gtm') {
 				expect(createPurchase).not.toHaveBeenCalled();
@@ -142,25 +147,29 @@ describe('mParticle conversions', () => {
 
 	it('keeps GTM ownership when the SDK becomes ready without the Ads kit', async () => {
 		const { tracker, sdk, consent } = setup();
-		sdk.hasActiveGoogleAdsKit.mockReturnValue(false);
+		sdk.hasSingleActiveGoogleAdsKit.mockReturnValue(false);
 		const onRouteSelected = jest.fn();
 		tracker.trackMParticleConversion(config, () => purchase, onRouteSelected);
 		consent(true);
 		await flushDispatchPromises();
-		expect(onRouteSelected.mock.calls).toEqual([['gtm']]);
+		expect(onRouteSelected.mock.calls).toEqual([
+			['gtm', 'google-ads-kit-unavailable'],
+		]);
 		expect(sdk.logPurchase).not.toHaveBeenCalled();
 	});
 
 	it('checks the kit after consent activates its destination', async () => {
 		const { tracker, sdk, consent } = setup();
-		sdk.hasActiveGoogleAdsKit.mockImplementation(
+		sdk.hasSingleActiveGoogleAdsKit.mockImplementation(
 			() => sdk.setConsent.mock.calls.length > 0,
 		);
 		const onRouteSelected = jest.fn();
 		tracker.trackMParticleConversion(config, () => purchase, onRouteSelected);
 		consent(true);
 		await flushDispatchPromises();
-		expect(onRouteSelected.mock.calls).toEqual([['mparticle']]);
+		expect(onRouteSelected.mock.calls).toEqual([
+			['mparticle', 'mparticle-selected'],
+		]);
 		expect(sdk.logPurchase).toHaveBeenCalledWith(purchase);
 	});
 
@@ -176,7 +185,10 @@ describe('mParticle conversions', () => {
 
 		consent(true);
 		await flushDispatchPromises();
-		expect(onRouteSelected).toHaveBeenCalledWith('mparticle');
+		expect(onRouteSelected).toHaveBeenCalledWith(
+			'mparticle',
+			'mparticle-selected',
+		);
 		expect(sdk.logPurchase).toHaveBeenCalledWith(purchase);
 		tracker.trackMParticleConversion(config, () => purchase, jest.fn());
 		await flushDispatchPromises();
@@ -294,7 +306,10 @@ describe('mParticle conversions', () => {
 			} else {
 				window.dispatchEvent(new Event(event));
 			}
-			expect(onRouteSelected).toHaveBeenCalledWith('gtm');
+			expect(onRouteSelected).toHaveBeenCalledWith(
+				'gtm',
+				'page-exit-before-mparticle-dispatch',
+			);
 			window.dispatchEvent(new Event('pagehide'));
 			finishInit?.();
 			await flushDispatchPromises();
@@ -353,7 +368,10 @@ describe('mParticle conversions', () => {
 		tracker.trackMParticleConversion(config, () => purchase, onRouteSelected);
 		consent(true, true, true, true, false);
 		await flushDispatchPromises();
-		expect(onRouteSelected).toHaveBeenCalledWith('gtm');
+		expect(onRouteSelected).toHaveBeenCalledWith(
+			'gtm',
+			'consent-requirements-not-met',
+		);
 		expect(sdk.initialize).not.toHaveBeenCalled();
 	});
 
@@ -369,9 +387,14 @@ describe('mParticle conversions', () => {
 		expect(loader.loadMParticleSdk).toHaveBeenCalledTimes(1);
 		expect(sdk.logPurchase).not.toHaveBeenCalled();
 		expect(onRouteSelected).toHaveBeenCalledTimes(1);
-		expect(onRouteSelected).toHaveBeenCalledWith('gtm');
+		expect(onRouteSelected).toHaveBeenCalledWith('gtm', 'mparticle-sdk-load-failed');
 		expect(
 			jest.requireMock<typeof Logger>('helpers/utilities/logger').logException,
-		).toHaveBeenCalledWith('mParticle conversion tracking failed');
+		).toHaveBeenCalledWith('mParticle conversion tracking failed', {
+			phase: 'load-sdk',
+			errorType: 'Error',
+			route: 'gtm',
+			routeReason: 'mparticle-sdk-load-failed',
+		});
 	});
 });

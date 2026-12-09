@@ -20,7 +20,10 @@ import {
 	toRegularBillingPeriod,
 } from 'helpers/productPrice/billingPeriods';
 import { getPromotionDiscountedPrice } from 'helpers/productPrice/promotionPricing';
-import { successfulContributionConversion } from 'helpers/tracking/googleTagManager';
+import {
+	type ConversionRouteReason,
+	successfulContributionConversion,
+} from 'helpers/tracking/googleTagManager';
 import {
 	canUseMParticleConversions,
 	trackMParticleConversion,
@@ -80,7 +83,10 @@ function ThankYouConversionTracking({
 		if (order?.status !== 'success') {
 			return undefined;
 		}
-		const sendSuccessfulConversionToGtm = (source?: 'gtm' | 'mparticle') => {
+		const sendSuccessfulConversionToGtm = (
+			source: 'gtm' | 'mparticle',
+			routeReason: ConversionRouteReason,
+		) => {
 			const conversionData = [
 				conversionValue,
 				contributionType,
@@ -91,12 +97,13 @@ function ThankYouConversionTracking({
 
 			successfulContributionConversion(
 				...conversionData,
-				source ?? 'gtm',
+				source,
 				transactionId ?? getGtmOrderIdResolver(order),
+				routeReason,
 			);
 		};
 		if (!transactionId) {
-			sendSuccessfulConversionToGtm();
+			sendSuccessfulConversionToGtm('gtm', 'transaction-id-missing');
 			return undefined;
 		}
 
@@ -120,11 +127,16 @@ function ThankYouConversionTracking({
 					ratePlan: ratePlanKey ?? 'OneTime',
 					billingPeriod,
 				}),
-				(source) => sendSuccessfulConversionToGtm(source),
+				(source, reason) => sendSuccessfulConversionToGtm(source, reason),
 				transactionId,
 			);
 		}
-		sendSuccessfulConversionToGtm();
+		const fallbackReason: ConversionRouteReason = !enableMParticleConversions
+			? 'feature-switch-disabled'
+			: !mParticleConfig
+				? 'configuration-missing'
+				: 'api-key-missing';
+		sendSuccessfulConversionToGtm('gtm', fallbackReason);
 		return undefined;
 	}, [
 		billingPeriod,

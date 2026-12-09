@@ -164,7 +164,7 @@ describe('ThankYou conversion tracking', () => {
 		jest
 			.mocked(trackMParticleConversion)
 			.mockImplementation((_config, _createPurchase, onRouteSelected) => {
-				onRouteSelected('mparticle');
+				onRouteSelected('mparticle', 'mparticle-selected');
 				return () => undefined;
 			});
 		window.history.replaceState(
@@ -196,6 +196,7 @@ describe('ThankYou conversion tracking', () => {
 				'SupporterPlus',
 				'gtm',
 				'server-transaction-123',
+				'feature-switch-disabled',
 			);
 		});
 		expect(jest.mocked(OnboardingComponent)).toHaveBeenCalledTimes(1);
@@ -219,6 +220,7 @@ describe('ThankYou conversion tracking', () => {
 				'SupporterPlus',
 				'gtm',
 				'server-transaction-123',
+				'feature-switch-disabled',
 			);
 		});
 		expect(jest.mocked(ThankYouComponent)).toHaveBeenCalledTimes(1);
@@ -493,6 +495,7 @@ describe('ThankYou conversion tracking', () => {
 			'SupporterPlus',
 			'gtm',
 			resolveId,
+			'transaction-id-missing',
 		);
 		expect(resolveId).not.toHaveBeenCalled();
 		expect(trackMParticleConversion).not.toHaveBeenCalled();
@@ -502,7 +505,7 @@ describe('ThankYou conversion tracking', () => {
 		jest
 			.mocked(trackMParticleConversion)
 			.mockImplementationOnce((_config, _createPurchase, onRouteSelected) => {
-				onRouteSelected('gtm');
+				onRouteSelected('gtm', 'consent-requirements-not-met');
 				return () => undefined;
 			});
 		jest.mocked(useFeatureSwitches).mockReturnValue({
@@ -526,6 +529,7 @@ describe('ThankYou conversion tracking', () => {
 			'SupporterPlus',
 			'gtm',
 			'server-transaction-123',
+			'consent-requirements-not-met',
 		);
 	});
 
@@ -536,7 +540,7 @@ describe('ThankYou conversion tracking', () => {
 			jest
 				.mocked(trackMParticleConversion)
 				.mockImplementationOnce((_config, _createPurchase, onRouteSelected) => {
-					onRouteSelected('mparticle');
+					onRouteSelected('mparticle', 'mparticle-selected');
 					return cancel;
 				});
 			jest.mocked(useFeatureSwitches).mockReturnValue({
@@ -559,6 +563,7 @@ describe('ThankYou conversion tracking', () => {
 				'SupporterPlus',
 				'mparticle',
 				'server-transaction-123',
+				'mparticle-selected',
 			);
 			const conversionCall = jest.mocked(trackMParticleConversion).mock
 				.calls[0];
@@ -634,6 +639,7 @@ describe('ThankYou conversion tracking', () => {
 				productType,
 				'mparticle',
 				'server-transaction-123',
+				'mparticle-selected',
 			);
 		},
 	);
@@ -749,6 +755,7 @@ describe('ThankYou conversion tracking', () => {
 			'SupporterPlus',
 			'gtm',
 			'server-transaction-123',
+			'feature-switch-disabled',
 		);
 	});
 
@@ -767,6 +774,7 @@ describe('ThankYou conversion tracking', () => {
 			'SupporterPlus',
 			'gtm',
 			'server-transaction-123',
+			'configuration-missing',
 		);
 		expect(trackMParticleConversion).not.toHaveBeenCalled();
 	});
