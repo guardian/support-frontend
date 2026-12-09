@@ -50,7 +50,7 @@ const fullPrices: Partial<
 	GuardianAdLite: { Monthly: 5 },
 	Contribution: { Monthly: 4, Annual: 50 },
 	SupporterPlus: { Monthly: 14, Annual: 140, OneYearStudent: 9 },
-	DigitalSubscription: { Monthly: 18, Annual: 180 },
+	DigitalSubscription: { Monthly: 18, Annual: 180.5 },
 	GuardianWeeklyDomestic: {
 		MonthlyPlus: 19,
 		QuarterlyPlus: 57,
