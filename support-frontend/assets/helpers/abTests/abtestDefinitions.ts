@@ -98,7 +98,7 @@ export const tests: Tests = {
 		audiences: {
 			ALL: {
 				offset: 0,
-				size: 0.1,
+				size: 0.2,
 			},
 		},
 		isActive: true,
