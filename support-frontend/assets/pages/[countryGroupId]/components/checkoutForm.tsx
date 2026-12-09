@@ -46,9 +46,8 @@ import {
 } from 'helpers/forms/paymentMethods';
 import { isSwitchOn } from 'helpers/globalsAndSwitches/globals';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
+import type { ActiveProductAndRatePlanKey } from 'helpers/productCatalog';
 import {
-	type ActiveProductKey,
-	type ActiveRatePlanKey,
 	productCatalogDescription,
 	showSimilarProductsConsentForRatePlan,
 } from 'helpers/productCatalog';
@@ -142,8 +141,7 @@ type CheckoutFormProps = {
 	appConfig: AppConfig;
 	stripePublicKey: string;
 	isTestUser: boolean;
-	productKey: ActiveProductKey;
-	ratePlanKey: ActiveRatePlanKey;
+	productAndRatePlan: ActiveProductAndRatePlanKey;
 	payment: Payment;
 	useStripeExpressCheckout: boolean;
 	countryId: CountryCode;
@@ -167,8 +165,7 @@ export default function CheckoutForm({
 	appConfig,
 	stripePublicKey,
 	isTestUser,
-	productKey,
-	ratePlanKey,
+	productAndRatePlan,
 	payment,
 	useStripeExpressCheckout,
 	countryId,
@@ -185,6 +182,7 @@ export default function CheckoutForm({
 	taxRateConfig,
 	dmcc,
 }: CheckoutFormProps) {
+	const { productKey, ratePlanKey } = productAndRatePlan;
 	const { originalAmount, finalAmount, contributionAmount } = payment;
 	const csrf: CsrfState = appConfig.csrf;
 	const user = appConfig.user;
@@ -1257,8 +1255,7 @@ export default function CheckoutForm({
 						</div>
 						{isDmcc ? (
 							<PreContractInformation
-								productKey={productKey}
-								ratePlanKey={ratePlanKey}
+								productAndRatePlan={productAndRatePlan}
 								amount={originalAmount}
 								contribution={contributionAmount}
 								promotion={promotion}

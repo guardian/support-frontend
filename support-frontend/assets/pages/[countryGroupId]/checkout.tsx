@@ -362,8 +362,7 @@ export function Checkout({
 						appConfig={appConfig}
 						stripePublicKey={stripePublicKey}
 						isTestUser={isTestUser}
-						productKey={productKey}
-						ratePlanKey={ratePlanKey}
+						productAndRatePlan={productAndRatePlan}
 						promotion={promotion}
 						payment={payment}
 						useStripeExpressCheckout={useStripeExpressCheckout}

@@ -145,12 +145,12 @@ const activeRatePlanKeys = {
 	[P in ActiveProductKey]: ReadonlyArray<ProductRatePlanKey<P>>;
 };
 
-export type ActiveRatePlanKeyFor<P extends ActiveProductKey> =
+type ActiveRatePlanKeyFor<P extends ActiveProductKey> =
 	(typeof activeRatePlanKeys)[P][number];
 
 export type ActiveRatePlanKey = ActiveRatePlanKeyFor<ActiveProductKey>;
 
-export function isActiveRatePlanKey<P extends ActiveProductKey>(
+function isActiveRatePlanKey<P extends ActiveProductKey>(
 	productKey: P,
 	ratePlanKey: unknown,
 ): ratePlanKey is ActiveRatePlanKeyFor<P> {
