@@ -118,7 +118,12 @@ export function DeliveryRecipientAddress({
 						void findAddressesForPostcode(postcode)
 							.then((results) => {
 								setDeliveryPostcodeStateResults(results);
-								setPostcodeLookupError(null);
+
+								if (results.length > 0) {
+									setPostcodeLookupError(null);
+								} else {
+									setPostcodeLookupError('Postcode not found');
+								}
 							})
 							.catch(() => {
 								setDeliveryPostcodeStateResults([]);
