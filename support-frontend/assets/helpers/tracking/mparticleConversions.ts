@@ -247,11 +247,10 @@ async function dispatch(): Promise<void> {
 		sdk.setConsent(true);
 		phase = 'check-google-ads-kit';
 		if (!sdk.hasSingleActiveGoogleAdsKit()) {
-			selectGtmRoute(
-				conversion,
-				'google-ads-kit-unavailable',
-				{ discardIfNotPermitted: true, waitForConsent: true },
-			);
+			selectGtmRoute(conversion, 'google-ads-kit-unavailable', {
+				discardIfNotPermitted: true,
+				waitForConsent: true,
+			});
 			return;
 		}
 		pending = undefined;
@@ -267,11 +266,10 @@ async function dispatch(): Promise<void> {
 		sdk.upload();
 	} catch (error) {
 		if (pending === conversion) {
-			selectGtmRoute(
-				conversion,
-				reasonForDispatchFailure(phase),
-				{ discardIfNotPermitted: true, waitForConsent: true },
-			);
+			selectGtmRoute(conversion, reasonForDispatchFailure(phase), {
+				discardIfNotPermitted: true,
+				waitForConsent: true,
+			});
 		}
 		logException('mParticle conversion tracking failed', {
 			phase,
@@ -328,11 +326,9 @@ export function trackMParticleConversion(
 						stoppedUntilReload = true;
 						optOut();
 						if (pending) {
-							selectGtmRoute(
-								pending,
-								'consent-requirements-not-met',
-								{ discardIfNotPermitted: true },
-							);
+							selectGtmRoute(pending, 'consent-requirements-not-met', {
+								discardIfNotPermitted: true,
+							});
 						}
 					}
 					if (pending) {
@@ -368,10 +364,7 @@ export function trackMParticleConversion(
 	void dispatch();
 	const useGtmIfNativeIsPending = () => {
 		if (conversion.route === 'mparticle') {
-			selectGtmRoute(
-				conversion,
-				'page-exit-before-mparticle-dispatch',
-			);
+			selectGtmRoute(conversion, 'page-exit-before-mparticle-dispatch');
 		}
 	};
 	const onVisibilityChange = () => {
@@ -386,11 +379,9 @@ export function trackMParticleConversion(
 		window.removeEventListener('pagehide', useGtmIfNativeIsPending);
 		if (pending === conversion) {
 			if (conversion.route === 'mparticle') {
-				selectGtmRoute(
-					conversion,
-					'page-exit-before-mparticle-dispatch',
-					{ discardIfNotPermitted: true },
-				);
+				selectGtmRoute(conversion, 'page-exit-before-mparticle-dispatch', {
+					discardIfNotPermitted: true,
+				});
 			} else {
 				pending = undefined;
 			}

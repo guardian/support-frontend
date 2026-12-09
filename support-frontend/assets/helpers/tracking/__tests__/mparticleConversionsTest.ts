@@ -99,7 +99,7 @@ describe('mParticle conversions', () => {
 	);
 
 	it.each`
-		name                                 | canTarget | mparticle | remarketing | expectedRoute | expectedReason
+		name                                 | canTarget | mparticle | remarketing | expectedRoute  | expectedReason
 		${'vendor grants without targeting'} | ${false}  | ${true}   | ${true}     | ${'mparticle'} | ${'mparticle-selected'}
 		${'mParticle is denied'}             | ${true}   | ${false}  | ${true}     | ${'gtm'}       | ${'consent-requirements-not-met'}
 		${'Google remarketing is denied'}    | ${true}   | ${true}   | ${false}    | ${'gtm'}       | ${'consent-requirements-not-met'}
@@ -387,7 +387,10 @@ describe('mParticle conversions', () => {
 		expect(loader.loadMParticleSdk).toHaveBeenCalledTimes(1);
 		expect(sdk.logPurchase).not.toHaveBeenCalled();
 		expect(onRouteSelected).toHaveBeenCalledTimes(1);
-		expect(onRouteSelected).toHaveBeenCalledWith('gtm', 'mparticle-sdk-load-failed');
+		expect(onRouteSelected).toHaveBeenCalledWith(
+			'gtm',
+			'mparticle-sdk-load-failed',
+		);
 		expect(
 			jest.requireMock<typeof Logger>('helpers/utilities/logger').logException,
 		).toHaveBeenCalledWith('mParticle conversion tracking failed', {

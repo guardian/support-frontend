@@ -134,8 +134,8 @@ function ThankYouConversionTracking({
 		const fallbackReason: ConversionRouteReason = !enableMParticleConversions
 			? 'feature-switch-disabled'
 			: !mParticleConfig
-				? 'configuration-missing'
-				: 'api-key-missing';
+			? 'configuration-missing'
+			: 'api-key-missing';
 		sendSuccessfulConversionToGtm('gtm', fallbackReason);
 		return undefined;
 	}, [
