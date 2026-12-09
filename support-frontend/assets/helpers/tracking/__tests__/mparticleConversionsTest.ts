@@ -339,6 +339,25 @@ describe('mParticle conversions', () => {
 		expect(window.gtag_enable_tcf_support).toBe(true);
 	});
 
+	it('revokes SDK consent when consent becomes unavailable after a grant', async () => {
+		const { tracker, sdk, consent } = setup();
+		tracker.trackMParticleConversion(config, () => purchase, jest.fn());
+		consent(true);
+		await flushDispatchPromises();
+
+		const cmp = jest.requireMock<jest.Mocked<typeof ConsentManager>>(
+			'@guardian/consent-manager',
+		);
+		cmp.getConsentFor.mockImplementation(() => {
+			throw new Error('Consent unavailable');
+		});
+		const callback = cmp.onConsentChange.mock.calls[0]?.[0];
+		callback?.({ canTarget: false, framework: null });
+
+		expect(sdk.setConsent).toHaveBeenLastCalledWith(false);
+		expect(sdk.setOptOut).toHaveBeenLastCalledWith(true);
+	});
+
 	it('stops mParticle until reload without changing Google consent when only mParticle is withdrawn', async () => {
 		const { tracker, sdk, consent } = setup();
 		const gtag = jest.fn();

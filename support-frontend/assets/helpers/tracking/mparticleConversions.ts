@@ -194,6 +194,18 @@ function optOut(): void {
 	}
 }
 
+function stopMParticleUntilReload(): void {
+	stoppedUntilReload = true;
+	try {
+		optOut();
+	} catch (error) {
+		logException('mParticle consent revocation failed', {
+			phase: 'opt-out',
+			errorType: errorType(error),
+		});
+	}
+}
+
 async function dispatch(): Promise<void> {
 	if (processing || !pending) {
 		return;
@@ -323,8 +335,7 @@ export function trackMParticleConversion(
 					if (!hasConsent && previouslyGranted) {
 						// The kit caches Google consent separately. Do not resume with a
 						// stale cache after withdrawal; a reload starts a fresh lifecycle.
-						stoppedUntilReload = true;
-						optOut();
+						stopMParticleUntilReload();
 						if (pending) {
 							selectGtmRoute(pending, 'consent-requirements-not-met', {
 								discardIfNotPermitted: true,
@@ -335,7 +346,11 @@ export function trackMParticleConversion(
 						selectRoute(pending);
 					}
 				} catch (error) {
+					const previouslyGranted = hasConsent;
 					hasConsent = false;
+					if (previouslyGranted) {
+						stopMParticleUntilReload();
+					}
 					logException('mParticle consent unavailable', {
 						phase: 'read-consent-state',
 						errorType: errorType(error),
