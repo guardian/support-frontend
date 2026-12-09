@@ -342,6 +342,7 @@ describe('ThankYou conversion tracking', () => {
 						'SupporterPlus',
 						native ? 'mparticle' : 'gtm',
 						'A-S001',
+						native ? 'mparticle-selected' : 'feature-switch-disabled',
 					],
 				]);
 				const updatedOrder = {
