@@ -358,6 +358,36 @@ describe('mParticle conversions', () => {
 		expect(sdk.setOptOut).toHaveBeenLastCalledWith(true);
 	});
 
+	it('does not use a stale GTM grant when consent becomes unavailable during initialization', async () => {
+		const { tracker, sdk, consent } = setup();
+		let finishInit: (() => void) | undefined;
+		sdk.initialize.mockReturnValue(
+			new Promise<void>((resolve) => {
+				finishInit = resolve;
+			}),
+		);
+		const onRouteSelected = jest.fn();
+		tracker.trackMParticleConversion(config, () => purchase, onRouteSelected);
+		consent(true);
+		await flushDispatchPromises();
+
+		const cmp = jest.requireMock<jest.Mocked<typeof ConsentManager>>(
+			'@guardian/consent-manager',
+		);
+		cmp.getConsentFor.mockImplementation(() => {
+			throw new Error('Consent unavailable');
+		});
+		const callback = cmp.onConsentChange.mock.calls[0]?.[0];
+		callback?.({ canTarget: false, framework: null });
+
+		expect(onRouteSelected).not.toHaveBeenCalled();
+		finishInit?.();
+		await flushDispatchPromises();
+		expect(onRouteSelected).not.toHaveBeenCalled();
+		expect(sdk.logPurchase).not.toHaveBeenCalled();
+		expect(sdk.setConsent).toHaveBeenLastCalledWith(false);
+	});
+
 	it('stops mParticle until reload without changing Google consent when only mParticle is withdrawn', async () => {
 		const { tracker, sdk, consent } = setup();
 		const gtag = jest.fn();

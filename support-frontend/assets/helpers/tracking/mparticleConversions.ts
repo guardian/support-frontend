@@ -348,6 +348,7 @@ export function trackMParticleConversion(
 				} catch (error) {
 					const previouslyGranted = hasConsent;
 					hasConsent = false;
+					hasGoogleTagManagerConsent = false;
 					if (previouslyGranted) {
 						stopMParticleUntilReload();
 					}
