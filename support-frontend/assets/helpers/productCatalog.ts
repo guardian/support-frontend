@@ -46,64 +46,64 @@ export type ActiveProductKey = Extract<
  */
 const activeRatePlanKeys = {
 	GuardianWeeklyDomestic: [
-		'Annual',
+		'Annual', // Delete?
 		'AnnualPlus',
-		'AnnualPlusLegacy',
-		'Discount',
-		'Monthly',
+		'AnnualPlusLegacy', // Delete?
+		'Discount', // Delete?
+		'Monthly', // Delete?
 		'MonthlyPlus',
-		'MonthlyPlusLegacy',
+		'MonthlyPlusLegacy', // Delete?
 		'OneYearGift',
-		'Quarterly',
+		'Quarterly', // Delete?
 		'QuarterlyPlus',
-		'QuarterlyPlusLegacy',
+		'QuarterlyPlusLegacy', // Delete?
 		'ThreeMonthGift',
 	],
 	GuardianWeeklyRestOfWorld: [
-		'Annual',
+		'Annual', // Delete?
 		'AnnualPlus',
-		'AnnualPlusLegacy',
-		'Discount',
-		'Monthly',
+		'AnnualPlusLegacy', // Delete?
+		'Discount', // Delete?
+		'Monthly', // Delete?
 		'MonthlyPlus',
-		'MonthlyPlusLegacy',
+		'MonthlyPlusLegacy', // Delete?
 		'OneYearGift',
-		'Quarterly',
+		'Quarterly', // Delete?
 		'QuarterlyPlus',
-		'QuarterlyPlusLegacy',
+		'QuarterlyPlusLegacy', // Delete?
 		'ThreeMonthGift',
 	],
 	GuardianAdLite: ['Monthly'],
 	DigitalSubscription: [
 		'Annual',
 		'AnnualTaxExclusive',
-		'Discount',
+		'Discount', // Delete?
 		'Monthly',
 		'MonthlyTaxExclusive',
-		'OneYearGift',
-		'Quarterly',
-		'ThreeMonthGift',
+		'OneYearGift', // Delete?
+		'Quarterly', // Delete?
+		'ThreeMonthGift', // Delete?
 	],
 	NationalDelivery: [
-		'Discount',
-		'Everyday',
+		'Discount', // Delete?
+		'Everyday', // Delete?
 		'EverydayPlus',
-		'Sixday',
+		'Sixday', // Delete?
 		'SixdayPlus',
-		'Weekend',
+		'Weekend', // Delete?
 		'WeekendPlus',
 	],
 	HomeDelivery: [
-		'Discount',
-		'Everyday',
+		'Discount', // Delete?
+		'Everyday', // Delete?
 		'EverydayPlus',
-		'Saturday',
+		'Saturday', // Delete?
 		'SaturdayPlus',
-		'Sixday',
+		'Sixday', // Delete?
 		'SixdayPlus',
 		'Sunday',
-		'SundayPlus',
-		'Weekend',
+		'SundayPlus', // Delete?
+		'Weekend', // Delete?
 		'WeekendPlus',
 	],
 	SupporterPlus: [
@@ -114,32 +114,32 @@ const activeRatePlanKeys = {
 		'OneYearStudent',
 	],
 	SubscriptionCard: [
-		'Discount',
-		'Everyday',
+		'Discount', // Delete?
+		'Everyday', // Delete?
 		'EverydayPlus',
-		'Saturday',
+		'Saturday', // Delete?
 		'SaturdayPlus',
-		'Sixday',
+		'Sixday', // Delete?
 		'SixdayPlus',
 		'Sunday',
-		'SundayPlus',
-		'Weekend',
+		'SundayPlus', // Delete?
+		'Weekend', // Delete?
 		'WeekendPlus',
 	],
 	Contribution: ['Annual', 'Monthly'],
 	OneTimeContribution: ['OneTime'],
 	Patron: [
-		'Annual',
+		'Annual', // Delete?
 		'BylineAnnual',
 		'BylineMonthly',
-		'Discount',
+		'Discount', // Delete?
 		'HeadlineAnnual',
 		'HeadlineMonthly',
 		'MastheadAnnual',
 		'MastheadMonthly',
-		'Monthly',
-		'V1DeprecatedAnnual',
-		'V1DeprecatedMonthly',
+		'Monthly', // Delete?
+		'V1DeprecatedAnnual', // Delete?
+		'V1DeprecatedMonthly', // Delete?
 	],
 } as const satisfies {
 	[P in ActiveProductKey]: ReadonlyArray<ProductRatePlanKey<P>>;
