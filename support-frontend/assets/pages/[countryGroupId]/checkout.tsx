@@ -55,49 +55,6 @@ type Props = {
 
 const countryId: CountryCode = Country.detect();
 
-// Valid according to the compiler
-// export const validPair: ActiveProductAndRatePlanKey = {
-// 	productKey: 'SupporterPlus',
-// 	ratePlanKey: 'Monthly',
-// };
-
-// Invalid according to the compiler
-// export const invalidPair: ActiveProductAndRatePlanKey = {
-// 	productKey: 'GuardianAdLite',
-// 	ratePlanKey: 'AnnualPlus',
-// };
-
-// const getMessageForProductAndRatePlan = (
-// 	p: ActiveProductAndRatePlanKey,
-// ): string => {
-// 	if (p.productKey != 'Contribution') {
-// 		return 'some default copy';
-// 	}
-
-// 	switch (p.ratePlanKey) {
-// 		case 'Annual':
-// 			return 'An annual contribution';
-// 		case 'Monthly':
-// 			return 'A monthly contribution';
-// 	}
-// };
-
-// const getMessageForProductAndRatePlanSeparately = (
-// 	p: ActiveProductKey,
-// 	r: ActiveRatePlanKey,
-// ): string => {
-// 	if (p != 'Contribution') {
-// 		return 'some default copy';
-// 	}
-
-// 	switch (r) {
-// 		case 'Annual':
-// 			return 'An annual contribution';
-// 		case 'Monthly':
-// 			return 'A monthly contribution';
-// 	}
-// };
-
 export function Checkout({
 	supportRegionId,
 	appConfig,
