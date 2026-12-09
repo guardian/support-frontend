@@ -1,5 +1,10 @@
 import { css } from '@emotion/react';
-import { neutral, space, textSans12 } from '@guardian/source/foundations';
+import {
+	neutral,
+	palette,
+	space,
+	textSans12,
+} from '@guardian/source/foundations';
 import type { CountryGroupId } from '@modules/internationalisation/countryGroup';
 import type { PaperFulfilmentOptions } from '@modules/product/fulfilmentOptions';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
@@ -40,14 +45,12 @@ import { ManageMyAccountLink } from './manageMyAccountLink';
 const marginTop = css`
 	margin-top: ${space[1]}px;
 `;
-const container = css`
+const container = (isDmcc?: boolean) => css`
 	${textSans12};
 	color: ${neutral[20]};
-	& a {
-		color: ${neutral[20]};
-		:visited {
-			color: ${neutral[20]};
-		}
+	& a,
+	a:visited {
+		color: ${isDmcc ? palette.brand[500] : neutral[20]};
 	}
 `;
 
@@ -168,7 +171,7 @@ export function PaymentTsAndCs({
 
 	if (isObserver && isPrintDmcc) {
 		return (
-			<div css={container}>
+			<div css={container(isPrintDmcc)}>
 				The Observer is owned by Tortoise Media Ltd., registered at: The Harley
 				Building, 77-79 New Cavendish Street, London, England, W1W 6XB. By
 				proceeding, you agree to Tortoise Media's{' '}
@@ -190,7 +193,7 @@ export function PaymentTsAndCs({
 
 	if (isObserver) {
 		return (
-			<div css={container}>
+			<div css={container()}>
 				The Observer is owned by Tortoise Media. By proceeding, you agree to
 				Tortoise Media’s {textLink('Terms & Conditions', observerLinks.TERMS)}.
 				We will share your contact and subscription details with our fulfilment
@@ -376,10 +379,11 @@ export function PaymentTsAndCs({
 			deliveryDate,
 		),
 	};
+	const isDmcc = isPrintDmcc || isDigitalDmcc;
 	return (
-		<div css={container}>
+		<div css={[container(isDmcc)]}>
 			<FinePrint mobileTheme={'dark'}>
-				{!(isDigitalDmcc || isPrintDmcc) && paymentTsAndCs[productKey]}
+				{!isDmcc && paymentTsAndCs[productKey]}
 				<FooterTsAndCs
 					productKey={productKey}
 					ratePlanKey={ratePlanKey}

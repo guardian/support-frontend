@@ -55,10 +55,10 @@ export function FooterTsAndCs({
 			case 'HomeDelivery':
 			case 'NationalDelivery':
 			case 'SubscriptionCard':
-				return textLink('Terms & Conditions', paperTermsLink);
+				return textLink('Terms and Conditions', paperTermsLink);
 			case 'GuardianWeeklyDomestic':
 			case 'GuardianWeeklyRestOfWorld':
-				return textLink('Terms & Conditions', guardianWeeklyTermsLink);
+				return textLink('Terms and Conditions', guardianWeeklyTermsLink);
 			default:
 				return textLink(
 					'Terms and Conditions',
