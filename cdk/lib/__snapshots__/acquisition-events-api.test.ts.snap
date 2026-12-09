@@ -1059,7 +1059,7 @@ exports[`The Acquisition Events API stack matches the snapshot 1`] = `
               "Arn",
             ],
           },
-          "Format": "{"requestId":"$context.requestId","requestTime":"$context.requestTime","ip":"$context.identity.sourceIp","userAgent":"$context.identity.userAgent","httpMethod":"$context.httpMethod","resourcePath":"$context.resourcePath","status":"$context.status","responseLength":"$context.responseLength","responseLatency":"$context.responseLatency","integrationStatus":"$context.integration.status","integrationLatency":"$context.integration.latency","errorResponseType":"$context.error.responseType","errorMessage":"$context.error.message","wafResponseCode":"$context.wafResponseCode","wafStatus":"$context.waf.status","wafLatency":"$context.waf.latency","webAclArn":"$context.webaclArn","validationErrors":"$context.error.validationErrorString"}",
+          "Format": "{"requestId":"$context.requestId","requestTime":"$context.requestTime","ip":"$context.identity.sourceIp","userAgent":"$context.identity.userAgent","httpMethod":"$context.httpMethod","resourcePath":"$context.resourcePath","status":"$context.status","responseLength":"$context.responseLength","responseLatency":"$context.responseLatency","integrationLatency":"$context.integration.latency","errorResponseType":"$context.error.responseType","errorMessage":"$context.error.message","wafResponseCode":"$context.wafResponseCode","wafStatus":"$context.waf.status","wafLatency":"$context.waf.latency","webAclArn":"$context.webaclArn","validationErrors":"$context.error.validationErrorString"}",
         },
         "DeploymentId": {
           "Ref": "AcquisitionEventsRestApiDeploymentA4FEADE612cff0e22af908dbc7380db9e7a7931e",
@@ -2667,7 +2667,7 @@ exports[`The Acquisition Events API stack matches the snapshot 2`] = `
               "Arn",
             ],
           },
-          "Format": "{"requestId":"$context.requestId","requestTime":"$context.requestTime","ip":"$context.identity.sourceIp","userAgent":"$context.identity.userAgent","httpMethod":"$context.httpMethod","resourcePath":"$context.resourcePath","status":"$context.status","responseLength":"$context.responseLength","responseLatency":"$context.responseLatency","integrationStatus":"$context.integration.status","integrationLatency":"$context.integration.latency","errorResponseType":"$context.error.responseType","errorMessage":"$context.error.message","wafResponseCode":"$context.wafResponseCode","wafStatus":"$context.waf.status","wafLatency":"$context.waf.latency","webAclArn":"$context.webaclArn","validationErrors":"$context.error.validationErrorString"}",
+          "Format": "{"requestId":"$context.requestId","requestTime":"$context.requestTime","ip":"$context.identity.sourceIp","userAgent":"$context.identity.userAgent","httpMethod":"$context.httpMethod","resourcePath":"$context.resourcePath","status":"$context.status","responseLength":"$context.responseLength","responseLatency":"$context.responseLatency","integrationLatency":"$context.integration.latency","errorResponseType":"$context.error.responseType","errorMessage":"$context.error.message","wafResponseCode":"$context.wafResponseCode","wafStatus":"$context.waf.status","wafLatency":"$context.waf.latency","webAclArn":"$context.webaclArn","validationErrors":"$context.error.validationErrorString"}",
         },
         "DeploymentId": {
           "Ref": "AcquisitionEventsRestApiDeploymentA4FEADE6d6ae77ca9b39ef87e24ad3ec251a31ac",

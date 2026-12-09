@@ -137,8 +137,6 @@ export class AcquisitionEventsApi extends GuStack {
 			deployOptions: {
 				stageName: props.stage,
 				accessLogDestination: new LogGroupLogDestination(accessLogGroup),
-				// validationErrorString isn't JSON-escaped, so lines with validation
-				// errors may not parse as JSON in Logs Insights
 				accessLogFormat: AccessLogFormat.custom(
 					JSON.stringify({
 						requestId: '$context.requestId',
@@ -150,7 +148,6 @@ export class AcquisitionEventsApi extends GuStack {
 						status: '$context.status',
 						responseLength: '$context.responseLength',
 						responseLatency: '$context.responseLatency',
-						integrationStatus: '$context.integration.status',
 						integrationLatency: '$context.integration.latency',
 						errorResponseType: '$context.error.responseType',
 						errorMessage: '$context.error.message',
