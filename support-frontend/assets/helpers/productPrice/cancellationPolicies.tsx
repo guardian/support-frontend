@@ -1,3 +1,4 @@
+/* eslint-disable no-fallthrough -- the tsconfig's noFallthroughCasesInSwitch covers this, and unlike this rule it knows when an inner switch is exhaustive */
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import {
 	guardianHelpCentreLink,
@@ -5,6 +6,7 @@ import {
 	supporterPlusTermsLink,
 } from 'helpers/legal';
 import type {
+	ActiveProductAndRatePlanKey,
 	ActiveProductKey,
 	ActiveRatePlanKey,
 } from 'helpers/productCatalog';
@@ -123,135 +125,268 @@ const promotionPaper = (
 	);
 };
 
-type PolicyElement = Partial<
-	Record<ActiveProductKey, Partial<Record<ActiveRatePlanKey, JSX.Element>>>
->;
+function getCancellation({
+	productKey,
+	ratePlanKey,
+}: ActiveProductAndRatePlanKey): JSX.Element | undefined {
+	switch (productKey) {
+		case 'GuardianAdLite':
+			switch (ratePlanKey) {
+				// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- only one active plan today, but keep the switch so new plans must be handled
+				case 'Monthly':
+					return digitalMonthly(productKey, ratePlanKey);
+			}
+		case 'SupporterPlus':
+			switch (ratePlanKey) {
+				case 'Monthly':
+					return digitalMonthly(productKey, ratePlanKey);
+				case 'Annual':
+					return digitalAnnual(productKey, ratePlanKey);
+				case 'OneYearStudent':
+					return studentAnnual();
+				case 'AnnualTaxExclusive':
+				case 'MonthlyTaxExclusive':
+					return undefined;
+			}
+		case 'DigitalSubscription':
+			switch (ratePlanKey) {
+				case 'Monthly':
+					return digitalMonthly(productKey, ratePlanKey);
+				case 'Annual':
+					return digitalAnnual(productKey, ratePlanKey);
+				case 'AnnualTaxExclusive':
+				case 'Discount':
+				case 'MonthlyTaxExclusive':
+				case 'OneYearGift':
+				case 'Quarterly':
+				case 'ThreeMonthGift':
+					return undefined;
+			}
+		case 'GuardianWeeklyDomestic':
+			switch (ratePlanKey) {
+				case 'MonthlyPlus':
+				case 'QuarterlyPlus':
+				case 'AnnualPlus':
+					return guardianWeekly(productKey, ratePlanKey);
+				case 'ThreeMonthGift':
+				case 'OneYearGift':
+					return guardianWeeklyGift();
+				case 'Annual':
+				case 'AnnualPlusLegacy':
+				case 'Discount':
+				case 'Monthly':
+				case 'MonthlyPlusLegacy':
+				case 'Quarterly':
+				case 'QuarterlyPlusLegacy':
+					return undefined;
+			}
+		case 'GuardianWeeklyRestOfWorld':
+			switch (ratePlanKey) {
+				case 'MonthlyPlus':
+				case 'QuarterlyPlus':
+				case 'AnnualPlus':
+					return guardianWeekly(productKey, ratePlanKey);
+				case 'ThreeMonthGift':
+				case 'OneYearGift':
+					return guardianWeeklyGift();
+				case 'Annual':
+				case 'AnnualPlusLegacy':
+				case 'Discount':
+				case 'Monthly':
+				case 'MonthlyPlusLegacy':
+				case 'Quarterly':
+				case 'QuarterlyPlusLegacy':
+					return undefined;
+			}
+		case 'SubscriptionCard':
+			switch (ratePlanKey) {
+				case 'EverydayPlus':
+				case 'SixdayPlus':
+				case 'WeekendPlus':
+				case 'SaturdayPlus':
+					return paperMonthly(productKey, ratePlanKey);
+				case 'Discount':
+				case 'Everyday':
+				case 'Saturday':
+				case 'Sixday':
+				case 'Sunday':
+				case 'SundayPlus':
+				case 'Weekend':
+					return undefined;
+			}
+		case 'NationalDelivery':
+			switch (ratePlanKey) {
+				case 'EverydayPlus':
+				case 'SixdayPlus':
+				case 'WeekendPlus':
+					return paperMonthly(productKey, ratePlanKey);
+				case 'Discount':
+				case 'Everyday':
+				case 'Sixday':
+				case 'Weekend':
+					return undefined;
+			}
+		case 'HomeDelivery':
+			switch (ratePlanKey) {
+				case 'EverydayPlus':
+				case 'SixdayPlus':
+				case 'WeekendPlus':
+				case 'SaturdayPlus':
+					return paperMonthly(productKey, ratePlanKey);
+				case 'Discount':
+				case 'Everyday':
+				case 'Saturday':
+				case 'Sixday':
+				case 'Sunday':
+				case 'SundayPlus':
+				case 'Weekend':
+					return undefined;
+			}
+		case 'Contribution':
+		case 'OneTimeContribution':
+		case 'Patron':
+			return undefined;
+	}
+}
 
-const getCancellation = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
-): JSX.Element | undefined => {
-	const cancellation: PolicyElement = {
-		GuardianAdLite: {
-			Monthly: digitalMonthly(productKey, ratePlanKey),
-		},
-		SupporterPlus: {
-			Monthly: digitalMonthly(productKey, ratePlanKey),
-			Annual: digitalAnnual(productKey, ratePlanKey),
-			OneYearStudent: studentAnnual(),
-		},
-		DigitalSubscription: {
-			Monthly: digitalMonthly(productKey, ratePlanKey),
-			Annual: digitalAnnual(productKey, ratePlanKey),
-		},
-		GuardianWeeklyDomestic: {
-			MonthlyPlus: guardianWeekly(productKey, ratePlanKey),
-			QuarterlyPlus: guardianWeekly(productKey, ratePlanKey),
-			AnnualPlus: guardianWeekly(productKey, ratePlanKey),
-			ThreeMonthGift: guardianWeeklyGift(),
-			OneYearGift: guardianWeeklyGift(),
-		},
-		GuardianWeeklyRestOfWorld: {
-			MonthlyPlus: guardianWeekly(productKey, ratePlanKey),
-			QuarterlyPlus: guardianWeekly(productKey, ratePlanKey),
-			AnnualPlus: guardianWeekly(productKey, ratePlanKey),
-			ThreeMonthGift: guardianWeeklyGift(),
-			OneYearGift: guardianWeeklyGift(),
-		},
-		SubscriptionCard: {
-			EverydayPlus: paperMonthly(productKey, ratePlanKey),
-			SixdayPlus: paperMonthly(productKey, ratePlanKey),
-			WeekendPlus: paperMonthly(productKey, ratePlanKey),
-			SaturdayPlus: paperMonthly(productKey, ratePlanKey),
-		},
-		NationalDelivery: {
-			EverydayPlus: paperMonthly(productKey, ratePlanKey),
-			SixdayPlus: paperMonthly(productKey, ratePlanKey),
-			WeekendPlus: paperMonthly(productKey, ratePlanKey),
-			SaturdayPlus: paperMonthly(productKey, ratePlanKey),
-		},
-		HomeDelivery: {
-			EverydayPlus: paperMonthly(productKey, ratePlanKey),
-			SixdayPlus: paperMonthly(productKey, ratePlanKey),
-			WeekendPlus: paperMonthly(productKey, ratePlanKey),
-			SaturdayPlus: paperMonthly(productKey, ratePlanKey),
-		},
-	};
-	return cancellation[productKey]?.[ratePlanKey];
-};
-
-function getPromotionalCancellation(
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
-): JSX.Element | undefined {
-	const promotionCancellation: PolicyElement = {
-		GuardianAdLite: {
-			Monthly: digitalMonthly(productKey, ratePlanKey),
-		},
-		SupporterPlus: {
-			Monthly: digitalMonthly(productKey, ratePlanKey),
-			Annual: digitalAnnual(productKey, ratePlanKey),
-			OneYearStudent: studentAnnual(),
-		},
-		DigitalSubscription: {
-			Monthly: digitalMonthly(productKey, ratePlanKey),
-			Annual: digitalAnnual(productKey, ratePlanKey),
-		},
-		GuardianWeeklyDomestic: {
-			MonthlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
-				productKey,
-				ratePlanKey,
-			),
-			QuarterlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
-				productKey,
-				ratePlanKey,
-			),
-			AnnualPlus: promotionGuardianWeeklyAnnual(productKey, ratePlanKey),
-			ThreeMonthGift: guardianWeeklyGift(),
-			OneYearGift: guardianWeeklyGift(),
-		},
-		GuardianWeeklyRestOfWorld: {
-			MonthlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
-				productKey,
-				ratePlanKey,
-			),
-			QuarterlyPlus: promotionGuardianWeeklyMonthlyQuarterly(
-				productKey,
-				ratePlanKey,
-			),
-			AnnualPlus: promotionGuardianWeeklyAnnual(productKey, ratePlanKey),
-			ThreeMonthGift: guardianWeeklyGift(),
-			OneYearGift: guardianWeeklyGift(),
-		},
-		SubscriptionCard: {
-			EverydayPlus: promotionPaper(productKey, ratePlanKey),
-			SixdayPlus: promotionPaper(productKey, ratePlanKey),
-			WeekendPlus: promotionPaper(productKey, ratePlanKey),
-			SaturdayPlus: promotionPaper(productKey, ratePlanKey),
-		},
-		NationalDelivery: {
-			EverydayPlus: promotionPaper(productKey, ratePlanKey),
-			SixdayPlus: promotionPaper(productKey, ratePlanKey),
-			WeekendPlus: promotionPaper(productKey, ratePlanKey),
-			SaturdayPlus: promotionPaper(productKey, ratePlanKey),
-		},
-		HomeDelivery: {
-			EverydayPlus: promotionPaper(productKey, ratePlanKey),
-			SixdayPlus: promotionPaper(productKey, ratePlanKey),
-			WeekendPlus: promotionPaper(productKey, ratePlanKey),
-			SaturdayPlus: promotionPaper(productKey, ratePlanKey),
-		},
-	};
-	return promotionCancellation[productKey]?.[ratePlanKey];
+function getPromotionalCancellation({
+	productKey,
+	ratePlanKey,
+}: ActiveProductAndRatePlanKey): JSX.Element | undefined {
+	switch (productKey) {
+		case 'GuardianAdLite':
+			switch (ratePlanKey) {
+				// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- only one active plan today, but keep the switch so new plans must be handled
+				case 'Monthly':
+					return digitalMonthly(productKey, ratePlanKey);
+			}
+		case 'SupporterPlus':
+			switch (ratePlanKey) {
+				case 'Monthly':
+					return digitalMonthly(productKey, ratePlanKey);
+				case 'Annual':
+					return digitalAnnual(productKey, ratePlanKey);
+				case 'OneYearStudent':
+					return studentAnnual();
+				case 'AnnualTaxExclusive':
+				case 'MonthlyTaxExclusive':
+					return undefined;
+			}
+		case 'DigitalSubscription':
+			switch (ratePlanKey) {
+				case 'Monthly':
+					return digitalMonthly(productKey, ratePlanKey);
+				case 'Annual':
+					return digitalAnnual(productKey, ratePlanKey);
+				case 'AnnualTaxExclusive':
+				case 'Discount':
+				case 'MonthlyTaxExclusive':
+				case 'OneYearGift':
+				case 'Quarterly':
+				case 'ThreeMonthGift':
+					return undefined;
+			}
+		case 'GuardianWeeklyDomestic':
+			switch (ratePlanKey) {
+				case 'MonthlyPlus':
+				case 'QuarterlyPlus':
+					return promotionGuardianWeeklyMonthlyQuarterly(
+						productKey,
+						ratePlanKey,
+					);
+				case 'AnnualPlus':
+					return promotionGuardianWeeklyAnnual(productKey, ratePlanKey);
+				case 'ThreeMonthGift':
+				case 'OneYearGift':
+					return guardianWeeklyGift();
+				case 'Annual':
+				case 'AnnualPlusLegacy':
+				case 'Discount':
+				case 'Monthly':
+				case 'MonthlyPlusLegacy':
+				case 'Quarterly':
+				case 'QuarterlyPlusLegacy':
+					return undefined;
+			}
+		case 'GuardianWeeklyRestOfWorld':
+			switch (ratePlanKey) {
+				case 'MonthlyPlus':
+				case 'QuarterlyPlus':
+					return promotionGuardianWeeklyMonthlyQuarterly(
+						productKey,
+						ratePlanKey,
+					);
+				case 'AnnualPlus':
+					return promotionGuardianWeeklyAnnual(productKey, ratePlanKey);
+				case 'ThreeMonthGift':
+				case 'OneYearGift':
+					return guardianWeeklyGift();
+				case 'Annual':
+				case 'AnnualPlusLegacy':
+				case 'Discount':
+				case 'Monthly':
+				case 'MonthlyPlusLegacy':
+				case 'Quarterly':
+				case 'QuarterlyPlusLegacy':
+					return undefined;
+			}
+		case 'SubscriptionCard':
+			switch (ratePlanKey) {
+				case 'EverydayPlus':
+				case 'SixdayPlus':
+				case 'WeekendPlus':
+				case 'SaturdayPlus':
+					return promotionPaper(productKey, ratePlanKey);
+				case 'Discount':
+				case 'Everyday':
+				case 'Saturday':
+				case 'Sixday':
+				case 'Sunday':
+				case 'SundayPlus':
+				case 'Weekend':
+					return undefined;
+			}
+		case 'NationalDelivery':
+			switch (ratePlanKey) {
+				case 'EverydayPlus':
+				case 'SixdayPlus':
+				case 'WeekendPlus':
+					return promotionPaper(productKey, ratePlanKey);
+				case 'Discount':
+				case 'Everyday':
+				case 'Sixday':
+				case 'Weekend':
+					return undefined;
+			}
+		case 'HomeDelivery':
+			switch (ratePlanKey) {
+				case 'EverydayPlus':
+				case 'SixdayPlus':
+				case 'WeekendPlus':
+				case 'SaturdayPlus':
+					return promotionPaper(productKey, ratePlanKey);
+				case 'Discount':
+				case 'Everyday':
+				case 'Saturday':
+				case 'Sixday':
+				case 'Sunday':
+				case 'SundayPlus':
+				case 'Weekend':
+					return undefined;
+			}
+		case 'Contribution':
+		case 'OneTimeContribution':
+		case 'Patron':
+			return undefined;
+	}
 }
 
 export function getCancellationPolicy(
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 	promotion?: PromoWithCatalogInformation,
 ): JSX.Element | undefined {
 	const isValidPromotion = promotion?.discount?.amount !== undefined;
 	return isValidPromotion
-		? getPromotionalCancellation(productKey, ratePlanKey)
-		: getCancellation(productKey, ratePlanKey);
+		? getPromotionalCancellation(productAndRatePlan)
+		: getCancellation(productAndRatePlan);
 }

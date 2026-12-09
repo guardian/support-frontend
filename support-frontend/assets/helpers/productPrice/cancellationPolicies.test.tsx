@@ -1,51 +1,41 @@
 import { render } from '@testing-library/react';
-import type {
-	ActiveProductKey,
-	ActiveRatePlanKey,
-} from 'helpers/productCatalog';
+import type { ActiveProductAndRatePlanKey } from 'helpers/productCatalog';
 import { getCancellationPolicy } from './cancellationPolicies';
 import { getTestPricesAndPromotion } from './preContractInformationTestData';
 
-type PolicyCase = readonly [
-	product: ActiveProductKey,
-	ratePlan: ActiveRatePlanKey,
-];
-
-const policyCases: PolicyCase[] = [
-	['Contribution', 'Monthly'],
-	['Contribution', 'Annual'],
-	['OneTimeContribution', 'OneTime'],
-	['GuardianAdLite', 'Monthly'],
-	['GuardianAdLite', 'Annual'],
-	['SupporterPlus', 'Monthly'],
-	['SupporterPlus', 'Annual'],
-	['SupporterPlus', 'OneYearStudent'],
-	['DigitalSubscription', 'Monthly'],
-	['DigitalSubscription', 'Annual'],
-	['DigitalSubscription', 'ThreeMonthGift'],
-	['DigitalSubscription', 'OneYearGift'],
-	['GuardianWeeklyDomestic', 'MonthlyPlus'],
-	['GuardianWeeklyDomestic', 'QuarterlyPlus'],
-	['GuardianWeeklyDomestic', 'AnnualPlus'],
-	['GuardianWeeklyDomestic', 'ThreeMonthGift'],
-	['GuardianWeeklyDomestic', 'OneYearGift'],
-	['GuardianWeeklyRestOfWorld', 'MonthlyPlus'],
-	['GuardianWeeklyRestOfWorld', 'QuarterlyPlus'],
-	['GuardianWeeklyRestOfWorld', 'AnnualPlus'],
-	['GuardianWeeklyRestOfWorld', 'ThreeMonthGift'],
-	['GuardianWeeklyRestOfWorld', 'OneYearGift'],
-	['HomeDelivery', 'EverydayPlus'],
-	['HomeDelivery', 'SixdayPlus'],
-	['HomeDelivery', 'WeekendPlus'],
-	['HomeDelivery', 'SaturdayPlus'],
-	['NationalDelivery', 'EverydayPlus'],
-	['NationalDelivery', 'SixdayPlus'],
-	['NationalDelivery', 'WeekendPlus'],
-	['NationalDelivery', 'SaturdayPlus'],
-	['SubscriptionCard', 'EverydayPlus'],
-	['SubscriptionCard', 'SixdayPlus'],
-	['SubscriptionCard', 'WeekendPlus'],
-	['SubscriptionCard', 'SaturdayPlus'],
+const policyCases: ActiveProductAndRatePlanKey[] = [
+	{ productKey: 'Contribution', ratePlanKey: 'Monthly' },
+	{ productKey: 'Contribution', ratePlanKey: 'Annual' },
+	{ productKey: 'OneTimeContribution', ratePlanKey: 'OneTime' },
+	{ productKey: 'GuardianAdLite', ratePlanKey: 'Monthly' },
+	{ productKey: 'SupporterPlus', ratePlanKey: 'Monthly' },
+	{ productKey: 'SupporterPlus', ratePlanKey: 'Annual' },
+	{ productKey: 'SupporterPlus', ratePlanKey: 'OneYearStudent' },
+	{ productKey: 'DigitalSubscription', ratePlanKey: 'Monthly' },
+	{ productKey: 'DigitalSubscription', ratePlanKey: 'Annual' },
+	{ productKey: 'DigitalSubscription', ratePlanKey: 'ThreeMonthGift' },
+	{ productKey: 'DigitalSubscription', ratePlanKey: 'OneYearGift' },
+	{ productKey: 'GuardianWeeklyDomestic', ratePlanKey: 'MonthlyPlus' },
+	{ productKey: 'GuardianWeeklyDomestic', ratePlanKey: 'QuarterlyPlus' },
+	{ productKey: 'GuardianWeeklyDomestic', ratePlanKey: 'AnnualPlus' },
+	{ productKey: 'GuardianWeeklyDomestic', ratePlanKey: 'ThreeMonthGift' },
+	{ productKey: 'GuardianWeeklyDomestic', ratePlanKey: 'OneYearGift' },
+	{ productKey: 'GuardianWeeklyRestOfWorld', ratePlanKey: 'MonthlyPlus' },
+	{ productKey: 'GuardianWeeklyRestOfWorld', ratePlanKey: 'QuarterlyPlus' },
+	{ productKey: 'GuardianWeeklyRestOfWorld', ratePlanKey: 'AnnualPlus' },
+	{ productKey: 'GuardianWeeklyRestOfWorld', ratePlanKey: 'ThreeMonthGift' },
+	{ productKey: 'GuardianWeeklyRestOfWorld', ratePlanKey: 'OneYearGift' },
+	{ productKey: 'HomeDelivery', ratePlanKey: 'EverydayPlus' },
+	{ productKey: 'HomeDelivery', ratePlanKey: 'SixdayPlus' },
+	{ productKey: 'HomeDelivery', ratePlanKey: 'WeekendPlus' },
+	{ productKey: 'HomeDelivery', ratePlanKey: 'SaturdayPlus' },
+	{ productKey: 'NationalDelivery', ratePlanKey: 'EverydayPlus' },
+	{ productKey: 'NationalDelivery', ratePlanKey: 'SixdayPlus' },
+	{ productKey: 'NationalDelivery', ratePlanKey: 'WeekendPlus' },
+	{ productKey: 'SubscriptionCard', ratePlanKey: 'EverydayPlus' },
+	{ productKey: 'SubscriptionCard', ratePlanKey: 'SixdayPlus' },
+	{ productKey: 'SubscriptionCard', ratePlanKey: 'WeekendPlus' },
+	{ productKey: 'SubscriptionCard', ratePlanKey: 'SaturdayPlus' },
 ];
 
 const expectPolicy = (policy: JSX.Element | undefined) => {
@@ -55,18 +45,21 @@ const expectPolicy = (policy: JSX.Element | undefined) => {
 
 describe('getCancellationPolicy', () => {
 	it.each(policyCases)(
-		'cancellation policy for product: %s ratePlan: %s',
-		(product, ratePlan) => {
-			const result = getCancellationPolicy(product, ratePlan);
+		'cancellation policy for product: $productKey ratePlan: $ratePlanKey',
+		(productAndRatePlan) => {
+			const result = getCancellationPolicy(productAndRatePlan);
 			expectPolicy(result);
 		},
 	);
 
 	it.each(policyCases)(
-		'promotional cancellation policy for product: %s ratePlan: %s',
-		(product, ratePlan) => {
-			const { promotion } = getTestPricesAndPromotion(product, ratePlan);
-			const result = getCancellationPolicy(product, ratePlan, promotion);
+		'promotional cancellation policy for product: $productKey ratePlan: $ratePlanKey',
+		(productAndRatePlan) => {
+			const { promotion } = getTestPricesAndPromotion(
+				productAndRatePlan.productKey,
+				productAndRatePlan.ratePlanKey,
+			);
+			const result = getCancellationPolicy(productAndRatePlan, promotion);
 			expectPolicy(result);
 		},
 	);

@@ -1,20 +1,15 @@
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
-import type {
-	ActiveProductKey,
-	ActiveRatePlanKey,
-} from 'helpers/productCatalog';
+import type { ActiveProductAndRatePlanKey } from 'helpers/productCatalog';
 import { getCancellationPolicy } from 'helpers/productPrice/cancellationPolicies';
 
 interface CancellationPolicyProps {
-	productKey: ActiveProductKey;
-	ratePlanKey: ActiveRatePlanKey;
+	productAndRatePlan: ActiveProductAndRatePlanKey;
 	promotion?: PromoWithCatalogInformation;
 }
 export function CancellationPolicy({
-	productKey,
-	ratePlanKey,
+	productAndRatePlan,
 	promotion,
 }: CancellationPolicyProps): JSX.Element | null {
-	const policy = getCancellationPolicy(productKey, ratePlanKey, promotion);
+	const policy = getCancellationPolicy(productAndRatePlan, promotion);
 	return policy ? <p>{policy}</p> : null;
 }
