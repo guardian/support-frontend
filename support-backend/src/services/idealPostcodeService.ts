@@ -58,7 +58,9 @@ export class IdealPostcodeService {
 
 		if (!Array.isArray(result)) {
 			console.warn(
-				`Ideal Postcodes returned a non-list result for ${postcode}: ${JSON.stringify(result)}`,
+				`Ideal Postcodes returned a non-list result for ${postcode}: ${JSON.stringify(
+					result,
+				)}`,
 			);
 			return [];
 		}
