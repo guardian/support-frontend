@@ -68,35 +68,25 @@ describe('mParticle SDK adapter', () => {
 		jest.useRealTimers();
 	});
 
-	it('requires the initialized Google Ads kit for the exact conversion key', () => {
-		const monthly = {
+	it('requires exactly one initialized Google Ads kit', () => {
+		const kit = {
 			id: 82,
 			initialized: true,
-			filteringEventAttributeValue: {
-				eventAttributeName: '1694513545',
-				eventAttributeValue: '942188777',
-				includeOnMatch: true,
-			},
 		};
 		mockSdk._getActiveForwarders.mockReturnValue([]);
-		expect(adapter.hasActiveGoogleAdsKit(purchase)).toBe(false);
+		expect(adapter.hasSingleActiveGoogleAdsKit()).toBe(false);
 		mockSdk._getActiveForwarders.mockReturnValue([
 			{ id: 1, initialized: true },
-			{ ...monthly, initialized: false },
+			{ ...kit, initialized: false },
 		]);
-		expect(adapter.hasActiveGoogleAdsKit(purchase)).toBe(false);
-		mockSdk._getActiveForwarders.mockReturnValue([monthly]);
-		expect(
-			adapter.hasActiveGoogleAdsKit({ ...purchase, ratePlan: 'Annual' }),
-		).toBe(false);
-		expect(adapter.hasActiveGoogleAdsKit(purchase)).toBe(true);
+		expect(adapter.hasSingleActiveGoogleAdsKit()).toBe(false);
+		mockSdk._getActiveForwarders.mockReturnValue([kit]);
+		expect(adapter.hasSingleActiveGoogleAdsKit()).toBe(true);
 		mockSdk._getActiveForwarders.mockReturnValue([
-			monthly,
+			kit,
 			{ id: 82, initialized: true },
 		]);
-		expect(adapter.hasActiveGoogleAdsKit(purchase)).toBe(false);
-		mockSdk._getActiveForwarders.mockReturnValue([monthly, monthly]);
-		expect(adapter.hasActiveGoogleAdsKit(purchase)).toBe(false);
+		expect(adapter.hasSingleActiveGoogleAdsKit()).toBe(false);
 	});
 
 	it('loads the packages without initializing or registering the kit', () => {
@@ -245,7 +235,7 @@ describe('mParticle SDK adapter', () => {
 			conversionKey: 'Contribution:OneTime',
 		},
 	])(
-		'keeps the $conversionKey routing key distinct',
+		'keeps the $conversionKey diagnostic value distinct',
 		({ conversionKey, ...plan }) => {
 			adapter.logPurchase({ ...purchase, ...plan });
 			expect(mockSdk.eCommerce.logProductAction).toHaveBeenCalledWith(
