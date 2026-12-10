@@ -5,6 +5,7 @@ import type { ProductPurchase } from '@modules/product-catalog/productPurchaseSc
 import { ReaderType } from '@modules/zuora/createSubscription/readerType';
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
+import type { ActiveProductPurchase } from '../model/activeProduct';
 import type { CmpConsentSnapshot } from '../model/cmpConsentSnapshot';
 import type { PaymentMethod } from '../model/paymentMethod';
 import { getCurrency } from '../model/productType';
@@ -204,7 +205,7 @@ function getAbTests(data: AcquisitionData): AbTest[] {
 	return [...data.supportAbTests, ...ref];
 }
 
-function productTypeAndAmount(productPurchase: ProductPurchase): {
+function productTypeAndAmount(productPurchase: ActiveProductPurchase): {
 	product: AcquisitionProduct;
 	amount?: number;
 } {
@@ -229,12 +230,7 @@ function productTypeAndAmount(productPurchase: ProductPurchase): {
 			return { product: 'GUARDIAN_AD_LITE' };
 		case 'Patron':
 			return { product: 'PATRON' };
-		// Listed explicitly (no default) so adding a product family forces a decision here
-		case 'SupporterMembership':
-		case 'PartnerMembership':
-			throw new Error(
-				`Unsupported product for acquisition event: ${productPurchase.product}`,
-			);
+		// No default: adding an active product family forces a decision here
 	}
 }
 
