@@ -78,7 +78,7 @@ object CheckoutValidationRules {
   )
 
   def validate(createSupportWorkersRequest: CreateSupportWorkersRequest): Result =
-    (createSupportWorkersRequest.product match {
+    (currenciesAgree(createSupportWorkersRequest) and (createSupportWorkersRequest.product match {
       case _: SupporterPlus => PaidProductValidation.passes(createSupportWorkersRequest)
       case d: DigitalPack => DigitalPackValidation.passes(createSupportWorkersRequest, d)
       case p: Paper => PaperValidation.passes(createSupportWorkersRequest, p.fulfilmentOptions)
@@ -90,12 +90,16 @@ object CheckoutValidationRules {
       case _: Contribution => PaidProductValidation.passes(createSupportWorkersRequest)
       case _: GuardianAdLite => PaidProductValidation.passes(createSupportWorkersRequest)
       case _: Patron => PaidProductValidation.passes(createSupportWorkersRequest)
-    }) match {
+    })) match {
       case Invalid(message) if PreservableErrorMessages.isMessagePreservable(message) => Invalid(message)
       case Invalid(message) =>
         Invalid(s"validation of the request body failed with $message - body was $createSupportWorkersRequest")
       case Valid => Valid
     }
+
+  // Billing uses the top-level currency while the rest of validation uses the legacy product's
+  private def currenciesAgree(request: CreateSupportWorkersRequest): Result =
+    request.currency.forall(_ == request.product.currency) otherwise "currency does not match product currency"
 
   implicit class WithMessage(isSuccess: Boolean) {
     def otherwise(message: String): Result =

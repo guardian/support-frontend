@@ -410,6 +410,15 @@ class SimpleCheckoutFormValidationTest extends AnyFlatSpec with Matchers {
 
   import TestData.validDigitalPackRequest
 
+  "CheckoutValidationRules.validate" should "fail when the top-level currency differs from the product currency" in {
+    val request = validDigitalPackRequest.copy(
+      billingAddress = validDigitalPackRequest.billingAddress.copy(country = Country.UK, state = None),
+      product = DigitalPack(Currency.GBP, Annual),
+      currency = Some(Currency.USD),
+    )
+    CheckoutValidationRules.validate(request) shouldBe an[Invalid]
+  }
+
   "SimpleCheckoutFormValidation.passes" should "return true when there are no empty strings" in {
     SimpleCheckoutFormValidation.passes(validDigitalPackRequest) shouldBe Valid
   }
