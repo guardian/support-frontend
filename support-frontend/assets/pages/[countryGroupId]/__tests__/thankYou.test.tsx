@@ -7,7 +7,8 @@ import { useFeatureSwitches } from 'contexts/FeatureSwitchesContext';
 import type * as ProductCatalogFixture from 'fixtures/productCatalogFixture';
 import type { LandingPageVariant } from 'helpers/globalsAndSwitches/landingPageSettings';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
-import { productCatalog } from 'helpers/productCatalog';
+import type * as ProductCatalog from 'helpers/productCatalog';
+import { activeRatePlanKeys, productCatalog } from 'helpers/productCatalog';
 import { successfulContributionConversion } from 'helpers/tracking/googleTagManager';
 import { trackMParticleConversion } from 'helpers/tracking/mparticleConversions';
 import type * as MParticleConversions from 'helpers/tracking/mparticleConversions';
@@ -42,6 +43,9 @@ jest.mock('helpers/productCatalog', () => {
 		throw new Error('SupporterPlus is missing from the catalog fixture');
 	}
 	return {
+		activeRatePlanKeys: jest.requireActual<typeof ProductCatalog>(
+			'helpers/productCatalog',
+		).activeRatePlanKeys,
 		isProductKey: (productKey: string) => productKey in productCatalogFixture,
 		productCatalog: {
 			...productCatalogFixture,
@@ -100,8 +104,8 @@ const appConfig = {
 const landingPageSettings = {} as LandingPageVariant;
 const webConfig = { apiKey: 'public-web-key', isDevelopmentMode: true };
 
-// The recurring plans in the catalog fixture for products served by this route.
-// Discount is a price adjustment, and one-time contributions use the no-product URL.
+// The active recurring plans for products served by this route.
+// One-time contributions use the no-product URL.
 const recurringProducts = [
 	'Contribution',
 	'DigitalSubscription',
@@ -118,9 +122,14 @@ const catalogConversions = recurringProducts.flatMap((productType) => {
 	if (!product) {
 		throw new Error(`${productType} is missing from the catalog fixture`);
 	}
-	return Object.entries(product.ratePlans)
-		.filter(([ratePlan]) => ratePlan !== 'Discount')
-		.map(([ratePlan, details]) => ({
+	return activeRatePlanKeys[productType].map((ratePlan) => {
+		const details = product.ratePlans[ratePlan];
+		if (!details) {
+			throw new Error(
+				`${productType}/${ratePlan} is missing from the catalog fixture`,
+			);
+		}
+		return {
 			productType,
 			ratePlan,
 			value: productType === 'Contribution' ? 7 : details.pricing.GBP,
@@ -134,7 +143,8 @@ const catalogConversions = recurringProducts.flatMap((productType) => {
 					: details.billingPeriod === 'Quarter'
 					? 'Quarterly'
 					: 'Monthly',
-		}));
+		};
+	});
 });
 
 const successfulOrder = {
