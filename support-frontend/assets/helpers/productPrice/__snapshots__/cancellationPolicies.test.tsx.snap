@@ -8,10 +8,6 @@ exports[`getCancellationPolicy cancellation policy for product: DigitalSubscript
 
 exports[`getCancellationPolicy cancellation policy for product: DigitalSubscription ratePlan: Monthly 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up: see more detail here."`;
 
-exports[`getCancellationPolicy cancellation policy for product: DigitalSubscription ratePlan: OneYearGift 1`] = `""`;
-
-exports[`getCancellationPolicy cancellation policy for product: DigitalSubscription ratePlan: ThreeMonthGift 1`] = `""`;
-
 exports[`getCancellationPolicy cancellation policy for product: GuardianAdLite ratePlan: Monthly 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up: see more detail here."`;
 
 exports[`getCancellationPolicy cancellation policy for product: GuardianWeeklyDomestic ratePlan: AnnualPlus 1`] = `"Cooling-off rights: you can cancel with immediate effect anytime from sign-up until 14 days after you receive your first magazine: see more detail here."`;
@@ -71,10 +67,6 @@ exports[`getCancellationPolicy promotional cancellation policy for product: Cont
 exports[`getCancellationPolicy promotional cancellation policy for product: DigitalSubscription ratePlan: Annual 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up or each renewal: see more detail here."`;
 
 exports[`getCancellationPolicy promotional cancellation policy for product: DigitalSubscription ratePlan: Monthly 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up: see more detail here."`;
-
-exports[`getCancellationPolicy promotional cancellation policy for product: DigitalSubscription ratePlan: OneYearGift 1`] = `""`;
-
-exports[`getCancellationPolicy promotional cancellation policy for product: DigitalSubscription ratePlan: ThreeMonthGift 1`] = `""`;
 
 exports[`getCancellationPolicy promotional cancellation policy for product: GuardianAdLite ratePlan: Monthly 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up: see more detail here."`;
 
