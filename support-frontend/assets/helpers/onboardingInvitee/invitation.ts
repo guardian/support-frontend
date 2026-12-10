@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { apiUrl } from 'helpers/abTests/apiRoutes';
+import type { Participations } from 'helpers/abTests/models';
 import { requestOptions } from 'helpers/async/fetch';
 import type { CsrfState } from 'helpers/types/csrf';
 
@@ -49,16 +51,22 @@ const goneReasonSchema = z.object({
 	reason: z.enum(['expired', 'alreadyAccepted']),
 });
 
-// Verifies an invitation via the Play server, which proxies the multiple-account
-// API and attaches the API key server side. A 404 means the code doesn't exist,
-// a 400 means it has been cancelled, and a 410 includes a reason: "expired" or
-// "alreadyAccepted".
+// Verifies an invitation. Users in the `invitationApiLookup` variant call the
+// Express endpoint; everyone else calls the Play server. Both proxy the
+// multiple-account API and attach the API key server side. A 404 means the code
+// doesn't exist, a 400 means it has been cancelled, and a 410 includes a reason:
+// "expired" or "alreadyAccepted".
 export async function verifyInvitation(
 	invitationCode: string,
+	abParticipations?: Participations,
 ): Promise<VerifyInvitationResult> {
 	try {
 		const response = await fetch(
-			`/invitation/${encodeURIComponent(invitationCode)}`,
+			apiUrl({
+				apiRouteKey: 'invitation',
+				param: invitationCode,
+				abParticipations,
+			}),
 		);
 
 		const body: unknown = await response.json().catch(() => undefined);
