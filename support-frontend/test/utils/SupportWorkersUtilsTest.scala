@@ -5,9 +5,7 @@ import com.gu.support.acquisitions.{AbTest, AcquisitionData, OphanIds, QueryPara
 import com.gu.support.workers.states.{AnalyticsInfo, CreatePaymentMethodState}
 import com.gu.support.workers.{
   Address,
-  DigitalPack,
   DirectDebitPaymentFields,
-  Monthly,
   PayPalCompletePaymentsPaymentFields,
   PayPalCompletePayments,
   PaymentFields,
@@ -30,7 +28,7 @@ class SupportWorkersUtilsTest extends AnyFlatSpec with Matchers {
 
     val name = SupportWorkersUtils.buildExecutionName(state = state)
 
-    name should be("TestUser-Monthly-DigitalPack-GBP-PayPalCompletePayments")
+    name should be("TestUser-DigitalSubscription-GBP-PayPalCompletePayments")
   }
 
   it should "not include the TestUser prefix when it's a not test user" in {
@@ -42,7 +40,7 @@ class SupportWorkersUtilsTest extends AnyFlatSpec with Matchers {
 
     val name = SupportWorkersUtils.buildExecutionName(state = state)
 
-    name should be("Monthly-DigitalPack-GBP-PayPalCompletePayments")
+    name should be("DigitalSubscription-GBP-PayPalCompletePayments")
   }
 }
 
@@ -91,9 +89,8 @@ object SupportWorkersUtilsTestData {
         isTestUser = isTestUser,
       ),
       giftRecipient = None,
-      product = DigitalPack(Currency.GBP, Monthly),
       currency = Currency.GBP,
-      productInformation = Some(ProductInformation("DigitalSubscription", "Monthly", None, None, None, None, None)),
+      productInformation = ProductInformation("DigitalSubscription", "Monthly", None, None, None, None, None),
       analyticsInfo = AnalyticsInfo(false, PayPalCompletePayments),
       paymentFields = paymentFields,
       firstDeliveryDate = None,
