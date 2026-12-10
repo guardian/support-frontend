@@ -46,64 +46,32 @@ export type ActiveProductKey = Extract<
  */
 const activeRatePlanKeys = {
 	GuardianWeeklyDomestic: [
-		'Annual', // Delete?
 		'AnnualPlus',
-		'AnnualPlusLegacy', // Delete?
-		'Discount', // Delete?
-		'Monthly', // Delete?
 		'MonthlyPlus',
-		'MonthlyPlusLegacy', // Delete?
 		'OneYearGift',
-		'Quarterly', // Delete?
 		'QuarterlyPlus',
-		'QuarterlyPlusLegacy', // Delete?
 		'ThreeMonthGift',
 	],
 	GuardianWeeklyRestOfWorld: [
-		'Annual', // Delete?
 		'AnnualPlus',
-		'AnnualPlusLegacy', // Delete?
-		'Discount', // Delete?
-		'Monthly', // Delete?
 		'MonthlyPlus',
-		'MonthlyPlusLegacy', // Delete?
 		'OneYearGift',
-		'Quarterly', // Delete?
 		'QuarterlyPlus',
-		'QuarterlyPlusLegacy', // Delete?
 		'ThreeMonthGift',
 	],
 	GuardianAdLite: ['Monthly'],
 	DigitalSubscription: [
 		'Annual',
 		'AnnualTaxExclusive',
-		'Discount', // Delete?
 		'Monthly',
 		'MonthlyTaxExclusive',
-		'OneYearGift', // Delete?
-		'Quarterly', // Delete?
-		'ThreeMonthGift', // Delete?
 	],
-	NationalDelivery: [
-		'Discount', // Delete?
-		'Everyday', // Delete?
-		'EverydayPlus',
-		'Sixday', // Delete?
-		'SixdayPlus',
-		'Weekend', // Delete?
-		'WeekendPlus',
-	],
+	NationalDelivery: ['EverydayPlus', 'SixdayPlus', 'WeekendPlus'],
 	HomeDelivery: [
-		'Discount', // Delete?
-		'Everyday', // Delete?
 		'EverydayPlus',
-		'Saturday', // Delete?
 		'SaturdayPlus',
-		'Sixday', // Delete?
 		'SixdayPlus',
 		'Sunday',
-		'SundayPlus', // Delete?
-		'Weekend', // Delete?
 		'WeekendPlus',
 	],
 	SupporterPlus: [
@@ -114,32 +82,21 @@ const activeRatePlanKeys = {
 		'OneYearStudent',
 	],
 	SubscriptionCard: [
-		'Discount', // Delete?
-		'Everyday', // Delete?
 		'EverydayPlus',
-		'Saturday', // Delete?
 		'SaturdayPlus',
-		'Sixday', // Delete?
 		'SixdayPlus',
 		'Sunday',
-		'SundayPlus', // Delete?
-		'Weekend', // Delete?
 		'WeekendPlus',
 	],
 	Contribution: ['Annual', 'Monthly'],
 	OneTimeContribution: ['OneTime'],
 	Patron: [
-		'Annual', // Delete?
 		'BylineAnnual',
 		'BylineMonthly',
-		'Discount', // Delete?
 		'HeadlineAnnual',
 		'HeadlineMonthly',
 		'MastheadAnnual',
 		'MastheadMonthly',
-		'Monthly', // Delete?
-		'V1DeprecatedAnnual', // Delete?
-		'V1DeprecatedMonthly', // Delete?
 	],
 } as const satisfies {
 	[P in ActiveProductKey]: ReadonlyArray<ProductRatePlanKey<P>>;

@@ -371,9 +371,7 @@ export default function CheckoutForm({
 	);
 
 	const onlyAvailableInsideGreaterLondon =
-		ratePlanKey === 'Saturday' ||
-		ratePlanKey === 'SaturdayPlus' ||
-		ratePlanKey === 'Sunday';
+		ratePlanKey === 'SaturdayPlus' || ratePlanKey === 'Sunday';
 
 	const fetchDeliveryAgentsIfRequired = async (postcode: string) => {
 		if (!isValidPostcode(postcode)) {

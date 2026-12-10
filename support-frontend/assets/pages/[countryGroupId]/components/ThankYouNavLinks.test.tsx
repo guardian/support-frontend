@@ -74,7 +74,7 @@ describe('ThankYouNavLinks', () => {
 
 		// Act
 		render(
-			<ThankYouNavLinks productKey="HomeDelivery" ratePlanKey="Everyday" />,
+			<ThankYouNavLinks productKey="HomeDelivery" ratePlanKey="EverydayPlus" />,
 		);
 
 		const button = screen.getByRole('link', {
@@ -126,7 +126,7 @@ describe('ThankYouNavLinks', () => {
 
 		// Act
 		render(
-			<ThankYouNavLinks productKey="HomeDelivery" ratePlanKey="Everyday" />,
+			<ThankYouNavLinks productKey="HomeDelivery" ratePlanKey="EverydayPlus" />,
 		);
 
 		fireEvent.click(
