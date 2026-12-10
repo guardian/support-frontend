@@ -3,16 +3,12 @@ import type {
 	ProductOptions,
 } from '@modules/product/productOptions';
 import {
-	Everyday,
 	EverydayPlus,
-	Saturday,
 	SaturdayPlus,
-	Sixday,
 	SixdayPlus,
 	Sunday,
 	TaxExclusive,
 	TaxInclusive,
-	Weekend,
 	WeekendPlus,
 } from '@modules/product/productOptions';
 import { isGuardianWeeklyDigitalProduct } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
@@ -23,10 +19,6 @@ const ActivePaperProductTypes: PaperProductOptions[] = [
 	SaturdayPlus,
 	EverydayPlus,
 	WeekendPlus,
-	Everyday,
-	Sixday,
-	Weekend,
-	Saturday,
 	Sunday,
 ] as const;
 export type ActivePaperProductOptions =
@@ -36,11 +28,7 @@ const getPaperProductOptions = (
 	ratePlanKey: ActiveRatePlanKey,
 ): ProductOptions => {
 	switch (ratePlanKey) {
-		case 'Saturday':
 		case 'Sunday':
-		case 'Weekend':
-		case 'Sixday':
-		case 'Everyday':
 		case 'WeekendPlus':
 		case 'SaturdayPlus':
 		case 'SixdayPlus':

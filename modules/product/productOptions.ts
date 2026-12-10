@@ -32,11 +32,7 @@ export type ProductOptions =
 	| typeof PlusDigital;
 
 export type PaperProductOptions =
-	| typeof Saturday
 	| typeof Sunday
-	| typeof Weekend
-	| typeof Sixday
-	| typeof Everyday
 	| typeof SaturdayPlus
 	| typeof WeekendPlus
 	| typeof SixdayPlus
@@ -44,11 +40,7 @@ export type PaperProductOptions =
 
 export type PrintProductOptions =
 	| typeof NoProductOptions
-	| typeof Saturday
 	| typeof Sunday
-	| typeof Weekend
-	| typeof Sixday
-	| typeof Everyday
 	| typeof SaturdayPlus
 	| typeof WeekendPlus
 	| typeof SixdayPlus
