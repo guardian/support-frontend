@@ -90,7 +90,7 @@ describe('stateSchemas', () => {
 		const supporterPlus = createPaymentMethodStateSchema.parse(
 			createPaymentSupporterPlus,
 		);
-		expect(supporterPlus.product.currency).toBe('EUR');
+		expect(supporterPlus.currency).toBe('EUR');
 		expect(supporterPlus.acquisitionData?.ophanIds.pageviewId).toBe(
 			'9999999999999',
 		);
@@ -98,11 +98,11 @@ describe('stateSchemas', () => {
 	test('createPaymentMethodStateSchema works for Stripe contribution', () => {
 		const contribution: CreatePaymentMethodState =
 			createPaymentMethodStateSchema.parse(createPaymentContribution);
-		expect(contribution.product.currency).toBe('USD');
-		expect(contribution.product.productType).toBe('Contribution');
-		if (contribution.product.productType === 'Contribution') {
-			expect(contribution.product.amount).toBe(5);
-		}
+		expect(contribution.currency).toBe('USD');
+		expect(contribution.productInformation).toMatchObject({
+			product: 'Contribution',
+			amount: 5,
+		});
 		expect(contribution.paymentFields.paymentType).toBe('Stripe');
 		const stripePaymentFields =
 			contribution.paymentFields as StripePaymentFields;
@@ -113,11 +113,11 @@ describe('stateSchemas', () => {
 	test('createPaymentMethodStateSchema works for PayPal contribution', () => {
 		const payPalContribution: CreatePaymentMethodState =
 			createPaymentMethodStateSchema.parse(contributionWithPayPal);
-		expect(payPalContribution.product.currency).toBe('GBP');
-		expect(payPalContribution.product.productType).toBe('Contribution');
-		if (payPalContribution.product.productType === 'Contribution') {
-			expect(payPalContribution.product.amount).toBe(4);
-		}
+		expect(payPalContribution.currency).toBe('GBP');
+		expect(payPalContribution.productInformation).toMatchObject({
+			product: 'Contribution',
+			amount: 4,
+		});
 		expect(payPalContribution.paymentFields.paymentType).toBe(
 			'PayPalCompletePayments',
 		);
@@ -130,7 +130,7 @@ describe('stateSchemas', () => {
 	test('createPaymentMethodStateSchema works for paper', () => {
 		const paper: CreatePaymentMethodState =
 			createPaymentMethodStateSchema.parse(createPaymentPaper);
-		expect(paper.product.productType).toBe('Paper');
+		expect(paper.productInformation.product).toBe('SubscriptionCard');
 		expect(paper.firstDeliveryDate).toEqual(new Date('2024-10-17'));
 		expect(paper.user.deliveryAddress?.lineOne).toBe('123 Test Street');
 		const ddPaymentFields = paper.paymentFields as DirectDebitPaymentFields;
@@ -140,11 +140,11 @@ describe('stateSchemas', () => {
 		const contribution = createSalesforceContactStateSchema.parse(
 			createSalesforceContactContribution,
 		);
-		expect(contribution.product.currency).toBe('USD');
-		expect(contribution.product.productType).toBe('Contribution');
-		if (contribution.product.productType === 'Contribution') {
-			expect(contribution.product.amount).toBe(5);
-		}
+		expect(contribution.currency).toBe('USD');
+		expect(contribution.productInformation).toMatchObject({
+			product: 'Contribution',
+			amount: 5,
+		});
 		expect(contribution.paymentMethod.Type).toBe(
 			'CreditCardReferenceTransaction',
 		);
@@ -165,14 +165,14 @@ describe('stateSchemas', () => {
 		const digitalSubscription = wrapperSchemaForState(
 			createZuoraSubscriptionStateSchema,
 		).parse(createDigitalPackSubscription);
-		expect(digitalSubscription.state.product.currency).toBe('EUR');
+		expect(digitalSubscription.state.currency).toBe('EUR');
 	});
 	test('sendThankYouEmailStateSchema works for digital subscription', () => {
 		const digitalSubscription = wrapperSchemaForState(
 			sendAcquisitionEventStateSchema,
 		).parse(sendThankYouDigitalPackJson);
-		expect(
-			digitalSubscription.state.sendThankYouEmailState.product.currency,
-		).toBe('EUR');
+		expect(digitalSubscription.state.sendThankYouEmailState.currency).toBe(
+			'EUR',
+		);
 	});
 });
