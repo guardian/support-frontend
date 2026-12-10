@@ -20,6 +20,8 @@ export function getRecurringBillingPeriod(
 			return BillingPeriod.Annual;
 	}
 	throw new Error(
-		`No recurring billing period for ${productPurchase.product} ${productPurchase.ratePlan}: ${String(billingPeriod)}`,
+		`No recurring billing period for ${productPurchase.product} ${
+			productPurchase.ratePlan
+		}: ${String(billingPeriod)}`,
 	);
 }
