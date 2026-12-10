@@ -1,9 +1,9 @@
 import { countryCodeSchema } from '@modules/internationalisation/schemas';
-import { productPurchaseSchema } from '@modules/product-catalog/productPurchaseSchema';
 import { appliedPromotionSchema } from '@modules/promotions/v1/schema';
 import { optionalDropNulls } from '@modules/schemaUtils';
 import { z } from 'zod';
 import { salesforceContactRecordSchema } from '../services/salesforce';
+import { activeProductPurchaseSchema } from './activeProduct';
 import { paymentMethodSchema } from './paymentMethod';
 import {
 	contributionProductSchema,
@@ -24,7 +24,7 @@ import {
 
 const baseProductStateSchema = z.object({
 	paymentMethod: paymentMethodSchema,
-	productInformation: productPurchaseSchema,
+	productInformation: activeProductPurchaseSchema,
 	salesForceContact: salesforceContactRecordSchema,
 });
 

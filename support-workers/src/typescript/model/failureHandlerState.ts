@@ -1,10 +1,10 @@
-import { productPurchaseSchema } from '@modules/product-catalog/productPurchaseSchema';
 import { z } from 'zod';
+import { activeProductPurchaseSchema } from './activeProduct';
 import { analyticsInfoSchema, userSchema } from './stateSchemas';
 
 export const failureHandlerStateSchema = z.object({
 	user: userSchema,
-	productInformation: productPurchaseSchema,
+	productInformation: activeProductPurchaseSchema,
 	analyticsInfo: analyticsInfoSchema,
 });
 
