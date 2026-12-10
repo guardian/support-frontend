@@ -23,7 +23,10 @@ describe('stateSchemas', () => {
 	test('rejects products that can no longer be purchased', () => {
 		const result = createPaymentMethodStateSchema.safeParse({
 			...createPaymentContribution,
-			productInformation: { product: 'SupporterMembership', ratePlan: 'Monthly' },
+			productInformation: {
+				product: 'SupporterMembership',
+				ratePlan: 'Monthly',
+			},
 		});
 		expect(result.success).toBe(false);
 	});
