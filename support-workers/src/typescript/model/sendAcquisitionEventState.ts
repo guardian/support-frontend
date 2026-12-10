@@ -17,7 +17,7 @@ import {
 const commonSchema = z.object({
 	user: userSchema,
 	product: productTypeSchema,
-	currency: optionalDropNulls(currencyCodeSchema),
+	currency: currencyCodeSchema,
 	productInformation: activeProductPurchaseSchema,
 	paymentMethod: paymentMethodSchema,
 	paymentSchedule: paymentScheduleSchema,

@@ -8,7 +8,6 @@ import dayjs from 'dayjs';
 import type { ActiveProductPurchase } from '../model/activeProduct';
 import type { CmpConsentSnapshot } from '../model/cmpConsentSnapshot';
 import type { PaymentMethod } from '../model/paymentMethod';
-import { getCurrency } from '../model/productType';
 import type {
 	SendAcquisitionEventState,
 	SendThankYouEmailState,
@@ -131,7 +130,7 @@ export function buildFromState(
 		product,
 		amount,
 		country: sendThankYouEmailState.user.billingAddress.country,
-		currency: getCurrency(sendThankYouEmailState),
+		currency: sendThankYouEmailState.currency,
 		componentId: acquisitionData?.referrerAcquisitionData.componentId,
 		componentType: acquisitionData?.referrerAcquisitionData.componentType,
 		campaignCode: acquisitionData?.referrerAcquisitionData.campaignCode,

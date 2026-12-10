@@ -26,6 +26,7 @@
         "billingPeriod": "Annual",
         "productType": "DigitalPack"
       },
+      "currency": "EUR",
       "productInformation": {
         "product": "DigitalSubscription",
         "ratePlan": "Annual"
