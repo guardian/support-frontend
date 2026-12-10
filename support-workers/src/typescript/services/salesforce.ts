@@ -1,7 +1,7 @@
 import { getCountryNameByCode } from '@modules/internationalisation/country';
-import type { ProductKey } from '@modules/product-catalog/productCatalog';
 import { getProductFamily } from '@modules/product-catalog/productCatalog';
 import { z } from 'zod';
+import type { ActiveProductKey } from '../model/activeProduct';
 import { getAddressLine } from '../model/address';
 import type { GiftRecipient, Title, User } from '../model/stateSchemas';
 import type { SalesforceConfig } from './salesforceClient';
@@ -127,7 +127,7 @@ export class SalesforceService {
 
 	createContactRecords = async (
 		user: User,
-		productKey: ProductKey,
+		productKey: ActiveProductKey,
 		giftRecipient?: GiftRecipient,
 	): Promise<SalesforceContactRecord> => {
 		const hasGiftRecipient = !!giftRecipient;
@@ -209,7 +209,7 @@ export const validGuardianWeeklyGiftRecipientFields = (
 
 export const createBuyerRecordRequest = (
 	user: User,
-	productKey: ProductKey,
+	productKey: ActiveProductKey,
 	giftRecipient?: GiftRecipient,
 ): BuyerContactRecordRequest => {
 	// No default: adding a product family forces a choice of contact record type here
@@ -222,14 +222,10 @@ export const createBuyerRecordRequest = (
 			}
 			return createPrintContactRecordRequest(user);
 		case 'Contribution':
-		case 'OneTimeContribution':
 		case 'SupporterPlus':
 		case 'DigitalSubscription':
 		case 'GuardianAdLite':
 		case 'Patron':
-		case 'GuardianPatron':
-		case 'SupporterMembership':
-		case 'PartnerMembership':
 			return createDigitalOnlyContactRecordRequest(user);
 	}
 };

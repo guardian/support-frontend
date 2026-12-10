@@ -20,6 +20,14 @@ import createDigitalPackSubscription from './fixtures/createZuoraSubscription/di
 import sendThankYouDigitalPackJson from './fixtures/sendThankYouEmail/digitalSubscriptionState.json';
 
 describe('stateSchemas', () => {
+	test('rejects products that can no longer be purchased', () => {
+		const result = createPaymentMethodStateSchema.safeParse({
+			...createPaymentContribution,
+			productInformation: { product: 'SupporterMembership', ratePlan: 'Monthly' },
+		});
+		expect(result.success).toBe(false);
+	});
+
 	test.each([
 		[
 			'tcfv2',
