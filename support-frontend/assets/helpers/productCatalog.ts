@@ -703,6 +703,16 @@ export type ActiveProductAndRatePlanKey = {
 	};
 }[ActiveProductKey];
 
+export type TierProductKey = Extract<
+	ActiveProductKey,
+	'Contribution' | 'SupporterPlus' | 'DigitalSubscription'
+>;
+
+export type TierProductAndRatePlanKey = Extract<
+	ActiveProductAndRatePlanKey,
+	{ productKey: TierProductKey }
+>;
+
 /**
  * Validates that the product is active and that the rate plan is an active
  * rate plan of that product. The pairing is checked by the product catalog
