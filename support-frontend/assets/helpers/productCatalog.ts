@@ -711,4 +711,3 @@ export type TierProductAndRatePlanKey = Extract<
 	ActiveProductAndRatePlanKey,
 	{ productKey: TierProductKey }
 >;
-
