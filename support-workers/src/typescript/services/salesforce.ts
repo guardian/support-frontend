@@ -1,6 +1,6 @@
 import { getCountryNameByCode } from '@modules/internationalisation/country';
 import type { ProductKey } from '@modules/product-catalog/productCatalog';
-import { isDeliveryProduct } from '@modules/product-catalog/productCatalog';
+import { getProductFamily } from '@modules/product-catalog/productCatalog';
 import { z } from 'zod';
 import { getAddressLine } from '../model/address';
 import type { GiftRecipient, Title, User } from '../model/stateSchemas';
@@ -212,13 +212,26 @@ export const createBuyerRecordRequest = (
 	productKey: ProductKey,
 	giftRecipient?: GiftRecipient,
 ): BuyerContactRecordRequest => {
-	if (isDeliveryProduct(productKey)) {
-		if (giftRecipient) {
-			return createGuardianWeeklyGiftBuyerContactRecordRequest(user);
-		}
-		return createPrintContactRecordRequest(user);
+	// No default: adding a product family forces a choice of contact record type here
+	switch (getProductFamily(productKey)) {
+		case 'Newspaper':
+		case 'TierThree':
+		case 'GuardianWeekly':
+			if (giftRecipient) {
+				return createGuardianWeeklyGiftBuyerContactRecordRequest(user);
+			}
+			return createPrintContactRecordRequest(user);
+		case 'Contribution':
+		case 'OneTimeContribution':
+		case 'SupporterPlus':
+		case 'DigitalSubscription':
+		case 'GuardianAdLite':
+		case 'Patron':
+		case 'GuardianPatron':
+		case 'SupporterMembership':
+		case 'PartnerMembership':
+			return createDigitalOnlyContactRecordRequest(user);
 	}
-	return createDigitalOnlyContactRecordRequest(user);
 };
 
 export const validDigitalOnlyContactFields = (user: User): boolean => {
