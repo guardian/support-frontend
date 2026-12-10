@@ -23,7 +23,17 @@ const getPreContractLink = (
 	return textLink(copy, preContractLink);
 };
 
-const digitalMonthlyAnnual = (
+const digitalAnnual = (
+	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
+): JSX.Element => (
+	<>
+		Cooling-off rights: you can cancel with immediate effect within 14 days of
+		sign-up or each renewal: see more detail{' '}
+		{getPreContractLink('here', productKey, ratePlanKey)}.
+	</>
+);
+const digitalMonthly = (
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
 ): JSX.Element => (
@@ -123,16 +133,16 @@ const getCancellation = (
 ): JSX.Element | undefined => {
 	const cancellation: PolicyElement = {
 		GuardianAdLite: {
-			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
+			Monthly: digitalMonthly(productKey, ratePlanKey),
 		},
 		SupporterPlus: {
-			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
-			Annual: digitalMonthlyAnnual(productKey, ratePlanKey),
+			Monthly: digitalMonthly(productKey, ratePlanKey),
+			Annual: digitalAnnual(productKey, ratePlanKey),
 			OneYearStudent: studentAnnual(),
 		},
 		DigitalSubscription: {
-			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
-			Annual: digitalMonthlyAnnual(productKey, ratePlanKey),
+			Monthly: digitalMonthly(productKey, ratePlanKey),
+			Annual: digitalAnnual(productKey, ratePlanKey),
 		},
 		GuardianWeeklyDomestic: {
 			MonthlyPlus: guardianWeekly(productKey, ratePlanKey),
@@ -176,16 +186,16 @@ function getPromotionalCancellation(
 ): JSX.Element | undefined {
 	const promotionCancellation: PolicyElement = {
 		GuardianAdLite: {
-			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
+			Monthly: digitalMonthly(productKey, ratePlanKey),
 		},
 		SupporterPlus: {
-			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
-			Annual: digitalMonthlyAnnual(productKey, ratePlanKey),
+			Monthly: digitalMonthly(productKey, ratePlanKey),
+			Annual: digitalAnnual(productKey, ratePlanKey),
 			OneYearStudent: studentAnnual(),
 		},
 		DigitalSubscription: {
-			Monthly: digitalMonthlyAnnual(productKey, ratePlanKey),
-			Annual: digitalMonthlyAnnual(productKey, ratePlanKey),
+			Monthly: digitalMonthly(productKey, ratePlanKey),
+			Annual: digitalAnnual(productKey, ratePlanKey),
 		},
 		GuardianWeeklyDomestic: {
 			MonthlyPlus: promotionGuardianWeeklyMonthlyQuarterly(

@@ -21,15 +21,18 @@ const containerSummaryTsCs = css`
 	margin-top: ${space[5]}px;
 	border-radius: ${space[2]}px;
 	background-color: ${neutral[97]};
-	padding: ${space[2]}px ${space[3]}px;
+	padding: ${space[3]}px;
 	& p {
 		${textSans15};
 		color: ${neutral[7]};
 	}
+	p:last-child {
+		margin-top: ${space[3]}px;
+	}
 	p:first-child {
 		margin-top: 0;
 	} // dependent on product and rateplan this could be renewal terms or cancellation
-	p:not(:first-child) {
+	p:not(:first-child):not(:last-child) {
 		margin-top: ${space[2]}px;
 	}
 	& a {
