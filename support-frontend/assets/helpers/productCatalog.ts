@@ -6,10 +6,9 @@ import {
 import { gwDeliverableCountries } from '@modules/internationalisation/gwDeliverableCountries';
 import type { RecurringBillingPeriod } from '@modules/product/billingPeriod';
 import { BillingPeriod } from '@modules/product/billingPeriod';
-import {
-	productAndRatePlanKeySchema,
-	type ProductKey,
-	type ProductRatePlanKey,
+import type {
+	ProductKey,
+	ProductRatePlanKey,
 } from '@modules/product-catalog/productCatalog';
 import { isGuardianWeeklyGiftProduct } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
 import { isObserverSubdomain } from './globalsAndSwitches/observer';
@@ -107,7 +106,7 @@ type ActiveRatePlanKeyFor<P extends ActiveProductKey> =
 
 export type ActiveRatePlanKey = ActiveRatePlanKeyFor<ActiveProductKey>;
 
-function isActiveRatePlanKey<P extends ActiveProductKey>(
+export function isActiveRatePlanKey<P extends ActiveProductKey>(
 	productKey: P,
 	ratePlanKey: unknown,
 ): ratePlanKey is ActiveRatePlanKeyFor<P> {
@@ -713,29 +712,3 @@ export type TierProductAndRatePlanKey = Extract<
 	{ productKey: TierProductKey }
 >;
 
-/**
- * Validates that the product is active and that the rate plan is an active
- * rate plan of that product. The pairing is checked by the product catalog
- * library's schema, and active rate plans by the allowlist in productCatalog.
- */
-export function parseProductAndRatePlanKey(
-	productParam: string | null,
-	ratePlanParam: string | null,
-): ActiveProductAndRatePlanKey | undefined {
-	const result = productAndRatePlanKeySchema.safeParse({
-		productKey: productParam,
-		productRatePlanKey: ratePlanParam,
-	});
-	if (
-		!result.success ||
-		!isProductKey(result.data.productKey) ||
-		!isActiveRatePlanKey(result.data.productKey, result.data.productRatePlanKey)
-	) {
-		return undefined;
-	}
-	// The schema has validated the pairing, but TypeScript can't correlate the two fields
-	return {
-		productKey: result.data.productKey,
-		ratePlanKey: result.data.productRatePlanKey,
-	} as ActiveProductAndRatePlanKey;
-}

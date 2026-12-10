@@ -17,10 +17,8 @@ import { isObserverSubdomain } from 'helpers/globalsAndSwitches/observer';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
 import { Country } from 'helpers/internationalisation/classes/country';
 import { fromCountryGroupId } from 'helpers/internationalisation/currency';
-import {
-	parseProductAndRatePlanKey,
-	productCatalog,
-} from 'helpers/productCatalog';
+import { parseProductAndRatePlanKey } from 'helpers/parseProductAndRatePlanKey';
+import { productCatalog } from 'helpers/productCatalog';
 import { getAppliedPromotion } from 'helpers/productPrice/appliedPromotion';
 import { toRegularBillingPeriod } from 'helpers/productPrice/billingPeriods';
 import { getPromotionDiscountedPrice } from 'helpers/productPrice/promotionPricing';

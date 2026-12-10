@@ -1,4 +1,4 @@
-import { parseProductAndRatePlanKey } from './productCatalog';
+import { parseProductAndRatePlanKey } from './parseProductAndRatePlanKey';
 
 describe('parseProductAndRatePlan', () => {
 	it('parses and returns valid product and rate plan combination', () => {
