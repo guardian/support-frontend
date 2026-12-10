@@ -1,7 +1,8 @@
 import { getCountryNameByCode } from '@modules/internationalisation/country';
+import type { ProductKey } from '@modules/product-catalog/productCatalog';
+import { isDeliveryProduct } from '@modules/product-catalog/productCatalog';
 import { z } from 'zod';
 import { getAddressLine } from '../model/address';
-import type { ProductTypeName } from '../model/productType';
 import type { GiftRecipient, Title, User } from '../model/stateSchemas';
 import type { SalesforceConfig } from './salesforceClient';
 import { SalesforceClient } from './salesforceClient';
@@ -126,13 +127,13 @@ export class SalesforceService {
 
 	createContactRecords = async (
 		user: User,
-		productType: ProductTypeName,
+		productKey: ProductKey,
 		giftRecipient?: GiftRecipient,
 	): Promise<SalesforceContactRecord> => {
 		const hasGiftRecipient = !!giftRecipient;
 		const buyerContact = createBuyerRecordRequest(
 			user,
-			productType,
+			productKey,
 			giftRecipient,
 		);
 		const buyerResponse = await this.upsert(buyerContact);
@@ -208,24 +209,16 @@ export const validGuardianWeeklyGiftRecipientFields = (
 
 export const createBuyerRecordRequest = (
 	user: User,
-	productType: ProductTypeName,
+	productKey: ProductKey,
 	giftRecipient?: GiftRecipient,
 ): BuyerContactRecordRequest => {
-	switch (productType) {
-		case 'Paper':
-		case 'TierThree':
-		case 'GuardianWeekly':
-			if (giftRecipient) {
-				return createGuardianWeeklyGiftBuyerContactRecordRequest(user);
-			}
-			return createPrintContactRecordRequest(user);
-		case 'Contribution':
-		case 'SupporterPlus':
-		case 'DigitalPack':
-		case 'GuardianAdLite':
-		case 'Patron':
-			return createDigitalOnlyContactRecordRequest(user);
+	if (isDeliveryProduct(productKey)) {
+		if (giftRecipient) {
+			return createGuardianWeeklyGiftBuyerContactRecordRequest(user);
+		}
+		return createPrintContactRecordRequest(user);
 	}
+	return createDigitalOnlyContactRecordRequest(user);
 };
 
 export const validDigitalOnlyContactFields = (user: User): boolean => {

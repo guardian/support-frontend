@@ -1,4 +1,3 @@
-import { BillingPeriod } from '@modules/product/billingPeriod';
 import { handler } from '../lambdas/createPaymentMethodLambda';
 import {
 	guardianDirectDebitGateway,
@@ -23,13 +22,10 @@ describe('handler', () => {
 		it('uses the GoCardless payment gateway for a non-Sunday newspaper subscription', async () => {
 			const payload: CreatePaymentMethodState =
 				createPaymentMethodStateSchema.parse(createPaymentDirectDebitPaper);
-			payload.product = {
-				productType: 'Paper',
-				currency: 'GBP',
-				billingPeriod: BillingPeriod.Monthly,
-				fulfilmentOptions: 'HomeDelivery',
-				productOptions: 'Everyday',
-			};
+			payload.productInformation = {
+				...payload.productInformation,
+				ratePlan: 'Everyday',
+			} as typeof payload.productInformation;
 
 			const result = await handler(wrapPayload(payload));
 
@@ -41,13 +37,10 @@ describe('handler', () => {
 		it('uses the Tortoise payment gateway for a Sunday newspaper subscription', async () => {
 			const payload: CreatePaymentMethodState =
 				createPaymentMethodStateSchema.parse(createPaymentDirectDebitPaper);
-			payload.product = {
-				productType: 'Paper',
-				currency: 'GBP',
-				billingPeriod: BillingPeriod.Monthly,
-				fulfilmentOptions: 'HomeDelivery',
-				productOptions: 'Sunday',
-			};
+			payload.productInformation = {
+				...payload.productInformation,
+				ratePlan: 'Sunday',
+			} as typeof payload.productInformation;
 
 			const result = await handler(wrapPayload(payload));
 

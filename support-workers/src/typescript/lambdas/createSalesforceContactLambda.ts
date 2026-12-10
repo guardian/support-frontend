@@ -36,7 +36,7 @@ export const handler = async (
 		);
 		const contactRecords = await serviceForUser.createContactRecords(
 			createSalesforceContactState.user,
-			createSalesforceContactState.product.productType,
+			createSalesforceContactState.productInformation.product,
 			createSalesforceContactState.giftRecipient,
 		);
 		return replaceDatesWithZuoraFormat({

@@ -1,6 +1,7 @@
 import type { Title } from '../model/stateSchemas';
 import {
 	createBillingAddressFields,
+	createBuyerRecordRequest,
 	createDigitalOnlyContactRecordRequest,
 	createGuardianWeeklyGiftBuyerContactRecordRequest,
 	createGuardianWeeklyGiftRecipientContactRecordRequest,
@@ -22,6 +23,29 @@ import {
 } from './fixtures/salesforce/unitTests';
 
 describe('SalesforceService', () => {
+	test.each([
+		['HomeDelivery', false, 'MailingStreet'],
+		['TierThree', false, 'MailingStreet'],
+		['GuardianWeeklyDomestic', false, 'MailingStreet'],
+		['GuardianWeeklyDomestic', true, 'Salutation'],
+		['SupporterPlus', false, undefined],
+		['GuardianAdLite', false, undefined],
+	] as const)(
+		'createBuyerRecordRequest for %s (gift: %s)',
+		(product, isGift, expectedField) => {
+			const record = createBuyerRecordRequest(
+				isGift ? giftBuyer : printSubscriber,
+				product,
+				isGift ? giftRecipient : undefined,
+			);
+			if (expectedField) {
+				expect(expectedField in record).toBe(true);
+			} else {
+				expect('MailingStreet' in record).toBe(false);
+			}
+		},
+	);
+
 	test('createPrintContactRecordRequest should have properties populated correctly', () => {
 		const newContact = createPrintContactRecordRequest(printSubscriber);
 
