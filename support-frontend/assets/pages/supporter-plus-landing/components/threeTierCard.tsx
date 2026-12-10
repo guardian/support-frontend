@@ -15,7 +15,6 @@ import {
 import type { CurrencyCode } from '@modules/internationalisation/currency';
 import { getCurrencyByCode } from '@modules/internationalisation/currency';
 import type { BillingPeriod } from '@modules/product/billingPeriod';
-import type { ProductRatePlanKey } from '@modules/product-catalog/productCatalog';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import { BenefitPill } from 'components/checkoutBenefits/benefitPill';
 import {
@@ -24,6 +23,7 @@ import {
 } from 'components/checkoutBenefits/benefitsCheckList';
 import { simpleFormatAmount } from 'helpers/forms/checkouts';
 import { type CardTheme } from 'helpers/landingPage/cardTheme';
+import type { TierProductAndRatePlanKey } from 'helpers/productCatalog';
 import { getProductLabel } from 'helpers/productCatalog';
 import { getBillingPeriodNoun } from 'helpers/productPrice/billingPeriods';
 import { getPromotionDiscountedPrice } from 'helpers/productPrice/promotionPricing';
@@ -32,15 +32,13 @@ import {
 	getSanitisedHtml,
 	parseBillingPeriodCopy,
 } from 'helpers/utilities/utilities';
-import type { TierProductKey } from 'pages/[countryGroupId]/helpers/getDigitalRatePlanKey';
 import type { LandingPageProductDescription } from '../../../helpers/globalsAndSwitches/landingPageSettings';
 import { ThreeTierCardPill } from './threeTierCardPill';
 import { ThreeTierNumberOfAccounts } from './threeTierNumberOfAccounts';
 import { useThreeTierCardPromotion } from './useThreeTierCardPromotion';
 
 export type CardContent = LandingPageProductDescription & {
-	product: 'SupporterPlus' | 'Contribution' | 'DigitalSubscription';
-	ratePlan: ProductRatePlanKey<TierProductKey>;
+	tierProductAndRatePlan: TierProductAndRatePlanKey;
 	isUserSelected: boolean;
 	isDefaultProductSelected: boolean;
 	link: string;
@@ -197,9 +195,10 @@ export function ThreeTierCard({
 		price,
 		link,
 		cta,
-		product,
+		tierProductAndRatePlan,
 		billingPeriodsCopy,
 	} = cardContent;
+	const { productKey: product } = tierProductAndRatePlan;
 	const currency = getCurrencyByCode(currencyId);
 	const periodNoun = getBillingPeriodNoun(billingPeriod);
 	const { discountSummary } = useThreeTierCardPromotion({

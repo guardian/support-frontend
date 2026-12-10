@@ -9,7 +9,10 @@ describe('getDigitalRatePlanKey', () => {
 			'MONTHLY',
 		);
 
-		expect(result).toEqual('Monthly');
+		expect(result).toEqual({
+			productKey: 'SupporterPlus',
+			ratePlanKey: 'Monthly',
+		});
 	});
 
 	it('appends TaxExclusive for Canada with DigitalPlus product', () => {
@@ -18,7 +21,10 @@ describe('getDigitalRatePlanKey', () => {
 			'DigitalSubscription',
 			'ANNUAL',
 		);
-		expect(result).toEqual('AnnualTaxExclusive');
+		expect(result).toEqual({
+			productKey: 'DigitalSubscription',
+			ratePlanKey: 'AnnualTaxExclusive',
+		});
 	});
 
 	it('returns the billing period key for Canada with Contribution product', () => {
@@ -27,6 +33,9 @@ describe('getDigitalRatePlanKey', () => {
 			'Contribution',
 			'ANNUAL',
 		);
-		expect(result).toEqual('Annual');
+		expect(result).toEqual({
+			productKey: 'Contribution',
+			ratePlanKey: 'Annual',
+		});
 	});
 });

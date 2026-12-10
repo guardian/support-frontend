@@ -1,8 +1,11 @@
 import type { SupportRegionId } from '@modules/internationalisation/countryGroup';
-import type { ProductRatePlanKey } from '@modules/product-catalog/productCatalog';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import { fallBackLandingPageSelection } from 'helpers/abTests/landingPageAbTests';
 import type { LandingPageVariant } from 'helpers/globalsAndSwitches/landingPageSettings';
+import type {
+	TierProductAndRatePlanKey,
+	TierProductKey,
+} from 'helpers/productCatalog';
 import {
 	getProductDescription,
 	getProductLabel,
@@ -17,12 +20,10 @@ import {
 	filterBenefits,
 	removeBenefitByCopy,
 } from '../checkout/helpers/benefitsChecklist';
-import type { TierProductKey } from './getDigitalRatePlanKey';
 
 type GetTierCardContentParams = {
 	supportRegionId: SupportRegionId;
-	productKey: TierProductKey;
-	ratePlanKey: ProductRatePlanKey<TierProductKey>;
+	tierProductAndRatePlan: TierProductAndRatePlanKey;
 	landingPageVariant: LandingPageVariant;
 	urlSelectedAmount: string | null;
 	enableDeepDiscount: boolean;
@@ -32,14 +33,14 @@ type GetTierCardContentParams = {
 
 export function getTierCardContent({
 	supportRegionId,
-	productKey,
-	ratePlanKey,
+	tierProductAndRatePlan,
 	landingPageVariant,
 	urlSelectedAmount,
 	enableDeepDiscount,
 	urlProductKey,
 	promotion,
 }: GetTierCardContentParams): CardContent {
+	const { productKey, ratePlanKey } = tierProductAndRatePlan;
 	const isDigitalPlus = productKey === 'DigitalSubscription';
 
 	const { currencyKey, countryGroupId } =
@@ -50,8 +51,7 @@ export function getTierCardContent({
 	] as number;
 
 	const tierCheckoutURL = buildCheckoutUrl(supportRegionId, {
-		product: productKey,
-		ratePlan: ratePlanKey,
+		tierProductAndRatePlan: tierProductAndRatePlan,
 		promoCode: promotion?.promoCode,
 	});
 
@@ -117,8 +117,7 @@ export function getTierCardContent({
 	};
 
 	return {
-		product: productKey,
-		ratePlan: ratePlanKey,
+		tierProductAndRatePlan,
 		price,
 		link: tierCheckoutURL,
 		isDefaultProductSelected: getDefaultProductSelection(productKey),

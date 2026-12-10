@@ -4,6 +4,7 @@ import type { CurrencyCode } from '@modules/internationalisation/currency';
 import type { BillingPeriod } from '@modules/product/billingPeriod';
 import type { CardTheme } from 'helpers/landingPage/cardTheme';
 import { defaultCardTheme, redCardTheme } from 'helpers/landingPage/cardTheme';
+import type { TierProductKey } from 'helpers/productCatalog';
 import type { CardContent } from './threeTierCard';
 import { ThreeTierCard } from './threeTierCard';
 
@@ -47,14 +48,13 @@ const container = (cardCount: number) => {
 // The tier is derived from the product rather than the card's position, so the
 // tier-N-button tracking refs stay stable when a card is hidden
 // (e.g. ?source=puzzles).
-const productToTier = (product: CardContent['product']): 1 | 2 | 3 => {
+const productToTier = (product: TierProductKey): 1 | 2 | 3 => {
 	switch (product) {
 		case 'SupporterPlus':
 			return 2;
 		case 'DigitalSubscription':
 			return 3;
 		case 'Contribution':
-		default:
 			return 1;
 	}
 };
@@ -92,7 +92,9 @@ export function ThreeTierCards({
 					<ThreeTierCard
 						cardContent={cardContent}
 						cardTheme={cardTheme}
-						cardTier={productToTier(cardContent.product)}
+						cardTier={productToTier(
+							cardContent.tierProductAndRatePlan.productKey,
+						)}
 						key={`threeTierCard${cardIndex}`}
 						promoCount={promoCount}
 						isSubdued={haveLabelAndSelectedCards}
