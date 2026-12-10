@@ -84,7 +84,12 @@ export function BillingAddress({
 					void findAddressesForPostcode(postcode)
 						.then((results) => {
 							setBillingPostcodeStateResults(results);
-							setPostcodeLookupError(null);
+
+							if (results.length > 0) {
+								setPostcodeLookupError(null);
+							} else {
+								setPostcodeLookupError('Postcode not found');
+							}
 						})
 						.catch(() => {
 							setBillingPostcodeStateResults([]);
