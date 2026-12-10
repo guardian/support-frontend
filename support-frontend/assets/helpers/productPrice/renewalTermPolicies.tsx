@@ -313,7 +313,7 @@ const promotionPrintMonthly = (
 	return (
 		<>
 			Subscription <strong>auto-renews monthly</strong>. Your first payment will
-			be taken on <strong>{firstPaymentDate}</strong>. You'll pay{' '}
+			be taken on {firstPaymentDate}. You'll pay{' '}
 			<strong>{formatAsGBP(discountedPrice)}/month</strong> for{' '}
 			<strong>
 				{durationPeriods} {periodName}
@@ -564,7 +564,6 @@ function getPromotionalRenewalTerm(
 		productKey,
 		ratePlanKey,
 		amount,
-
 		promotion,
 	);
 	const promotionPrintQuarterlyTerms = promotionPrintQuarterly(
