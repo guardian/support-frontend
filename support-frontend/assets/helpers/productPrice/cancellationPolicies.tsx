@@ -155,11 +155,7 @@ function getCancellation({
 				case 'Annual':
 					return digitalAnnual(productKey, ratePlanKey);
 				case 'AnnualTaxExclusive':
-				case 'Discount':
 				case 'MonthlyTaxExclusive':
-				case 'OneYearGift':
-				case 'Quarterly':
-				case 'ThreeMonthGift':
 					return undefined;
 			}
 		case 'GuardianWeeklyDomestic':
@@ -171,14 +167,6 @@ function getCancellation({
 				case 'ThreeMonthGift':
 				case 'OneYearGift':
 					return guardianWeeklyGift();
-				case 'Annual':
-				case 'AnnualPlusLegacy':
-				case 'Discount':
-				case 'Monthly':
-				case 'MonthlyPlusLegacy':
-				case 'Quarterly':
-				case 'QuarterlyPlusLegacy':
-					return undefined;
 			}
 		case 'GuardianWeeklyRestOfWorld':
 			switch (ratePlanKey) {
@@ -189,14 +177,6 @@ function getCancellation({
 				case 'ThreeMonthGift':
 				case 'OneYearGift':
 					return guardianWeeklyGift();
-				case 'Annual':
-				case 'AnnualPlusLegacy':
-				case 'Discount':
-				case 'Monthly':
-				case 'MonthlyPlusLegacy':
-				case 'Quarterly':
-				case 'QuarterlyPlusLegacy':
-					return undefined;
 			}
 		case 'SubscriptionCard':
 			switch (ratePlanKey) {
@@ -205,13 +185,7 @@ function getCancellation({
 				case 'WeekendPlus':
 				case 'SaturdayPlus':
 					return paperMonthly(productKey, ratePlanKey);
-				case 'Discount':
-				case 'Everyday':
-				case 'Saturday':
-				case 'Sixday':
 				case 'Sunday':
-				case 'SundayPlus':
-				case 'Weekend':
 					return undefined;
 			}
 		case 'NationalDelivery':
@@ -220,11 +194,6 @@ function getCancellation({
 				case 'SixdayPlus':
 				case 'WeekendPlus':
 					return paperMonthly(productKey, ratePlanKey);
-				case 'Discount':
-				case 'Everyday':
-				case 'Sixday':
-				case 'Weekend':
-					return undefined;
 			}
 		case 'HomeDelivery':
 			switch (ratePlanKey) {
@@ -233,13 +202,7 @@ function getCancellation({
 				case 'WeekendPlus':
 				case 'SaturdayPlus':
 					return paperMonthly(productKey, ratePlanKey);
-				case 'Discount':
-				case 'Everyday':
-				case 'Saturday':
-				case 'Sixday':
 				case 'Sunday':
-				case 'SundayPlus':
-				case 'Weekend':
 					return undefined;
 			}
 		case 'Contribution':
@@ -279,11 +242,7 @@ function getPromotionalCancellation({
 				case 'Annual':
 					return digitalAnnual(productKey, ratePlanKey);
 				case 'AnnualTaxExclusive':
-				case 'Discount':
 				case 'MonthlyTaxExclusive':
-				case 'OneYearGift':
-				case 'Quarterly':
-				case 'ThreeMonthGift':
 					return undefined;
 			}
 		case 'GuardianWeeklyDomestic':
@@ -299,14 +258,6 @@ function getPromotionalCancellation({
 				case 'ThreeMonthGift':
 				case 'OneYearGift':
 					return guardianWeeklyGift();
-				case 'Annual':
-				case 'AnnualPlusLegacy':
-				case 'Discount':
-				case 'Monthly':
-				case 'MonthlyPlusLegacy':
-				case 'Quarterly':
-				case 'QuarterlyPlusLegacy':
-					return undefined;
 			}
 		case 'GuardianWeeklyRestOfWorld':
 			switch (ratePlanKey) {
@@ -321,13 +272,6 @@ function getPromotionalCancellation({
 				case 'ThreeMonthGift':
 				case 'OneYearGift':
 					return guardianWeeklyGift();
-				case 'Annual':
-				case 'AnnualPlusLegacy':
-				case 'Discount':
-				case 'Monthly':
-				case 'MonthlyPlusLegacy':
-				case 'Quarterly':
-				case 'QuarterlyPlusLegacy':
 					return undefined;
 			}
 		case 'SubscriptionCard':
@@ -337,13 +281,7 @@ function getPromotionalCancellation({
 				case 'WeekendPlus':
 				case 'SaturdayPlus':
 					return promotionPaper(productKey, ratePlanKey);
-				case 'Discount':
-				case 'Everyday':
-				case 'Saturday':
-				case 'Sixday':
 				case 'Sunday':
-				case 'SundayPlus':
-				case 'Weekend':
 					return undefined;
 			}
 		case 'NationalDelivery':
@@ -352,11 +290,6 @@ function getPromotionalCancellation({
 				case 'SixdayPlus':
 				case 'WeekendPlus':
 					return promotionPaper(productKey, ratePlanKey);
-				case 'Discount':
-				case 'Everyday':
-				case 'Sixday':
-				case 'Weekend':
-					return undefined;
 			}
 		case 'HomeDelivery':
 			switch (ratePlanKey) {
@@ -365,13 +298,7 @@ function getPromotionalCancellation({
 				case 'WeekendPlus':
 				case 'SaturdayPlus':
 					return promotionPaper(productKey, ratePlanKey);
-				case 'Discount':
-				case 'Everyday':
-				case 'Saturday':
-				case 'Sixday':
 				case 'Sunday':
-				case 'SundayPlus':
-				case 'Weekend':
 					return undefined;
 			}
 		case 'Contribution':

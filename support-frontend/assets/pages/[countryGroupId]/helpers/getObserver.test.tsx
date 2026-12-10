@@ -3,7 +3,7 @@ import getObserver from './getObserver';
 
 describe('getObserver', () => {
 	it('returns undefined when ratePlanKey is not "Sunday"', () => {
-		const result = getObserver('HomeDelivery', 'Everyday');
+		const result = getObserver('HomeDelivery', 'EverydayPlus');
 		expect(result).toBeUndefined();
 	});
 

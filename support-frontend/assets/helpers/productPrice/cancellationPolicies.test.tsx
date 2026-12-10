@@ -13,8 +13,6 @@ const policyCases: ActiveProductAndRatePlanKey[] = [
 	{ productKey: 'SupporterPlus', ratePlanKey: 'OneYearStudent' },
 	{ productKey: 'DigitalSubscription', ratePlanKey: 'Monthly' },
 	{ productKey: 'DigitalSubscription', ratePlanKey: 'Annual' },
-	{ productKey: 'DigitalSubscription', ratePlanKey: 'ThreeMonthGift' },
-	{ productKey: 'DigitalSubscription', ratePlanKey: 'OneYearGift' },
 	{ productKey: 'GuardianWeeklyDomestic', ratePlanKey: 'MonthlyPlus' },
 	{ productKey: 'GuardianWeeklyDomestic', ratePlanKey: 'QuarterlyPlus' },
 	{ productKey: 'GuardianWeeklyDomestic', ratePlanKey: 'AnnualPlus' },
