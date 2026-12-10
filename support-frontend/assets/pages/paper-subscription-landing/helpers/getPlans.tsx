@@ -101,9 +101,7 @@ const getUnavailableOutsideLondon = (
 	productOption: PaperProductOptions,
 ) =>
 	fulfilmentOption === 'HomeDelivery' &&
-	(productOption === 'Saturday' ||
-		productOption === 'Sunday' ||
-		productOption === 'SaturdayPlus');
+	(productOption === 'Sunday' || productOption === 'SaturdayPlus');
 
 // ---- Plans ----- //
 const copy: Record<
@@ -111,32 +109,6 @@ const copy: Record<
 	Record<PaperProductOptions, JSX.Element>
 > = {
 	HomeDelivery: {
-		Everyday: (
-			<>
-				{' '}
-				for <strong>the Guardian</strong> and <strong>the Observer</strong>,
-				delivered
-			</>
-		),
-		Sixday: (
-			<>
-				{' '}
-				for <strong>the Guardian</strong>, delivered
-			</>
-		),
-		Weekend: (
-			<>
-				{' '}
-				for <strong>the Guardian</strong> and <strong>the Observer</strong>,
-				delivered
-			</>
-		),
-		Saturday: (
-			<>
-				{' '}
-				for <strong>the Guardian</strong>, delivered
-			</>
-		),
 		Sunday: (
 			<>
 				{' '}
@@ -171,30 +143,6 @@ const copy: Record<
 		),
 	},
 	Collection: {
-		Everyday: (
-			<>
-				{' '}
-				for <strong>the Guardian</strong> and <strong>the Observer</strong>
-			</>
-		),
-		Sixday: (
-			<>
-				{' '}
-				for <strong>the Guardian</strong>
-			</>
-		),
-		Weekend: (
-			<>
-				{' '}
-				for <strong>the Guardian</strong> and <strong>the Observer</strong>
-			</>
-		),
-		Saturday: (
-			<>
-				{' '}
-				for <strong>the Guardian</strong>
-			</>
-		),
 		Sunday: (
 			<>
 				{' '}
