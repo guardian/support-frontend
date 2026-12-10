@@ -129,6 +129,12 @@ test.each([
 	},
 );
 
+test('buildFromState maps a newspaper product to a print subscription', () => {
+	expect(buildAcquisitionOutput().acquisitionRow.product).toBe(
+		'PRINT_SUBSCRIPTION',
+	);
+});
+
 function buildAcquisitionOutput(consentFields: Record<string, unknown> = {}) {
 	const input = wrapperSchemaForState(createZuoraSubscriptionStateSchema).parse(
 		{
