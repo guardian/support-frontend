@@ -107,6 +107,7 @@
       "productType": "Paper",
       "deliveryAgent": null
     },
+    "currency": "GBP",
     "productInformation": {
       "product": "SubscriptionCard",
       "ratePlan": "SixdayPlus",

@@ -41,6 +41,7 @@
       "currency": "GBP",
       "productType": "GuardianAdLite"
     },
+    "currency": "GBP",
     "productInformation": {
       "product": "GuardianAdLite",
       "ratePlan": "Monthly"

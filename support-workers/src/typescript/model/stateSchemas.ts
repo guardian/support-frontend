@@ -104,8 +104,7 @@ export const baseStateSchema = z.object({
 	user: userSchema,
 	giftRecipient: optionalDropNulls(giftRecipientSchema),
 	product: productTypeSchema,
-	// Optional until executions started before this field existed have drained
-	currency: optionalDropNulls(currencyCodeSchema),
+	currency: currencyCodeSchema,
 	productInformation: activeProductPurchaseSchema,
 	analyticsInfo: analyticsInfoSchema,
 	firstDeliveryDate: optionalDropNulls(dateOrDateStringSchema),

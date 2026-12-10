@@ -26,6 +26,7 @@
 		"billingPeriod": "Monthly",
 		"productType": "Contribution"
 	},
+	"currency": "GBP",
 	"productInformation": {
 		"product": "Contribution",
 		"ratePlan": "Monthly",
