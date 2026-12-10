@@ -44,7 +44,7 @@ export type ActiveProductKey = Extract<
  * A rate plan added to the catalog is not active until it is listed here.
  * `satisfies` checks each listed plan belongs to its product, not that the list is complete.
  */
-const activeRatePlanKeys = {
+export const activeRatePlanKeys = {
 	GuardianWeeklyDomestic: [
 		'AnnualPlus',
 		'MonthlyPlus',
