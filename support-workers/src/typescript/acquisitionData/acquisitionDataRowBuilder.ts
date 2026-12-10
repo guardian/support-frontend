@@ -229,7 +229,9 @@ function productTypeAndAmount(productPurchase: ProductPurchase): {
 			return { product: 'GUARDIAN_AD_LITE' };
 		case 'Patron':
 			return { product: 'PATRON' };
-		default:
+		// Listed explicitly (no default) so adding a product family forces a decision here
+		case 'SupporterMembership':
+		case 'PartnerMembership':
 			throw new Error(
 				`Unsupported product for acquisition event: ${productPurchase.product}`,
 			);
