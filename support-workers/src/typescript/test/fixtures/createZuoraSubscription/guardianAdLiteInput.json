@@ -1,31 +1,8 @@
 {
   "state": {
-    "productSpecificState": {
-      "productType": "GuardianAdLite",
-      "product": {
-        "currency": "GBP",
-        "productType": "GuardianAdLite"
-      },
-      "productInformation": {
-        "product": "GuardianAdLite",
-        "ratePlan": "Monthly"
-      },
-      "paymentMethod": {
-        "TokenId": "pm_0SuxN0ItVxyc3Q6nsSeECP3k",
-        "SecondTokenId": "cus_Tsiog0dNR44fAs",
-        "CreditCardNumber": "4242",
-        "CreditCardExpirationMonth": 1,
-        "CreditCardExpirationYear": 2050,
-        "CreditCardType": "Visa",
-        "PaymentGateway": "Stripe PaymentIntents GNM Membership",
-        "Type": "CreditCardReferenceTransaction",
-        "StripePaymentType": "StripeCheckout"
-      },
-      "salesForceContact": {
-        "Id": "003UD00000vYiykYAC",
-        "AccountId": "001UD00000SKVUEYA5"
-      },
-      "currency": "GBP"
+    "salesForceContact": {
+      "Id": "003UD00000vYiykYAC",
+      "AccountId": "001UD00000SKVUEYA5"
     },
     "requestId": "69326bcc-e9e2-b87b-0000-0000000005e3",
     "user": {

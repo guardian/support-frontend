@@ -72,20 +72,11 @@ describe('createZuoraSubscriptionLambda integration', () => {
 			).parse(guardianWeeklyJson);
 			input.state.requestId = new Date().getTime().toString(); // Ensure unique requestId because it is used as an idempotency key
 			const firstDeliveryDate = dayjs().add(5, 'day').toDate();
-			if (
-				input.state.productSpecificState.productInformation.product ===
-				'GuardianWeeklyDomestic'
-			) {
-				input.state.productSpecificState.productInformation.firstDeliveryDate =
-					firstDeliveryDate;
+			if (input.state.productInformation.product === 'GuardianWeeklyDomestic') {
+				input.state.productInformation.firstDeliveryDate = firstDeliveryDate;
 			}
 
 			const output = await handler(input);
-			if (
-				output.state.sendThankYouEmailState.productType !== 'GuardianWeekly'
-			) {
-				fail('Expected productType to be GuardianWeekly');
-			}
 			expect(output.state.sendThankYouEmailState.firstDeliveryDate).toBe(
 				zuoraDateFormat(dayjs(firstDeliveryDate)),
 			);
@@ -100,12 +91,6 @@ describe('createZuoraSubscriptionLambda integration', () => {
 			).parse(digitalSubscriptionJson);
 			input.state.requestId = new Date().getTime().toString(); // Ensure unique requestId because it is used as an idempotency key
 			const output = await handler(input);
-			if (
-				output.state.sendThankYouEmailState.productType !==
-				'DigitalSubscription'
-			) {
-				fail('Expected productType to be DigitalSubscription');
-			}
 			expect(
 				output.state.sendThankYouEmailState.paymentSchedule.payments.length,
 			).toBeGreaterThan(0);
@@ -120,17 +105,10 @@ describe('createZuoraSubscriptionLambda integration', () => {
 			).parse(paperJson);
 			input.state.requestId = new Date().getTime().toString(); // Ensure unique requestId because it is used as an idempotency key
 			const firstDeliveryDate = dayjs().add(5, 'day').toDate();
-			if (
-				input.state.productSpecificState.productInformation.product ===
-				'SubscriptionCard'
-			) {
-				input.state.productSpecificState.productInformation.firstDeliveryDate =
-					firstDeliveryDate;
+			if (input.state.productInformation.product === 'SubscriptionCard') {
+				input.state.productInformation.firstDeliveryDate = firstDeliveryDate;
 			}
 			const output = await handler(input);
-			if (output.state.sendThankYouEmailState.productType !== 'Paper') {
-				fail('Expected productType to be Paper');
-			}
 			const payments =
 				output.state.sendThankYouEmailState.paymentSchedule.payments;
 			expect(payments.length).toBe(13); // We preview 13 months of payments to allow for annual subs to have a second invoice

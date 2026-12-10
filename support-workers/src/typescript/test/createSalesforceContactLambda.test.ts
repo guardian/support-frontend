@@ -59,11 +59,6 @@ describe('CreateSalesforceContact state transition', () => {
 
 			expect(nextState.cmpConsentSnapshot).toEqual(cmpConsentSnapshot);
 			expect(nextState.similarProductsConsent).toBe(true);
-			if (nextState.productSpecificState.productType === 'Contribution') {
-				expect(nextState.productSpecificState.similarProductsConsent).toBe(
-					true,
-				);
-			}
 		},
 	);
 

@@ -1,35 +1,8 @@
 {
   "state": {
-    "productSpecificState": {
-      "productType": "DigitalSubscription",
-      "billingCountry": "GB",
-      "product": {
-        "currency": "EUR",
-        "billingPeriod": "Annual",
-        "productType": "DigitalPack"
-      },
-      "productInformation": {
-        "product": "DigitalSubscription",
-        "ratePlan": "Annual"
-      },
-      "paymentMethod": {
-        "TokenId": "pm_0Sc4eEItVxyc3Q6n2DBHkSOQ",
-        "SecondTokenId": "cus_TZD4FrVytKeFLB",
-        "CreditCardNumber": "4242",
-        "CreditCardExpirationMonth": 1,
-        "CreditCardExpirationYear": 2050,
-        "CreditCardType": "Visa",
-        "PaymentGateway": "Stripe PaymentIntents GNM Membership",
-        "Type": "CreditCardReferenceTransaction",
-        "StripePaymentType": "StripeCheckout"
-      },
-      "appliedPromotion": null,
-      "salesForceContact": {
-        "Id": "003UD00000rUFEgYAO",
-        "AccountId": "001UD00000QWOGkYAP"
-      },
-      "similarProductsConsent": true,
-      "currency": "EUR"
+    "salesForceContact": {
+      "Id": "003UD00000rUFEgYAO",
+      "AccountId": "001UD00000QWOGkYAP"
     },
     "requestId": "0c30d065-9e11-130e-0000-000000012c31",
     "user": {

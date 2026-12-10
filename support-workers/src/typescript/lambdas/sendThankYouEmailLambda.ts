@@ -169,12 +169,6 @@ async function sendGuardianWeeklyEmail(
 	sendThankYouEmailState: SendThankYouEmailState,
 	productInformation: GuardianWeeklyProductPurchase,
 ) {
-	if (sendThankYouEmailState.productType !== 'GuardianWeekly') {
-		throw new Error(
-			`Invalid product type ${sendThankYouEmailState.productType} for Guardian Weekly email`,
-		);
-	}
-
 	const weeklyPlusRatePlan = [
 		'MonthlyPlus',
 		'QuarterlyPlus',
