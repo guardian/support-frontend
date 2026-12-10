@@ -141,6 +141,7 @@ export const submitForm = async ({
 		ophanIds,
 		referrerAcquisitionData,
 		product: productFields,
+		currency: productFields.currency,
 		productInformation,
 		supportAbTests,
 		deliveryInstructions,

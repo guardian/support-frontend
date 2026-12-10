@@ -1,3 +1,4 @@
+import { currencyCodeSchema } from '@modules/internationalisation/schemas';
 import { productPurchaseSchema } from '@modules/product-catalog/productPurchaseSchema';
 import { appliedPromotionSchema } from '@modules/promotions/v1/schema';
 import { optionalDropNulls } from '@modules/schemaUtils';
@@ -103,6 +104,8 @@ export const baseStateSchema = z.object({
 	user: userSchema,
 	giftRecipient: optionalDropNulls(giftRecipientSchema),
 	product: productTypeSchema,
+	// Optional until executions started before this field existed have drained
+	currency: optionalDropNulls(currencyCodeSchema),
 	productInformation: productPurchaseSchema,
 	analyticsInfo: analyticsInfoSchema,
 	firstDeliveryDate: optionalDropNulls(dateOrDateStringSchema),

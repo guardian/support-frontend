@@ -288,7 +288,7 @@ object DigitalPackValidation {
         // hasAddressLine1AndCity(billingAddress) and
         // hasPostcodeIfRequired(country, postCode) and
         // hasValidPostcodeLength(postCode, "Billing") and
-        currencyIsSupportedForCountry(country, currency) and
+        currencyIsSupportedForCountry(country, createSupportWorkersRequest.product.currency) and
         PaidProductValidation.noEmptyPaymentFields(paymentFields)
 
     isValidPaidSub(paymentFields)
