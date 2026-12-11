@@ -28,7 +28,8 @@
         "Id": "003xxxxxxxxxxxxxxx",
         "AccountId": "001xxxxxxxxxxxxxxx"
       },
-      "similarProductsConsent": true
+      "similarProductsConsent": true,
+      "currency": "CAD"
     },
     "requestId": "7a477a3f-d593-c570-0000-00000001a5ee",
     "user": {
@@ -147,8 +148,9 @@
       "CreditCardType": "MasterCard",
       "PaymentGateway": "Stripe PaymentIntents GNM Membership",
       "Type": "CreditCardReferenceTransaction",
-    "StripePaymentType": "StripeCheckout"
-    }
+      "StripePaymentType": "StripeCheckout"
+    },
+    "currency": "CAD"
   },
   "error": {
     "Error": "RetryLimited",

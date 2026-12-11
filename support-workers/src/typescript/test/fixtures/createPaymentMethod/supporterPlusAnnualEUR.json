@@ -26,6 +26,7 @@
     "billingPeriod": "Annual",
     "productType": "SupporterPlus"
   },
+  "currency": "EUR",
   "productInformation": {
     "product": "SupporterPlus",
     "ratePlan": "Annual",

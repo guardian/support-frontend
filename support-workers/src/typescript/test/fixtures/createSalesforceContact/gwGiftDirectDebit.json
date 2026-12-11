@@ -39,6 +39,7 @@
       "fulfilmentOptions": "Domestic",
       "productType": "GuardianWeekly"
     },
+    "currency": "GBP",
     "productInformation": {
       "product": "GuardianWeeklyDomestic",
       "ratePlan": "ThreeMonthGift",

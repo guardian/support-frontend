@@ -59,6 +59,7 @@ export const transactionDeclined = (minimumPrice: number) => ({
 			billingPeriod: 'Monthly',
 			productType: 'SupporterPlus',
 		},
+		currency: 'GBP',
 		productInformation: {
 			product: 'SupporterPlus',
 			ratePlan: 'Monthly',

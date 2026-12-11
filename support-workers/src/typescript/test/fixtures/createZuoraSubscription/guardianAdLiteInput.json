@@ -24,7 +24,8 @@
       "salesForceContact": {
         "Id": "003UD00000vYiykYAC",
         "AccountId": "001UD00000SKVUEYA5"
-      }
+      },
+      "currency": "GBP"
     },
     "requestId": "69326bcc-e9e2-b87b-0000-0000000005e3",
     "user": {
@@ -41,6 +42,7 @@
       "currency": "GBP",
       "productType": "GuardianAdLite"
     },
+    "currency": "GBP",
     "productInformation": {
       "product": "GuardianAdLite",
       "ratePlan": "Monthly"

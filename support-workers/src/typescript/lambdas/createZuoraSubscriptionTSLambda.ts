@@ -21,7 +21,6 @@ import type { CreateZuoraSubscriptionState } from '../model/createZuoraSubscript
 import type { PaymentMethod } from '../model/paymentMethod';
 import type { PaymentSchedule } from '../model/paymentSchedule';
 import { buildPaymentSchedule } from '../model/paymentSchedule';
-import { getCurrency } from '../model/productType';
 import type {
 	SendAcquisitionEventState,
 	SendThankYouEmailState,
@@ -70,7 +69,7 @@ export const handler = async (
 			createZuoraSubscriptionState.productSpecificState;
 
 		const user = createZuoraSubscriptionState.user;
-		const currency: CurrencyCode = getCurrency(createZuoraSubscriptionState);
+		const currency: CurrencyCode = createZuoraSubscriptionState.currency;
 		const zuoraPaymentMethod = getZuoraPaymentMethod(
 			productSpecificState.paymentMethod,
 		);
@@ -263,7 +262,7 @@ export const buildSendThankYouEmailState = (
 		productType: state.productSpecificState.productType,
 		user: state.user,
 		product: state.product,
-		currency: getCurrency(state),
+		currency: state.currency,
 		productInformation: state.productSpecificState.productInformation,
 		paymentMethod: state.productSpecificState.paymentMethod,
 		accountNumber: createZuoraSubscriptionResult.accountNumber,
