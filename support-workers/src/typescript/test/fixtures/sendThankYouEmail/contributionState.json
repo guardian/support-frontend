@@ -59,7 +59,8 @@
         ]
       },
       "accountNumber": "A01092731",
-      "subscriptionNumber": "A-S01073354"
+      "subscriptionNumber": "A-S01073354",
+      "currency": "GBP"
     },
     "requestId": "472d4572-71a5-9e74-0000-000000004cdb",
     "analyticsInfo": {

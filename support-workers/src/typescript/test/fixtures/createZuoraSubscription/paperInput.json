@@ -69,7 +69,8 @@
         "Id": "003UD00000tbDXPYA2",
         "AccountId": "001UD00000RLuA2YAL"
       },
-      "similarProductsConsent": true
+      "similarProductsConsent": true,
+      "currency": "GBP"
     },
     "requestId": "d299f1ef-ea8d-b6e2-0000-000000013029",
     "user": {
