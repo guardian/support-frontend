@@ -2,7 +2,7 @@ package services.stepfunctions
 
 import cats.data.EitherT
 import cats.implicits._
-import com.gu.i18n.{CountryGroup, Title}
+import com.gu.i18n.{CountryGroup, Currency, Title}
 import com.gu.monitoring.SafeLogging
 import com.gu.support.acquisitions.{AbTest, AcquisitionData, CmpConsentSnapshot, OphanIds, ReferrerAcquisitionData}
 import com.gu.support.encoding.Codec
@@ -62,6 +62,7 @@ case class CreateSupportWorkersRequest(
     debugInfo: Option[String],
     similarProductsConsent: Option[Boolean],
     cmpConsentSnapshot: Option[CmpConsentSnapshot] = None,
+    currency: Option[Currency] = None,
 )
 
 object SupportWorkersClient {
@@ -145,6 +146,8 @@ class SupportWorkersClient(
         user = user,
         giftRecipient = giftRecipient,
         product = request.body.product,
+        // Fall back to the legacy product's currency for clients that don't send it yet
+        currency = request.body.currency.getOrElse(request.body.product.currency),
         productInformation = request.body.productInformation,
         analyticsInfo = AnalyticsInfo(
           giftRecipient.isDefined,
