@@ -1,7 +1,6 @@
 package controllers
 
-import com.gu.i18n.Currency.GBP
-import com.gu.support.workers.{DigitalPack, Monthly}
+import com.gu.support.workers.ProductKey
 import config.Configuration.GuardianDomain
 import org.joda.time.DateTime
 import org.scalatest.matchers.must.Matchers
@@ -86,7 +85,7 @@ class InvitationControllerSpec extends AnyWordSpec with Matchers {
     val now = DateTime.parse("2025-01-01T00:00:00")
     val domain = GuardianDomain("thegulocal.com")
     val digipackCookies =
-      SubscriptionProductCookiesCreator(domain).createCookiesForProduct(DigitalPack(GBP, Monthly), now)
+      SubscriptionProductCookiesCreator(domain).createCookiesForProduct(ProductKey.DigitalSubscription, now)
 
     "set digipack benefit cookies when the invitation is accepted" in {
       val result = InvitationController.resultFromAcceptInvitation(200, """{"ok":true}""", domain, now)

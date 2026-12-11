@@ -2,10 +2,9 @@ package controllers
 
 import actions.AsyncAuthenticatedBuilder.OptionalAuthRequest
 import actions.CustomActionBuilders
-import com.gu.i18n.Currency.GBP
 import com.gu.identity.model.User
 import com.gu.monitoring.SafeLogging
-import com.gu.support.workers.{DigitalPack, Monthly}
+import com.gu.support.workers.ProductKey
 import config.Configuration.GuardianDomain
 import org.joda.time.DateTime
 import play.api.http.ContentTypes.JSON
@@ -38,12 +37,13 @@ object InvitationController extends Results {
 
   /** Benefit cookies for a secondary user who has just accepted a Digital plus (digipack) invitation. Set on the accept
     * response so they are present before the multiple-account API finishes creating the subscription record. Currency
-    * and billing period do not affect the cookies; DigitalPack selects the digipack set.
+    * and billing period do not affect the cookies; DigitalSubscription selects the digipack set.
     */
   def resultFromAcceptInvitation(status: Int, body: String, domain: GuardianDomain, now: DateTime): Result = {
     val result = Status(status)(body)
     if (status >= 200 && status < 300) {
-      val cookies = SubscriptionProductCookiesCreator(domain).createCookiesForProduct(DigitalPack(GBP, Monthly), now)
+      val cookies =
+        SubscriptionProductCookiesCreator(domain).createCookiesForProduct(ProductKey.DigitalSubscription, now)
       result.withCookies(cookies: _*)
     } else result
   }
