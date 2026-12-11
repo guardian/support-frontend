@@ -711,3 +711,11 @@ export type TierProductAndRatePlanKey = Extract<
 	ActiveProductAndRatePlanKey,
 	{ productKey: TierProductKey }
 >;
+
+export const getRatePlanForProductAndRatePlanKey = (
+	productAndRatePlan: ActiveProductAndRatePlanKey,
+) => {
+	const { productKey, ratePlanKey } = productAndRatePlan;
+	const product = productCatalog[productKey];
+	return product?.ratePlans[ratePlanKey];
+};
