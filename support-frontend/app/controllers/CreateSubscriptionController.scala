@@ -15,7 +15,7 @@ import com.gu.support.workers._
 import config.Configuration.GuardianDomain
 import config.RecaptchaConfigProvider
 import controllers.CreateSubscriptionController._
-import io.circe.Encoder
+import io.circe.{Encoder, Json, JsonObject}
 import io.circe.generic.semiauto._
 import io.circe.syntax._
 import lib.PlayImplicits._
@@ -51,6 +51,36 @@ object CreateSubscriptionController {
   private sealed abstract class CreateSubscriptionError
   private case class ServerError(message: String) extends CreateSubscriptionError
   private case class RequestValidationError(message: String) extends CreateSubscriptionError
+
+  // An allowlist rather than a denylist, so that any PII field added to the request in future is redacted by default
+  private val fieldsSafeToLog = Set(
+    "product",
+    "productInformation",
+    "firstDeliveryDate",
+    "appliedPromotion",
+    "csrUsername",
+    "salesforceCaseId",
+    "ophanIds",
+    "referrerAcquisitionData",
+    "supportAbTests",
+    "similarProductsConsent",
+  )
+  private val redacted = Json.fromString("[redacted]")
+
+  def redactForLogging(body: CreateSupportWorkersRequest): Json =
+    body
+      .copy(debugInfo = None, cmpConsentSnapshot = None)
+      .asJson
+      .mapObject(_.toIterable.foldLeft(JsonObject.empty) {
+        case (acc, ("paymentFields", paymentFields)) =>
+          acc.add("paymentFields", paymentFields.mapObject(_.filterKeys(_ == "paymentType")))
+        case (acc, ("billingAddress", address)) =>
+          acc.add("billingAddress", address.mapObject(_.filterKeys(_ == "country")))
+        case (acc, (key, value)) if fieldsSafeToLog.contains(key) || value.isNull =>
+          acc.add(key, value)
+        case (acc, (key, _)) =>
+          acc.add(key, redacted)
+      })
 
 }
 
@@ -113,8 +143,7 @@ class CreateSubscriptionController(
         implicit val settings: AllSettings = settingsProvider.getAllSettings()
 
         logDetailedMessage("attempting to create")
-        val json = request.body.copy(debugInfo = None, cmpConsentSnapshot = None).asJson
-        logDetailedMessage(json.toString)
+        logDetailedMessage(redactForLogging(request.body).noSpaces)
 
         // Only Direct Debit requests include a recaptchaToken.
         // For Stripe payments, recaptcha validation is done earlier in the flow
@@ -194,8 +223,7 @@ class CreateSubscriptionController(
         implicit val settings: AllSettings = settingsProvider.getAllSettings()
 
         logDetailedMessage("attempting to initiate Stripe checkout session")
-        val json = request.body.copy(debugInfo = None, cmpConsentSnapshot = None).asJson
-        logDetailedMessage(json.toString)
+        logDetailedMessage(redactForLogging(request.body).noSpaces)
         val stripePublicKey = request.body.paymentFields match {
           case stripeHosted: StripeHostedPaymentFields => stripeHosted.stripePublicKey
           case _ =>
