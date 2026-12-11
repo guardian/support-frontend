@@ -1,6 +1,8 @@
 import type { Dimension } from '@aws-sdk/client-cloudwatch';
 import { putMetric } from '@modules/aws/cloudwatch';
 import { getProductCatalogFromApi } from '@modules/product-catalog/api';
+import type { ProductKey } from '@modules/product-catalog/productCatalog';
+import { getProductFamily } from '@modules/product-catalog/productCatalog';
 import { buildFromState } from '../acquisitionData/acquisitionDataRowBuilder';
 import type { SendAcquisitionEventState } from '../model/sendAcquisitionEventState';
 import type { Stage } from '../model/stage';
@@ -21,6 +23,19 @@ const acquisitionEventBusServiceServiceProvider = new ServiceProvider(
 		return Promise.resolve(new AcquisitionEventBusService(stage));
 	},
 );
+// The CloudWatch alarms and dashboards in cdk/lib/support-workers.ts are keyed on the legacy product type names
+const legacyMetricProductType = (productKey: ProductKey): string => {
+	const family = getProductFamily(productKey);
+	switch (family) {
+		case 'Newspaper':
+			return 'Paper';
+		case 'DigitalSubscription':
+			return 'DigitalPack';
+		default:
+			return family;
+	}
+};
+
 async function sendPaymentSuccessMetric(
 	stage: Stage,
 	state: SendAcquisitionEventState,
@@ -32,7 +47,9 @@ async function sendPaymentSuccessMetric(
 		{ Name: 'PaymentProvider', Value: state.analyticsInfo.paymentProvider },
 		{
 			Name: 'ProductType',
-			Value: state.sendThankYouEmailState.product.productType,
+			Value: legacyMetricProductType(
+				state.sendThankYouEmailState.productInformation.product,
+			),
 		},
 		{ Name: 'Stage', Value: qualifiedStage },
 	];
