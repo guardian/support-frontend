@@ -38,4 +38,12 @@ describe('getDigitalRatePlanKey', () => {
 			ratePlanKey: 'Annual',
 		});
 	});
+
+	it('throws an exception if the contributionType is ONE_OFF (this should not ever happen)', () => {
+		expect(() =>
+			getDigitalRatePlanKey(SupportRegionId.US, 'Contribution', 'ONE_OFF'),
+		).toThrow(
+			'getDigitalRatePlanKey called with unexpected contribution type ONE_OFF',
+		);
+	});
 });
