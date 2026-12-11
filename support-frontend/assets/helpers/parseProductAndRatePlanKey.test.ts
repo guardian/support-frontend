@@ -13,6 +13,15 @@ describe('parseProductAndRatePlan', () => {
 		});
 	});
 
+	it('returns undefined when product and rate plan exist but are not active', () => {
+		const product = 'HomeDelivery';
+		const ratePlan = 'Everyday';
+
+		const result = parseProductAndRatePlanKey(product, ratePlan);
+
+		expect(result).toEqual(undefined);
+	});
+
 	it('returns undefined when product and rate plan do not exist', () => {
 		const product = 'FakeProduct';
 		const ratePlan = 'FakeRatePlan';
