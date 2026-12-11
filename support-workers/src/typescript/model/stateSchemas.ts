@@ -10,7 +10,6 @@ import type { CreateZuoraSubscriptionState } from './createZuoraSubscriptionStat
 import type { FailureHandlerState } from './failureHandlerState';
 import { paymentFieldsSchema, paymentProviderSchema } from './paymentFields';
 import { paymentMethodSchema } from './paymentMethod';
-import { productTypeSchema } from './productType';
 import type { SendAcquisitionEventState } from './sendAcquisitionEventState';
 
 export const dateOrDateStringSchema = z.preprocess(
@@ -103,7 +102,6 @@ export const baseStateSchema = z.object({
 	requestId: z.string(),
 	user: userSchema,
 	giftRecipient: optionalDropNulls(giftRecipientSchema),
-	product: productTypeSchema,
 	currency: currencyCodeSchema,
 	productInformation: activeProductPurchaseSchema,
 	analyticsInfo: analyticsInfoSchema,

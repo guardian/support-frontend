@@ -5,7 +5,6 @@ import { activeProductPurchaseSchema } from './activeProduct';
 import { cmpConsentSnapshotSchema } from './cmpConsentSnapshot';
 import { paymentMethodSchema } from './paymentMethod';
 import { paymentScheduleSchema } from './paymentSchedule';
-import { productTypeSchema } from './productType';
 import {
 	acquisitionDataSchema,
 	analyticsInfoSchema,
@@ -14,9 +13,8 @@ import {
 	userSchema,
 } from './stateSchemas';
 
-const commonSchema = z.object({
+export const sendThankYouEmailStateSchema = z.object({
 	user: userSchema,
-	product: productTypeSchema,
 	currency: currencyCodeSchema,
 	productInformation: activeProductPurchaseSchema,
 	paymentMethod: paymentMethodSchema,
@@ -24,50 +22,14 @@ const commonSchema = z.object({
 	accountNumber: z.string(),
 	subscriptionNumber: z.string(),
 	similarProductsConsent: z.boolean().optional(),
-});
-
-const commonSchemaWithPromo = commonSchema.extend({
 	promoCode: z.string().optional(),
+	firstDeliveryDate: optionalDropNulls(dateOrDateStringSchema),
+	giftRecipient: optionalDropNulls(giftRecipientSchema),
 });
-
-const deliveryProductSchema = commonSchemaWithPromo.extend({
-	firstDeliveryDate: dateOrDateStringSchema,
-});
-
-export const sendThankYouEmailStateSchema = z.union([
-	commonSchema.extend({
-		productType: z.literal('Contribution'),
-	}),
-	commonSchemaWithPromo.extend({
-		productType: z.literal('SupporterPlus'),
-	}),
-	commonSchema.extend({
-		productType: z.literal('GuardianAdLite'),
-	}),
-	commonSchema.extend({
-		productType: z.literal('Patron'),
-	}),
-	commonSchemaWithPromo.extend({
-		productType: z.literal('DigitalSubscription'),
-	}),
-	deliveryProductSchema.extend({
-		productType: z.literal('TierThree'),
-	}),
-	deliveryProductSchema.extend({
-		productType: z.literal('Paper'),
-	}),
-	deliveryProductSchema.extend({
-		productType: z.literal('GuardianWeekly'),
-		giftRecipient: optionalDropNulls(giftRecipientSchema),
-	}),
-]);
 
 export type SendThankYouEmailState = z.infer<
 	typeof sendThankYouEmailStateSchema
 >;
-
-export type SendThankYouEmailProductType =
-	SendThankYouEmailState['productType'];
 
 export const sendAcquisitionEventStateSchema = z.object({
 	requestId: z.string(),

@@ -14,7 +14,6 @@ import type { SalesforceContactRecord } from '../services/salesforce';
 import { SalesforceService } from '../services/salesforce';
 import { getSalesforceConfig } from '../services/salesforceClient';
 import { stringifyWithCmpConsentRedacted } from '../util/logging';
-import { getIfDefined } from '../util/nullAndUndefined';
 import { replaceDatesWithZuoraFormat } from '../util/zuoraDateReplacer';
 
 const stage = stageFromEnvironment();
@@ -51,125 +50,7 @@ export const handler = async (
 export const createNextState = (
 	state: CreateSalesforceContactState,
 	contactRecord: SalesforceContactRecord,
-): CreateZuoraSubscriptionState => {
-	switch (state.product.productType) {
-		case 'Contribution':
-			return {
-				productSpecificState: {
-					productType: 'Contribution',
-					product: state.product,
-					productInformation: state.productInformation,
-					paymentMethod: state.paymentMethod,
-					salesForceContact: contactRecord,
-					similarProductsConsent: state.similarProductsConsent,
-				},
-				...state,
-			};
-		case 'SupporterPlus':
-			return {
-				productSpecificState: {
-					productType: 'SupporterPlus',
-					billingCountry: state.user.billingAddress.country,
-					product: state.product,
-					productInformation: state.productInformation,
-					paymentMethod: state.paymentMethod,
-					appliedPromotion: state.appliedPromotion,
-					salesForceContact: contactRecord,
-					similarProductsConsent: state.similarProductsConsent,
-				},
-				...state,
-			};
-		case 'TierThree':
-			return {
-				productSpecificState: {
-					productType: 'TierThree',
-					user: state.user,
-					product: state.product,
-					productInformation: state.productInformation,
-					paymentMethod: state.paymentMethod,
-					firstDeliveryDate: getIfDefined(
-						state.firstDeliveryDate,
-						'First delivery date is required for Tier Three products',
-					),
-					appliedPromotion: state.appliedPromotion,
-					salesForceContact: contactRecord,
-					similarProductsConsent: state.similarProductsConsent,
-				},
-				...state,
-			};
-		case 'GuardianAdLite':
-			return {
-				productSpecificState: {
-					productType: 'GuardianAdLite',
-					product: state.product,
-					productInformation: state.productInformation,
-					paymentMethod: state.paymentMethod,
-					salesForceContact: contactRecord,
-				},
-				...state,
-			};
-		case 'Patron':
-			return {
-				productSpecificState: {
-					productType: 'Patron',
-					product: state.product,
-					productInformation: state.productInformation,
-					paymentMethod: state.paymentMethod,
-					salesForceContact: contactRecord,
-					similarProductsConsent: state.similarProductsConsent,
-				},
-				...state,
-			};
-		case 'GuardianWeekly':
-			return {
-				productSpecificState: {
-					productType: 'GuardianWeekly',
-					user: state.user,
-					giftRecipient: state.giftRecipient,
-					product: state.product,
-					productInformation: state.productInformation,
-					paymentMethod: state.paymentMethod,
-					firstDeliveryDate: getIfDefined(
-						state.firstDeliveryDate,
-						'First delivery date is required for Guardian Weekly products',
-					),
-					appliedPromotion: state.appliedPromotion,
-					salesForceContact: contactRecord,
-					similarProductsConsent: state.similarProductsConsent,
-				},
-				...state,
-			};
-		case 'Paper':
-			return {
-				productSpecificState: {
-					productType: 'Paper',
-					user: state.user,
-					product: state.product,
-					productInformation: state.productInformation,
-					paymentMethod: state.paymentMethod,
-					firstDeliveryDate: getIfDefined(
-						state.firstDeliveryDate,
-						'First delivery date is required for Paper products',
-					),
-					appliedPromotion: state.appliedPromotion,
-					salesForceContact: contactRecord,
-					similarProductsConsent: state.similarProductsConsent,
-				},
-				...state,
-			};
-		case 'DigitalPack':
-			return {
-				productSpecificState: {
-					productType: 'DigitalSubscription',
-					billingCountry: state.user.billingAddress.country,
-					product: state.product,
-					productInformation: state.productInformation,
-					paymentMethod: state.paymentMethod,
-					appliedPromotion: state.appliedPromotion,
-					salesForceContact: contactRecord,
-					similarProductsConsent: state.similarProductsConsent,
-				},
-				...state,
-			};
-	}
-};
+): CreateZuoraSubscriptionState => ({
+	...state,
+	salesForceContact: contactRecord,
+});
