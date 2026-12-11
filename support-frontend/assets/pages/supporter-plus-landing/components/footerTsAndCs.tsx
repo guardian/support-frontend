@@ -5,6 +5,7 @@ import { StripeDisclaimer } from 'components/stripe/stripeDisclaimer';
 import {
 	contributionsTermsLinks,
 	digitalPlusTermsLink,
+	dmccContributionTermsLink,
 	guardianAdLiteTermsLink,
 	guardianWeeklyTermsLink,
 	paperTermsLink,
@@ -35,7 +36,7 @@ export function FooterTsAndCs({
 	countryGroupId,
 	ratePlanKey,
 }: FooterTsAndCsProps) {
-	const { isPrintDmcc } = useDmccLayout(productKey, ratePlanKey);
+	const { isDigitalDmcc, isPrintDmcc } = useDmccLayout(productKey, ratePlanKey);
 	const getProductNameSummary = (): string => {
 		switch (productKey) {
 			case 'GuardianAdLite':
@@ -46,6 +47,13 @@ export function FooterTsAndCs({
 	};
 	const getProductTerms = (): JSX.Element => {
 		switch (productKey) {
+			case 'Contribution':
+				return isDigitalDmcc
+					? textLink('Contribution Policy', dmccContributionTermsLink)
+					: textLink(
+							'Terms and Conditions',
+							contributionsTermsLinks[countryGroupId],
+					  );
 			case 'GuardianAdLite':
 				return textLink('Terms', guardianAdLiteTermsLink);
 			case 'DigitalSubscription':

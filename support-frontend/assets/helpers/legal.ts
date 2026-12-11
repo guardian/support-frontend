@@ -16,6 +16,8 @@ const contributionsEmail: Record<CountryGroupId, string> = {
 	NZDCountries: defaultContributionEmail,
 	Canada: defaultContributionEmail,
 };
+const dmccContributionTermsLink =
+	'https://www.theguardian.com/info/contribution-policy';
 const defaultContributionTermsLink =
 	'https://www.theguardian.com/info/2016/apr/04/contribution-terms-and-conditions';
 const contributionsTermsLinks: Record<CountryGroupId, string> = {
@@ -69,6 +71,7 @@ export {
 	guardianContactUsLink,
 	guardianHelpCentreLink,
 	defaultContributionEmail,
+	dmccContributionTermsLink,
 	contributionsTermsLinks,
 	privacyLink,
 	copyrightNotice,
