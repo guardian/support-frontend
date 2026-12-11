@@ -108,9 +108,9 @@ class StripeBackendFixture(implicit ec: ExecutionContext) extends MockitoSugar {
     EitherT.right(Future.successful(IdentityUserDetails("1", Current)))
   val identityResponseError: EitherT[Future, IdentityClient.ContextualError, IdentityUserDetails] =
     EitherT.left(Future.successful(identityError))
-  val validateRefundHookSuccess: EitherT[Future, StripeApiError, Unit] =
-    EitherT.right(Future.successful(()))
-  val validateRefundHookFailure: EitherT[Future, StripeApiError, Unit] =
+  val validateRefundHookSuccess: EitherT[Future, StripeApiError, String] =
+    EitherT.right(Future.successful("verified_charge_id"))
+  val validateRefundHookFailure: EitherT[Future, StripeApiError, String] =
     EitherT.left(Future.successful(stripeApiError))
   val databaseResponseError: EitherT[Future, ContributionsStoreService.Error, Unit] =
     EitherT.left(Future.successful(dbError))
@@ -437,6 +437,14 @@ class StripeBackendSpec
         when(mockStripeService.validateRefundHook(stripeHook)).thenReturn(validateRefundHookSuccess)
         when(mockDatabaseService.flagContributionAsRefunded(any())).thenReturn(databaseResponse)
         stripeBackend.processRefundHook(stripeHook).futureRight mustBe ()
+      }
+
+      "flag the charge returned by the verified event, not the one in the webhook body" in new StripeBackendFixture {
+        when(mockStripeService.validateRefundHook(stripeHook)).thenReturn(validateRefundHookSuccess)
+        when(mockDatabaseService.flagContributionAsRefunded("verified_charge_id")).thenReturn(databaseResponse)
+        stripeBackend.processRefundHook(stripeHook).futureRight mustBe ()
+        verify(mockDatabaseService).flagContributionAsRefunded("verified_charge_id")
+        verify(mockDatabaseService, never()).flagContributionAsRefunded(stripeHook.data.`object`.id)
       }
 
     }
