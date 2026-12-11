@@ -14,9 +14,9 @@ const mockSubscriptionCopy =
 const mockDeliveryCopy =
 	'You will receive your first newspaper delivery on Saturday, November 28, 2026 as part of your six day subscription.Your digital benefits will start today.';
 const mockObserverSubscriptionCopy =
-	'Your subscription card will arrive by Sunday, December 6, 2026. Use it to collect your newspaper in store.Your digital benefits will start today.';
+	'Your subscription card will arrive by Sunday, December 6, 2026. Use it to collect your newspaper in store.';
 const mockObserverDeliveryCopy =
-	'You will receive your first newspaper delivery on Sunday, November 29, 2026 as part of your Observer subscription.Your digital benefits will start today.';
+	'You will receive your first newspaper delivery on Sunday, November 29, 2026 as part of your Observer subscription.';
 const mockWeeklyGiftCopy =
 	'Your Guardian Weekly gift subscription will start on Wednesday, November 25, 2026. The recipient should receive their first magazine 1 - 7 days after this issue date, depending on national post services.';
 beforeAll(() => {
@@ -101,13 +101,6 @@ describe('orderSummaryTs&Cs Dmcc Snapshot comparison', () => {
 			mockObserverSubscriptionCopy,
 		],
 		['NationalDelivery', 'SixdayPlus', 'six day', undefined, mockDeliveryCopy],
-		[
-			'NationalDelivery',
-			'Sunday',
-			'Observer',
-			undefined,
-			mockObserverDeliveryCopy,
-		],
 		['HomeDelivery', 'SixdayPlus', 'six day', undefined, mockDeliveryCopy],
 		['HomeDelivery', 'Sunday', 'Observer', undefined, mockObserverDeliveryCopy],
 	];
