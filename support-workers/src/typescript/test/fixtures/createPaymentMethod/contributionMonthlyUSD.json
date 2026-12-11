@@ -20,12 +20,6 @@
     "deliveryInstructions": null
   },
   "giftRecipient": null,
-  "product": {
-    "amount": 5,
-    "currency": "USD",
-    "billingPeriod": "Monthly",
-    "productType": "Contribution"
-  },
   "currency": "USD",
   "productInformation": {
     "product": "Contribution",

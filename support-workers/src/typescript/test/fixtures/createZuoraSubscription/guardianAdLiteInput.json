@@ -15,10 +15,6 @@
       },
       "isTestUser": true
     },
-    "product": {
-      "currency": "GBP",
-      "productType": "GuardianAdLite"
-    },
     "currency": "GBP",
     "productInformation": {
       "product": "GuardianAdLite",

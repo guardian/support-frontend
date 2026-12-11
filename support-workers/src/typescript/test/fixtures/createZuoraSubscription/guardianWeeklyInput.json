@@ -32,12 +32,6 @@
       "deliveryInstructions": null
     },
     "giftRecipient": null,
-    "product": {
-      "currency": "GBP",
-      "billingPeriod": "Monthly",
-      "fulfilmentOptions": "Domestic",
-      "productType": "GuardianWeekly"
-    },
     "currency": "GBP",
     "productInformation": {
       "product": "GuardianWeeklyDomestic",
