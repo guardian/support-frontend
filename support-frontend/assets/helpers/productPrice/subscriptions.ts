@@ -7,15 +7,13 @@ import type {
 } from '../tracking/trackingOphan';
 
 // ----- Types ------ //
-const DigitalPack = 'DigitalPack';
-const GuardianWeekly = 'GuardianWeekly';
 const Paper = 'Paper';
 
 export type SubscriptionProduct =
-	| typeof DigitalPack
+	| 'DigitalPack'
 	| 'PremiumTier'
 	| 'DailyEdition'
-	| typeof GuardianWeekly
+	| 'GuardianWeekly'
 	| 'GuardianWeeklyGift'
 	| typeof Paper
 	| 'PaperAndDigital';
@@ -101,7 +99,5 @@ export {
 	sendTrackingEventsOnClick,
 	sendTrackingEventsOnView,
 	fixDecimals,
-	DigitalPack,
 	Paper,
-	GuardianWeekly,
 };
