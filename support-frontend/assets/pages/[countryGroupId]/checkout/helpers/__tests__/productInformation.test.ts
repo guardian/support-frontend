@@ -1,4 +1,3 @@
-import type { ProductFields } from '../../../../../helpers/forms/paymentIntegrations/readerRevenueApis';
 import type { FormAddress, FormPersonalFields } from '../formDataExtractors';
 import { buildProductInformation } from '../productInformation';
 
@@ -30,13 +29,9 @@ describe('buildProductInformation', () => {
 
 	describe('Digital products', () => {
 		test('should build product information for Contribution', () => {
-			const productFields = {
-				productType: 'Contribution',
-				amount: 50,
-			} as ProductFields;
-
 			const result = buildProductInformation({
-				productFields: productFields,
+				amount: 50,
+				deliveryAgent: undefined,
 				productKey: 'Contribution',
 				ratePlanKey: 'Monthly',
 				personalData: mockPersonalData,
@@ -54,13 +49,9 @@ describe('buildProductInformation', () => {
 		});
 
 		test('should build product information for SupporterPlus', () => {
-			const productFields = {
-				productType: 'SupporterPlus',
-				amount: 100,
-			} as ProductFields;
-
 			const result = buildProductInformation({
-				productFields: productFields,
+				amount: 100,
+				deliveryAgent: undefined,
 				productKey: 'SupporterPlus',
 				ratePlanKey: 'Annual',
 				personalData: mockPersonalData,
@@ -78,12 +69,9 @@ describe('buildProductInformation', () => {
 		});
 
 		test('should build product information for DigitalSubscription', () => {
-			const productFields = {
-				productType: 'DigitalPack',
-			} as ProductFields;
-
 			const result = buildProductInformation({
-				productFields: productFields,
+				amount: undefined,
+				deliveryAgent: undefined,
 				productKey: 'DigitalSubscription',
 				ratePlanKey: 'Monthly',
 				personalData: mockPersonalData,
@@ -102,12 +90,9 @@ describe('buildProductInformation', () => {
 
 	describe('Delivery products', () => {
 		test('should build product information for GuardianWeekly', () => {
-			const productFields = {
-				productType: 'GuardianWeekly',
-			} as ProductFields;
-
 			const result = buildProductInformation({
-				productFields: productFields,
+				amount: undefined,
+				deliveryAgent: undefined,
 				productKey: 'GuardianWeeklyRestOfWorld',
 				ratePlanKey: 'Quarterly',
 				personalData: mockPersonalData,
@@ -126,13 +111,10 @@ describe('buildProductInformation', () => {
 		});
 
 		test('should throw an error if delivery product missing delivery date', () => {
-			const productFields = {
-				productType: 'GuardianWeekly',
-			} as ProductFields;
-
 			expect(() =>
 				buildProductInformation({
-					productFields: productFields,
+					amount: undefined,
+					deliveryAgent: undefined,
 					productKey: 'GuardianWeeklyDomestic',
 					ratePlanKey: 'Monthly',
 					personalData: mockPersonalData,
@@ -145,13 +127,10 @@ describe('buildProductInformation', () => {
 		});
 
 		test('should throw an error if delivery product is missing delivery address', () => {
-			const productFields = {
-				productType: 'GuardianWeekly',
-			} as ProductFields;
-
 			expect(() =>
 				buildProductInformation({
-					productFields: productFields,
+					amount: undefined,
+					deliveryAgent: undefined,
 					productKey: 'GuardianWeeklyDomestic',
 					ratePlanKey: 'Monthly',
 					personalData: mockPersonalData,
@@ -166,12 +145,9 @@ describe('buildProductInformation', () => {
 
 	describe('Newspaper products', () => {
 		test('should build product information for newspaper with delivery instructions', () => {
-			const productFields = {
-				productType: 'Paper',
-			} as ProductFields;
-
 			const result = buildProductInformation({
-				productFields: productFields,
+				amount: undefined,
+				deliveryAgent: undefined,
 				productKey: 'HomeDelivery',
 				ratePlanKey: 'Everyday',
 				personalData: mockPersonalData,
@@ -190,13 +166,10 @@ describe('buildProductInformation', () => {
 			});
 		});
 		test('should throw an error if newspaper product is missing delivery instructions', () => {
-			const productFields = {
-				productType: 'Paper',
-			} as ProductFields;
-
 			expect(() =>
 				buildProductInformation({
-					productFields: productFields,
+					amount: undefined,
+					deliveryAgent: undefined,
 					productKey: 'HomeDelivery',
 					ratePlanKey: 'Everyday',
 					personalData: mockPersonalData,
@@ -211,13 +184,10 @@ describe('buildProductInformation', () => {
 		});
 
 		test('should throw an error if a National Delivery product is missing delivery agent', () => {
-			const productFields = {
-				productType: 'Paper',
-			} as ProductFields;
-
 			expect(() =>
 				buildProductInformation({
-					productFields: productFields,
+					amount: undefined,
+					deliveryAgent: undefined,
 					productKey: 'NationalDelivery',
 					ratePlanKey: 'Everyday',
 					personalData: mockPersonalData,
@@ -227,18 +197,14 @@ describe('buildProductInformation', () => {
 					giftRecipient: undefined,
 				}),
 			).toThrow(
-				'NationalDelivery requires a delivery agent, but it was not provided or the product type is not Paper',
+				'NationalDelivery requires a delivery agent, but it was not provided',
 			);
 		});
 
 		test('should build product information for NationalDelivery with delivery agent', () => {
-			const productFields = {
-				productType: 'Paper',
-				deliveryAgent: 123,
-			} as ProductFields;
-
 			const result = buildProductInformation({
-				productFields: productFields,
+				amount: undefined,
+				deliveryAgent: 123,
 				productKey: 'NationalDelivery',
 				ratePlanKey: 'Weekend',
 				personalData: mockPersonalData,
@@ -261,10 +227,6 @@ describe('buildProductInformation', () => {
 
 	describe('Gift subscriptions', () => {
 		test('should use gift recipient details for delivery contact when giftRecipient is provided', () => {
-			const productFields = {
-				productType: 'GuardianWeekly',
-			} as ProductFields;
-
 			const giftRecipient = {
 				firstName: 'Jane',
 				lastName: 'Smith',
@@ -272,7 +234,8 @@ describe('buildProductInformation', () => {
 			};
 
 			const result = buildProductInformation({
-				productFields: productFields,
+				amount: undefined,
+				deliveryAgent: undefined,
 				productKey: 'GuardianWeeklyDomestic',
 				ratePlanKey: 'OneYearGift',
 				personalData: mockPersonalData,
