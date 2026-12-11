@@ -3,9 +3,6 @@ import type { CountryCode } from '@modules/internationalisation/country';
 import type { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import type { CurrencyCode } from '@modules/internationalisation/currency';
 import type { StateCode } from '@modules/internationalisation/state';
-import type { BillingPeriod } from '@modules/product/billingPeriod';
-import type { FulfilmentOptions } from '@modules/product/fulfilmentOptions';
-import type { ProductOptions } from '@modules/product/productOptions';
 import type { PaymentMethod } from '@stripe/stripe-js';
 import type { ErrorReason } from 'helpers/forms/errorReasons';
 import type {
@@ -15,12 +12,6 @@ import type {
 	Stripe,
 	StripeHostedCheckout,
 } from 'helpers/forms/paymentMethods';
-import type { ReaderType } from 'helpers/productPrice/readerType';
-import type {
-	DigitalPack,
-	GuardianWeekly,
-	Paper,
-} from 'helpers/productPrice/subscriptions';
 import type {
 	AcquisitionABTest,
 	OphanIds,
@@ -46,57 +37,6 @@ export type StripePaymentMethod =
 	| 'StripeApplePay'
 	| 'StripePaymentRequestButton'
 	| 'StripePaypal';
-type RegularContribution = {
-	productType: 'Contribution';
-	amount: number;
-	currency: CurrencyCode;
-	billingPeriod: BillingPeriod;
-};
-type SupporterPlus = {
-	productType: 'SupporterPlus';
-	amount: number;
-	currency: CurrencyCode;
-	billingPeriod: BillingPeriod;
-};
-type GuardianAdLite = {
-	productType: 'GuardianAdLite';
-	currency: CurrencyCode;
-	billingPeriod: BillingPeriod;
-};
-type DigitalSubscription = {
-	productType: typeof DigitalPack;
-	currency: CurrencyCode;
-	billingPeriod: BillingPeriod;
-	readerType: ReaderType;
-	amount?: number;
-};
-type PaperSubscription = {
-	productType: typeof Paper;
-	currency: CurrencyCode;
-	billingPeriod: BillingPeriod;
-	fulfilmentOptions: FulfilmentOptions;
-	productOptions: ProductOptions;
-	deliveryAgent?: number;
-};
-type GuardianWeeklySubscription = {
-	productType: typeof GuardianWeekly;
-	currency: CurrencyCode;
-	billingPeriod: BillingPeriod;
-	fulfilmentOptions: FulfilmentOptions;
-};
-type Patron = {
-	productType: 'Patron';
-	currency: CurrencyCode;
-	billingPeriod: BillingPeriod;
-};
-type SubscriptionProductFields =
-	| SupporterPlus
-	| DigitalSubscription
-	| PaperSubscription
-	| GuardianWeeklySubscription
-	| GuardianAdLite
-	| Patron;
-export type ProductFields = RegularContribution | SubscriptionProductFields;
 type RegularPayPalPaymentFields = {
 	paymentType: typeof PayPal;
 	baid: string;
@@ -194,7 +134,6 @@ export type RegularPaymentRequest = {
 	deliveryAddress?: RegularPaymentRequestAddress;
 	email: string;
 	giftRecipient?: GiftRecipientType;
-	product: ProductFields;
 	currency: CurrencyCode;
 	productInformation: ProductPurchase;
 	firstDeliveryDate: Option<string>;

@@ -1,4 +1,5 @@
 import type { SupportRegionId } from '@modules/internationalisation/countryGroup';
+import type { CurrencyCode } from '@modules/internationalisation/currency';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import type { ActivePaperProductOptions } from 'helpers/productCatalogToProductOption';
 import type { TaxRateConfig } from 'helpers/salesTax/getEstimatedSalesTaxConfig';
@@ -8,7 +9,6 @@ import type { Participations } from '../../../helpers/abTests/models';
 import { appropriateErrorMessage } from '../../../helpers/forms/errorReasons';
 import type {
 	AppliedPromotion,
-	ProductFields,
 	RegularPaymentFields,
 	RegularPaymentRequest,
 } from '../../../helpers/forms/paymentIntegrations/readerRevenueApis';
@@ -64,7 +64,9 @@ export const submitForm = async ({
 	formData,
 	paymentMethod,
 	paymentFields,
-	productFields,
+	currencyKey,
+	amount,
+	deliveryAgent,
 	hasDeliveryAddress,
 	abParticipations,
 	promotion,
@@ -78,7 +80,9 @@ export const submitForm = async ({
 	formData: FormData;
 	paymentMethod: PaymentMethod;
 	paymentFields: RegularPaymentFields;
-	productFields: ProductFields;
+	currencyKey: CurrencyCode;
+	amount: number | undefined;
+	deliveryAgent: number | undefined;
 	hasDeliveryAddress: boolean;
 	abParticipations: Participations;
 	promotion: PromoWithCatalogInformation | undefined;
@@ -121,7 +125,8 @@ export const submitForm = async ({
 	}
 
 	const productInformation = buildProductInformation({
-		productFields: productFields,
+		amount,
+		deliveryAgent,
 		productKey: productKey,
 		ratePlanKey: ratePlanKey,
 		personalData: personalData,
@@ -140,8 +145,7 @@ export const submitForm = async ({
 		appliedPromotion,
 		ophanIds,
 		referrerAcquisitionData,
-		product: productFields,
-		currency: productFields.currency,
+		currency: currencyKey,
 		productInformation,
 		supportAbTests,
 		deliveryInstructions,
