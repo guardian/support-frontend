@@ -28,7 +28,8 @@
         "Id": "003Qv0000000000",
         "AccountId": "001Qv00000000000"
       },
-      "similarProductsConsent": false
+      "similarProductsConsent": false,
+      "currency": "USD"
     },
     "requestId": "95f7e80e-e132-6e6e-0000-0000000201e4",
     "user": {
@@ -136,7 +137,8 @@
       "PaymentGateway": "Stripe PaymentIntents GNM Membership",
       "Type": "CreditCardReferenceTransaction",
       "StripePaymentType": "StripeCheckout"
-    }
+    },
+    "currency": "USD"
   },
   "error": {
     "Error": "RetryNone",

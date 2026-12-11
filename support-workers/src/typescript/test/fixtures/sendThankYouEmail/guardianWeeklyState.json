@@ -143,7 +143,7 @@
             "date": "2026-11-28",
             "amount": 16.5,
             "amountWithoutTax": 15,
-            "taxAmount": 1.5 
+            "taxAmount": 1.5
           }
         ]
       },
@@ -152,7 +152,8 @@
       "subscriptionNumber": "A-S04444444",
       "firstDeliveryDate": "2025-11-28",
       "similarProductsConsent": true,
-      "productType": "GuardianWeekly"
+      "productType": "GuardianWeekly",
+      "currency": "GBP"
     },
     "analyticsInfo": {
       "isGiftPurchase": false,
