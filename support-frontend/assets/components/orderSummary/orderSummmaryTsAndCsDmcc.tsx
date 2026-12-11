@@ -38,6 +38,11 @@ const paperSubscriptionMonthly = (
 	`Your physical subscription card will be delivered to your door by ${formatUserDate(
 		startDate,
 	)}, for you to collect in store the first newspaper edition you are entitled to in your ${productName} subscription.`;
+const sundaySubscriptionMonthly = (startDate: Date): string => {
+	return `Your subscription card will arrive by ${formatUserDate(
+		startDate,
+	)}. Use it to collect your newspaper in store.`;
+};
 
 type SummaryTsAndCs = Partial<
 	Record<ActiveProductKey, Partial<Record<ActiveRatePlanKey, string>>>
@@ -65,7 +70,7 @@ function getSummaryTsAndCs(
 			SixdayPlus: paperSubscriptionMonthly(ratePlanName, startDate),
 			WeekendPlus: paperSubscriptionMonthly(ratePlanName, startDate),
 			SaturdayPlus: paperSubscriptionMonthly(ratePlanName, startDate),
-			Sunday: paperSubscriptionMonthly(ratePlanName, startDate),
+			Sunday: sundaySubscriptionMonthly(startDate),
 		},
 		NationalDelivery: {
 			EverydayPlus: paperDeliveryMonthly(ratePlanName, startDate),
