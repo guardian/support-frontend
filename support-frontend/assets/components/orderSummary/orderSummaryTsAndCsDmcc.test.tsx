@@ -7,18 +7,7 @@ import { OrderSummaryTsAndCsDmcca } from './orderSummmaryTsAndCsDmcc';
 
 // Mock a specific date as includes copy that contains the delivery date
 const mockDate = new Date('2026-11-25');
-const mockWeeklyCopy =
-	'Your first issue of Guardian Weekly will be Friday, December 4, 2026. Please allow 1 to 7 days after your start date for your magazine to arrive, depending on national post services.Your digital benefits will start today.';
-const mockSubscriptionCopy =
-	'Your physical subscription card will be delivered to your door by Saturday, December 5, 2026, for you to collect in store the first newspaper edition you are entitled to in your weekend subscription.Your digital benefits will start today.';
-const mockDeliveryCopy =
-	'You will receive your first newspaper delivery on Saturday, November 28, 2026 as part of your six day subscription.Your digital benefits will start today.';
-const mockObserverSubscriptionCopy =
-	'Your subscription card will arrive by Sunday, December 6, 2026. Use it to collect your newspaper in store.';
-const mockObserverDeliveryCopy =
-	'You will receive your first newspaper delivery on Sunday, November 29, 2026 as part of your Observer subscription.';
-const mockWeeklyGiftCopy =
-	'Your Guardian Weekly gift subscription will start on Wednesday, November 25, 2026. The recipient should receive their first magazine 1 - 7 days after this issue date, depending on national post services.';
+
 beforeAll(() => {
 	jest.useFakeTimers().setSystemTime(mockDate);
 });

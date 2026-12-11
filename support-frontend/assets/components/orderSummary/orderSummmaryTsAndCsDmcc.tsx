@@ -53,13 +53,6 @@ const paperSundayDeliveryMonthly = (startDate: Date): string => {
 		startDate,
 	)}, as part of your Observer subscription.`;
 };
-const paperSundaySubscriptionMonthly = (startDate: Date): string => {
-	return `Your physical subscription card will be delivered to your door by ${formatUserDate(
-		startDate,
-	)}. Use it to collect your newspaper in store each Sunday, starting ${formatUserDate(
-		startDate,
-	)}.`;
-};
 
 function getSummaryTsAndCs(
 	productKey: ActiveProductKey,
