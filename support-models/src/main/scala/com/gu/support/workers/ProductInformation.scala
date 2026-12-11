@@ -1,5 +1,7 @@
 package com.gu.support.workers
 
+import com.gu.support.paperround.AgentId
+
 case class DeliveryContact(
     firstName: String,
     lastName: String,
@@ -26,7 +28,13 @@ case class ProductInformation(
     deliveryInstructions: Option[String],
     deliveryContact: Option[DeliveryContact],
     firstDeliveryDate: Option[String],
-)
+) {
+  def productKey: Option[ProductKey] = ProductKey.fromString(product)
+
+  def deliveryAgentId: Option[AgentId] = deliveryAgent.map(agent => AgentId(agent.toBigInt))
+
+  def describe: String = s"$product-$ratePlan"
+}
 
 object ProductInformation {
   import io.circe.generic.semiauto.deriveCodec

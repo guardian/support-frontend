@@ -196,7 +196,7 @@ export type RegularPaymentRequest = {
 	giftRecipient?: GiftRecipientType;
 	product: ProductFields;
 	currency: CurrencyCode;
-	productInformation?: ProductPurchase;
+	productInformation: ProductPurchase;
 	firstDeliveryDate: Option<string>;
 	paymentFields: RegularPaymentFields;
 	ophanIds: OphanIds;

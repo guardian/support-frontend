@@ -1,7 +1,6 @@
 package controllers
 
-import com.gu.i18n.Currency.GBP
-import com.gu.support.workers.{GuardianAdLite, Monthly, SupporterPlus}
+import com.gu.support.workers.ProductKey
 import config.Configuration.GuardianDomain
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
@@ -26,7 +25,7 @@ class SubscriptionProductCookiesCreatorTest extends AnyFlatSpec with Matchers {
   }
 
   "createCookiesForProduct" should "set the gu_allow_reject_all cookie for GuardianAdLite" in {
-    val guardianAdLite = GuardianAdLite(GBP)
+    val guardianAdLite = ProductKey.GuardianAdLite
     val cookies = creator.createCookiesForProduct(guardianAdLite, now)
 
     cookies should contain(expectedCookie(name = "gu_allow_reject_all", ageInDays = 30))
@@ -35,7 +34,7 @@ class SubscriptionProductCookiesCreatorTest extends AnyFlatSpec with Matchers {
   }
 
   it should "not set the hide support messaging cookie for Guardian Ad Lite because it is not a supporter product" in {
-    val guardianAdLite = GuardianAdLite(GBP)
+    val guardianAdLite = ProductKey.GuardianAdLite
     val cookies = creator.createCookiesForProduct(guardianAdLite, now)
 
     cookies.map(_.name) should not contain "gu_hide_support_messaging"
@@ -44,7 +43,7 @@ class SubscriptionProductCookiesCreatorTest extends AnyFlatSpec with Matchers {
   }
 
   it should "set the ad-free cookie, the hide supporter revenue cookie and the allow reject all cookie for SupporterPlus" in {
-    val supporterPlus = SupporterPlus(BigDecimal(12), GBP, Monthly)
+    val supporterPlus = ProductKey.SupporterPlus
     val cookies = creator.createCookiesForProduct(supporterPlus, now)
 
     cookies should contain(expectedCookie(name = "GU_AF1", ageInDays = 30))
