@@ -1150,7 +1150,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
         "EvaluationPeriods": 144,
         "Metrics": [
           {
-            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0),FILL(m6,0)])",
+            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
             "Id": "expr_1",
             "Label": "AllGuardianAdLiteConversions",
             "ReturnData": true,
@@ -1214,7 +1214,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
                 "Dimensions": [
                   {
                     "Name": "PaymentProvider",
-                    "Value": "PayPal",
+                    "Value": "PayPalCompletePayments",
                   },
                   {
                     "Name": "ProductType",
@@ -1240,7 +1240,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
                 "Dimensions": [
                   {
                     "Name": "PaymentProvider",
-                    "Value": "PayPalCompletePayments",
+                    "Value": "StripeApplePay",
                   },
                   {
                     "Name": "ProductType",
@@ -1266,32 +1266,6 @@ exports[`The support-workers stack matches the snapshot 1`] = `
                 "Dimensions": [
                   {
                     "Name": "PaymentProvider",
-                    "Value": "StripeApplePay",
-                  },
-                  {
-                    "Name": "ProductType",
-                    "Value": "GuardianAdLite",
-                  },
-                  {
-                    "Name": "Stage",
-                    "Value": "PROD",
-                  },
-                ],
-                "MetricName": "PaymentSuccess",
-                "Namespace": "support-frontend",
-              },
-              "Period": 300,
-              "Stat": "Sum",
-            },
-            "ReturnData": false,
-          },
-          {
-            "Id": "m5",
-            "MetricStat": {
-              "Metric": {
-                "Dimensions": [
-                  {
-                    "Name": "PaymentProvider",
                     "Value": "StripePaymentRequestButton",
                   },
                   {
@@ -1312,7 +1286,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             "ReturnData": false,
           },
           {
-            "Id": "m6",
+            "Id": "m5",
             "MetricStat": {
               "Metric": {
                 "Dimensions": [
@@ -1644,7 +1618,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
         "EvaluationPeriods": 36,
         "Metrics": [
           {
-            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0),FILL(m6,0)])",
+            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
             "Id": "expr_1",
             "Label": "AllContributionConversions",
             "ReturnData": true,
@@ -1708,7 +1682,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
                 "Dimensions": [
                   {
                     "Name": "PaymentProvider",
-                    "Value": "PayPal",
+                    "Value": "PayPalCompletePayments",
                   },
                   {
                     "Name": "ProductType",
@@ -1734,7 +1708,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
                 "Dimensions": [
                   {
                     "Name": "PaymentProvider",
-                    "Value": "PayPalCompletePayments",
+                    "Value": "StripeApplePay",
                   },
                   {
                     "Name": "ProductType",
@@ -1760,32 +1734,6 @@ exports[`The support-workers stack matches the snapshot 1`] = `
                 "Dimensions": [
                   {
                     "Name": "PaymentProvider",
-                    "Value": "StripeApplePay",
-                  },
-                  {
-                    "Name": "ProductType",
-                    "Value": "Contribution",
-                  },
-                  {
-                    "Name": "Stage",
-                    "Value": "PROD",
-                  },
-                ],
-                "MetricName": "PaymentSuccess",
-                "Namespace": "support-frontend",
-              },
-              "Period": 300,
-              "Stat": "Sum",
-            },
-            "ReturnData": false,
-          },
-          {
-            "Id": "m5",
-            "MetricStat": {
-              "Metric": {
-                "Dimensions": [
-                  {
-                    "Name": "PaymentProvider",
                     "Value": "StripePaymentRequestButton",
                   },
                   {
@@ -1806,7 +1754,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             "ReturnData": false,
           },
           {
-            "Id": "m6",
+            "Id": "m5",
             "MetricStat": {
               "Metric": {
                 "Dimensions": [
@@ -2372,7 +2320,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
         "EvaluationPeriods": 288,
         "Metrics": [
           {
-            "Expression": "SUM([FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0)])",
+            "Expression": "SUM([FILL(m1,0),FILL(m2,0),FILL(m3,0)])",
             "Id": "expr_1",
             "Label": "AllPaperConversions",
             "ReturnData": true,
@@ -2431,32 +2379,6 @@ exports[`The support-workers stack matches the snapshot 1`] = `
           },
           {
             "Id": "m3",
-            "MetricStat": {
-              "Metric": {
-                "Dimensions": [
-                  {
-                    "Name": "PaymentProvider",
-                    "Value": "PayPal",
-                  },
-                  {
-                    "Name": "ProductType",
-                    "Value": "Paper",
-                  },
-                  {
-                    "Name": "Stage",
-                    "Value": "PROD",
-                  },
-                ],
-                "MetricName": "PaymentSuccess",
-                "Namespace": "support-frontend",
-              },
-              "Period": 300,
-              "Stat": "Sum",
-            },
-            "ReturnData": false,
-          },
-          {
-            "Id": "m4",
             "MetricStat": {
               "Metric": {
                 "Dimensions": [
@@ -3110,7 +3032,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
         "EvaluationPeriods": 36,
         "Metrics": [
           {
-            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0),FILL(m6,0)])",
+            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
             "Id": "expr_1",
             "Label": "AllSupporterPlusConversions",
             "ReturnData": true,
@@ -3174,7 +3096,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
                 "Dimensions": [
                   {
                     "Name": "PaymentProvider",
-                    "Value": "PayPal",
+                    "Value": "PayPalCompletePayments",
                   },
                   {
                     "Name": "ProductType",
@@ -3200,7 +3122,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
                 "Dimensions": [
                   {
                     "Name": "PaymentProvider",
-                    "Value": "PayPalCompletePayments",
+                    "Value": "StripeApplePay",
                   },
                   {
                     "Name": "ProductType",
@@ -3226,32 +3148,6 @@ exports[`The support-workers stack matches the snapshot 1`] = `
                 "Dimensions": [
                   {
                     "Name": "PaymentProvider",
-                    "Value": "StripeApplePay",
-                  },
-                  {
-                    "Name": "ProductType",
-                    "Value": "SupporterPlus",
-                  },
-                  {
-                    "Name": "Stage",
-                    "Value": "PROD",
-                  },
-                ],
-                "MetricName": "PaymentSuccess",
-                "Namespace": "support-frontend",
-              },
-              "Period": 300,
-              "Stat": "Sum",
-            },
-            "ReturnData": false,
-          },
-          {
-            "Id": "m5",
-            "MetricStat": {
-              "Metric": {
-                "Dimensions": [
-                  {
-                    "Name": "PaymentProvider",
                     "Value": "StripePaymentRequestButton",
                   },
                   {
@@ -3272,7 +3168,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             "ReturnData": false,
           },
           {
-            "Id": "m6",
+            "Id": "m5",
             "MetricStat": {
               "Metric": {
                 "Dimensions": [
@@ -3370,7 +3266,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
         "EvaluationPeriods": 144,
         "Metrics": [
           {
-            "Expression": "SUM([FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0)])",
+            "Expression": "SUM([FILL(m1,0),FILL(m2,0),FILL(m3,0)])",
             "Id": "expr_1",
             "Label": "AllWeeklyConversions",
             "ReturnData": true,
@@ -3429,32 +3325,6 @@ exports[`The support-workers stack matches the snapshot 1`] = `
           },
           {
             "Id": "m3",
-            "MetricStat": {
-              "Metric": {
-                "Dimensions": [
-                  {
-                    "Name": "PaymentProvider",
-                    "Value": "PayPal",
-                  },
-                  {
-                    "Name": "ProductType",
-                    "Value": "GuardianWeekly",
-                  },
-                  {
-                    "Name": "Stage",
-                    "Value": "PROD",
-                  },
-                ],
-                "MetricName": "PaymentSuccess",
-                "Namespace": "support-frontend",
-              },
-              "Period": 300,
-              "Stat": "Sum",
-            },
-            "ReturnData": false,
-          },
-          {
-            "Id": "m4",
             "MetricStat": {
               "Metric": {
                 "Dimensions": [
