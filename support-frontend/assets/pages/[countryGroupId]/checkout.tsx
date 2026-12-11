@@ -17,11 +17,8 @@ import { isObserverSubdomain } from 'helpers/globalsAndSwitches/observer';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
 import { Country } from 'helpers/internationalisation/classes/country';
 import { fromCountryGroupId } from 'helpers/internationalisation/currency';
-import {
-	type ActiveRatePlanKey,
-	isProductKey,
-	productCatalog,
-} from 'helpers/productCatalog';
+import { parseProductAndRatePlanKey } from 'helpers/parseProductAndRatePlanKey';
+import { getRatePlanForProductAndRatePlanKey } from 'helpers/productCatalog';
 import { getAppliedPromotion } from 'helpers/productPrice/appliedPromotion';
 import { toRegularBillingPeriod } from 'helpers/productPrice/billingPeriods';
 import { getPromotionDiscountedPrice } from 'helpers/productPrice/promotionPricing';
@@ -65,27 +62,26 @@ export function Checkout({
 	const { currencyKey } = getSupportRegionIdConfig(supportRegionId);
 	const urlSearchParams = new URLSearchParams(window.location.search);
 
-	/** 👇 a lot of this is copy/pasted into the thank you page */
-	/** Get and validate product */
-	const productParam = urlSearchParams.get('product');
-	const productKey =
-		productParam && isProductKey(productParam) ? productParam : undefined;
-	const product = productKey && productCatalog[productKey];
-	if (!product) {
-		logException('Product not found');
-		return <div>Product not found</div>;
+	/** Get and validate product and ratePlan */
+	const productFromQs = urlSearchParams.get('product');
+	const ratePlanFromQs = urlSearchParams.get('ratePlan');
+	const productAndRatePlan = parseProductAndRatePlanKey(
+		productFromQs,
+		ratePlanFromQs,
+	);
+	if (!productAndRatePlan) {
+		const message = `Invalid product and rate plan supplied. Product: ${productFromQs}. Rate Plan: ${ratePlanFromQs} `;
+		logException(message);
+		throw new Error(message);
 	}
 
-	/** Get and validate active ratePlan */
-	const ratePlanParam = urlSearchParams.get('ratePlan');
-	const ratePlanKey =
-		ratePlanParam && ratePlanParam in product.ratePlans
-			? (ratePlanParam as ActiveRatePlanKey)
-			: undefined;
-	const ratePlan = ratePlanKey && product.ratePlans[ratePlanKey];
+	const { productKey, ratePlanKey } = productAndRatePlan;
+
+	const ratePlan = getRatePlanForProductAndRatePlanKey(productAndRatePlan);
 	if (!ratePlan) {
-		logException('Rate plan not found');
-		return <div>Rate plan not found</div>;
+		const message = `Product or rate plan not found in catalog. Product: ${productKey}. Rate Plan: ${ratePlanKey} `;
+		logException(message);
+		throw new Error(message);
 	}
 
 	/**
@@ -321,8 +317,7 @@ export function Checkout({
 						appConfig={appConfig}
 						stripePublicKey={stripePublicKey}
 						isTestUser={isTestUser}
-						productKey={productKey}
-						ratePlanKey={ratePlanKey}
+						productAndRatePlan={productAndRatePlan}
 						promotion={promotion}
 						payment={payment}
 						useStripeExpressCheckout={useStripeExpressCheckout}

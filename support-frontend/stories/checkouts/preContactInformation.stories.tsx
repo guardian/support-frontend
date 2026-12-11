@@ -22,14 +22,12 @@ const guardianAdLiteMonthly = getTestPricesAndPromotion(
 );
 export const GuardianAdLiteMonthly = Template.bind({});
 GuardianAdLiteMonthly.args = {
-	productKey: 'GuardianAdLite',
-	ratePlanKey: 'Monthly',
+	productAndRatePlan: { productKey: 'GuardianAdLite', ratePlanKey: 'Monthly' },
 	amount: guardianAdLiteMonthly.fullPrice,
 };
 export const GuardianAdLiteMonthlyWithPromotion = Template.bind({});
 GuardianAdLiteMonthlyWithPromotion.args = {
-	productKey: 'GuardianAdLite',
-	ratePlanKey: 'Monthly',
+	productAndRatePlan: { productKey: 'GuardianAdLite', ratePlanKey: 'Monthly' },
 	amount: guardianAdLiteMonthly.fullPrice,
 	promotion: guardianAdLiteMonthly.promotion,
 };
@@ -41,14 +39,12 @@ const contributionMonthly = getTestPricesAndPromotion(
 const contributionAnnual = getTestPricesAndPromotion('Contribution', 'Annual');
 export const ContributionMonthly = Template.bind({});
 ContributionMonthly.args = {
-	productKey: 'Contribution',
-	ratePlanKey: 'Monthly',
+	productAndRatePlan: { productKey: 'Contribution', ratePlanKey: 'Monthly' },
 	amount: contributionMonthly.fullPrice,
 };
 export const ContributionAnnual = Template.bind({});
 ContributionAnnual.args = {
-	productKey: 'Contribution',
-	ratePlanKey: 'Annual',
+	productAndRatePlan: { productKey: 'Contribution', ratePlanKey: 'Annual' },
 	amount: contributionAnnual.fullPrice,
 };
 
@@ -62,21 +58,18 @@ const supporterPlusOneYearStudent = getTestPricesAndPromotion(
 );
 export const SupporterPlusMonthly = Template.bind({});
 SupporterPlusMonthly.args = {
-	productKey: 'SupporterPlus',
-	ratePlanKey: 'Monthly',
+	productAndRatePlan: { productKey: 'SupporterPlus', ratePlanKey: 'Monthly' },
 	amount: supporterPlusMonthly.fullPrice,
 };
 export const SupporterPlusMonthlyWithPromotion = Template.bind({});
 SupporterPlusMonthlyWithPromotion.args = {
-	productKey: 'SupporterPlus',
-	ratePlanKey: 'Monthly',
+	productAndRatePlan: { productKey: 'SupporterPlus', ratePlanKey: 'Monthly' },
 	amount: supporterPlusMonthly.fullPrice,
 	promotion: supporterPlusMonthly.promotion,
 };
 export const SupporterPlusMonthlyWithContribution = Template.bind({});
 SupporterPlusMonthlyWithContribution.args = {
-	productKey: 'SupporterPlus',
-	ratePlanKey: 'Monthly',
+	productAndRatePlan: { productKey: 'SupporterPlus', ratePlanKey: 'Monthly' },
 	amount: supporterPlusMonthly.fullPrice,
 	contribution: 5,
 };
@@ -86,21 +79,21 @@ const supporterPlusAnnual = getTestPricesAndPromotion(
 );
 export const SupporterPlusAnnual = Template.bind({});
 SupporterPlusAnnual.args = {
-	productKey: 'SupporterPlus',
-	ratePlanKey: 'Annual',
+	productAndRatePlan: { productKey: 'SupporterPlus', ratePlanKey: 'Annual' },
 	amount: supporterPlusAnnual.fullPrice,
 };
 export const SupporterPlusAnnualWithPromotion = Template.bind({});
 SupporterPlusAnnualWithPromotion.args = {
-	productKey: 'SupporterPlus',
-	ratePlanKey: 'Annual',
+	productAndRatePlan: { productKey: 'SupporterPlus', ratePlanKey: 'Annual' },
 	amount: supporterPlusAnnual.fullPrice,
 	promotion: supporterPlusAnnual.promotion,
 };
 export const SupporterPlusOneYearStudent = Template.bind({});
 SupporterPlusOneYearStudent.args = {
-	productKey: 'SupporterPlus',
-	ratePlanKey: 'OneYearStudent',
+	productAndRatePlan: {
+		productKey: 'SupporterPlus',
+		ratePlanKey: 'OneYearStudent',
+	},
 	amount: supporterPlusOneYearStudent.fullPrice,
 };
 
@@ -110,14 +103,18 @@ const digitalSubscriptionMonthly = getTestPricesAndPromotion(
 );
 export const DigitalSubscriptionMonthly = Template.bind({});
 DigitalSubscriptionMonthly.args = {
-	productKey: 'DigitalSubscription',
-	ratePlanKey: 'Monthly',
+	productAndRatePlan: {
+		productKey: 'DigitalSubscription',
+		ratePlanKey: 'Monthly',
+	},
 	amount: digitalSubscriptionMonthly.fullPrice,
 };
 export const DigitalSubscriptionMonthlyWithPromotion = Template.bind({});
 DigitalSubscriptionMonthlyWithPromotion.args = {
-	productKey: 'DigitalSubscription',
-	ratePlanKey: 'Monthly',
+	productAndRatePlan: {
+		productKey: 'DigitalSubscription',
+		ratePlanKey: 'Monthly',
+	},
 	amount: digitalSubscriptionMonthly.fullPrice,
 	promotion: digitalSubscriptionMonthly.promotion,
 };
@@ -127,14 +124,18 @@ const digitalSubscriptionAnnual = getTestPricesAndPromotion(
 );
 export const DigitalSubscriptionAnnual = Template.bind({});
 DigitalSubscriptionAnnual.args = {
-	productKey: 'DigitalSubscription',
-	ratePlanKey: 'Annual',
+	productAndRatePlan: {
+		productKey: 'DigitalSubscription',
+		ratePlanKey: 'Annual',
+	},
 	amount: digitalSubscriptionAnnual.fullPrice,
 };
 export const DigitalSubscriptionAnnualWithPromotion = Template.bind({});
 DigitalSubscriptionAnnualWithPromotion.args = {
-	productKey: 'DigitalSubscription',
-	ratePlanKey: 'Annual',
+	productAndRatePlan: {
+		productKey: 'DigitalSubscription',
+		ratePlanKey: 'Annual',
+	},
 	amount: digitalSubscriptionAnnual.fullPrice,
 	promotion: digitalSubscriptionAnnual.promotion,
 };
@@ -161,68 +162,88 @@ const guardianWeeklyDomesticOneYearGift = getTestPricesAndPromotion(
 );
 export const GuardianWeeklyDomesticMonthly = Template.bind({});
 GuardianWeeklyDomesticMonthly.args = {
-	productKey: 'GuardianWeeklyDomestic',
-	ratePlanKey: 'MonthlyPlus',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyDomestic',
+		ratePlanKey: 'MonthlyPlus',
+	},
 	amount: guardianWeeklyDomesticMonthly.fullPrice,
 };
 export const GuardianWeeklyDomesticMonthlyWithPromotion = Template.bind({});
 GuardianWeeklyDomesticMonthlyWithPromotion.args = {
-	productKey: 'GuardianWeeklyDomestic',
-	ratePlanKey: 'MonthlyPlus',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyDomestic',
+		ratePlanKey: 'MonthlyPlus',
+	},
 	amount: guardianWeeklyDomesticMonthly.fullPrice,
 	promotion: guardianWeeklyDomesticMonthly.promotion,
 };
 export const GuardianWeeklyDomesticQuarterly = Template.bind({});
 GuardianWeeklyDomesticQuarterly.args = {
-	productKey: 'GuardianWeeklyDomestic',
-	ratePlanKey: 'QuarterlyPlus',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyDomestic',
+		ratePlanKey: 'QuarterlyPlus',
+	},
 	amount: guardianWeeklyDomesticQuarterly.fullPrice,
 };
 export const GuardianWeeklyDomesticQuarterlyWithPromotion = Template.bind({});
 GuardianWeeklyDomesticQuarterlyWithPromotion.args = {
-	productKey: 'GuardianWeeklyDomestic',
-	ratePlanKey: 'QuarterlyPlus',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyDomestic',
+		ratePlanKey: 'QuarterlyPlus',
+	},
 	amount: guardianWeeklyDomesticQuarterly.fullPrice,
 	promotion: guardianWeeklyDomesticQuarterly.promotion,
 };
 export const GuardianWeeklyDomesticAnnual = Template.bind({});
 GuardianWeeklyDomesticAnnual.args = {
-	productKey: 'GuardianWeeklyDomestic',
-	ratePlanKey: 'AnnualPlus',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyDomestic',
+		ratePlanKey: 'AnnualPlus',
+	},
 	amount: guardianWeeklyDomesticAnnual.fullPrice,
 };
 export const GuardianWeeklyDomesticAnnualWithPromotion = Template.bind({});
 GuardianWeeklyDomesticAnnualWithPromotion.args = {
-	productKey: 'GuardianWeeklyDomestic',
-	ratePlanKey: 'AnnualPlus',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyDomestic',
+		ratePlanKey: 'AnnualPlus',
+	},
 	amount: guardianWeeklyDomesticAnnual.fullPrice,
 	promotion: guardianWeeklyDomesticAnnual.promotion,
 };
 export const GuardianWeeklyDomesticThreeMonthGift = Template.bind({});
 GuardianWeeklyDomesticThreeMonthGift.args = {
-	productKey: 'GuardianWeeklyDomestic',
-	ratePlanKey: 'ThreeMonthGift',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyDomestic',
+		ratePlanKey: 'ThreeMonthGift',
+	},
 	amount: guardianWeeklyDomesticThreeMonthGift.fullPrice,
 };
 export const GuardianWeeklyDomesticOneYearGift = Template.bind({});
 GuardianWeeklyDomesticOneYearGift.args = {
-	productKey: 'GuardianWeeklyDomestic',
-	ratePlanKey: 'OneYearGift',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyDomestic',
+		ratePlanKey: 'OneYearGift',
+	},
 	amount: guardianWeeklyDomesticOneYearGift.fullPrice,
 };
 export const GuardianWeeklyDomesticThreeMonthGiftWithPromotion = Template.bind(
 	{},
 );
 GuardianWeeklyDomesticThreeMonthGiftWithPromotion.args = {
-	productKey: 'GuardianWeeklyDomestic',
-	ratePlanKey: 'ThreeMonthGift',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyDomestic',
+		ratePlanKey: 'ThreeMonthGift',
+	},
 	amount: guardianWeeklyDomesticThreeMonthGift.fullPrice,
 	promotion: guardianWeeklyDomesticThreeMonthGift.promotion,
 };
 export const GuardianWeeklyDomesticOneYearGiftWithPromotion = Template.bind({});
 GuardianWeeklyDomesticOneYearGiftWithPromotion.args = {
-	productKey: 'GuardianWeeklyDomestic',
-	ratePlanKey: 'OneYearGift',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyDomestic',
+		ratePlanKey: 'OneYearGift',
+	},
 	amount: guardianWeeklyDomesticOneYearGift.fullPrice,
 	promotion: guardianWeeklyDomesticOneYearGift.promotion,
 };
@@ -249,62 +270,80 @@ const guardianWeeklyRestOfWorldOneYearGift = getTestPricesAndPromotion(
 );
 export const GuardianWeeklyRestOfWorldMonthly = Template.bind({});
 GuardianWeeklyRestOfWorldMonthly.args = {
-	productKey: 'GuardianWeeklyRestOfWorld',
-	ratePlanKey: 'MonthlyPlus',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyRestOfWorld',
+		ratePlanKey: 'MonthlyPlus',
+	},
 	amount: guardianRestOfWorldMonthly.fullPrice,
 };
 export const GuardianWeeklyRestOfWorldMonthlyWithPromotion = Template.bind({});
 GuardianWeeklyRestOfWorldMonthlyWithPromotion.args = {
-	productKey: 'GuardianWeeklyRestOfWorld',
-	ratePlanKey: 'MonthlyPlus',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyRestOfWorld',
+		ratePlanKey: 'MonthlyPlus',
+	},
 	amount: guardianRestOfWorldMonthly.fullPrice,
 	promotion: guardianRestOfWorldMonthly.promotion,
 };
 export const GuardianWeeklyRestOfWorldQuarterly = Template.bind({});
 GuardianWeeklyRestOfWorldQuarterly.args = {
-	productKey: 'GuardianWeeklyRestOfWorld',
-	ratePlanKey: 'QuarterlyPlus',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyRestOfWorld',
+		ratePlanKey: 'QuarterlyPlus',
+	},
 	amount: guardianWeeklyRestOfWorldQuarterly.fullPrice,
 };
 export const GuardianWeeklyRestOfWorldQuarterlyWithPromotion = Template.bind(
 	{},
 );
 GuardianWeeklyRestOfWorldQuarterlyWithPromotion.args = {
-	productKey: 'GuardianWeeklyRestOfWorld',
-	ratePlanKey: 'QuarterlyPlus',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyRestOfWorld',
+		ratePlanKey: 'QuarterlyPlus',
+	},
 	amount: guardianWeeklyRestOfWorldQuarterly.fullPrice,
 	promotion: guardianWeeklyRestOfWorldQuarterly.promotion,
 };
 export const GuardianWeeklyRestOfWorldAnnual = Template.bind({});
 GuardianWeeklyRestOfWorldAnnual.args = {
-	productKey: 'GuardianWeeklyRestOfWorld',
-	ratePlanKey: 'AnnualPlus',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyRestOfWorld',
+		ratePlanKey: 'AnnualPlus',
+	},
 	amount: guardianWeeklyRestOfWorldAnnual.fullPrice,
 };
 export const GuardianWeeklyRestOfWorldAnnualWithPromotion = Template.bind({});
 GuardianWeeklyRestOfWorldAnnualWithPromotion.args = {
-	productKey: 'GuardianWeeklyRestOfWorld',
-	ratePlanKey: 'AnnualPlus',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyRestOfWorld',
+		ratePlanKey: 'AnnualPlus',
+	},
 	amount: guardianWeeklyRestOfWorldAnnual.fullPrice,
 	promotion: guardianWeeklyRestOfWorldAnnual.promotion,
 };
 export const GuardianWeeklyRestOfWorldThreeMonthGift = Template.bind({});
 GuardianWeeklyRestOfWorldThreeMonthGift.args = {
-	productKey: 'GuardianWeeklyRestOfWorld',
-	ratePlanKey: 'ThreeMonthGift',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyRestOfWorld',
+		ratePlanKey: 'ThreeMonthGift',
+	},
 	amount: guardianWeeklyRestOfWorldThreeMonthGift.fullPrice,
 };
 export const GuardianWeeklyRestOfWorldOneYearGift = Template.bind({});
 GuardianWeeklyRestOfWorldOneYearGift.args = {
-	productKey: 'GuardianWeeklyRestOfWorld',
-	ratePlanKey: 'OneYearGift',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyRestOfWorld',
+		ratePlanKey: 'OneYearGift',
+	},
 	amount: guardianWeeklyRestOfWorldOneYearGift.fullPrice,
 };
 export const GuardianWeeklyRestOfWorldThreeMonthGiftWithPromotion =
 	Template.bind({});
 GuardianWeeklyRestOfWorldThreeMonthGiftWithPromotion.args = {
-	productKey: 'GuardianWeeklyRestOfWorld',
-	ratePlanKey: 'ThreeMonthGift',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyRestOfWorld',
+		ratePlanKey: 'ThreeMonthGift',
+	},
 	amount: guardianWeeklyRestOfWorldThreeMonthGift.fullPrice,
 	promotion: guardianWeeklyRestOfWorldThreeMonthGift.promotion,
 };
@@ -312,8 +351,10 @@ export const GuardianWeeklyRestOfWorldOneYearGiftWithPromotion = Template.bind(
 	{},
 );
 GuardianWeeklyRestOfWorldOneYearGiftWithPromotion.args = {
-	productKey: 'GuardianWeeklyRestOfWorld',
-	ratePlanKey: 'OneYearGift',
+	productAndRatePlan: {
+		productKey: 'GuardianWeeklyRestOfWorld',
+		ratePlanKey: 'OneYearGift',
+	},
 	amount: guardianWeeklyRestOfWorldOneYearGift.fullPrice,
 	promotion: guardianWeeklyRestOfWorldOneYearGift.promotion,
 };
@@ -337,66 +378,74 @@ const homeDeliverySaturdayPlus = getTestPricesAndPromotion(
 const homeDeliverySunday = getTestPricesAndPromotion('HomeDelivery', 'Sunday');
 export const HomeDeliveryEverydayPlus = Template.bind({});
 HomeDeliveryEverydayPlus.args = {
-	productKey: 'HomeDelivery',
-	ratePlanKey: 'EverydayPlus',
+	productAndRatePlan: {
+		productKey: 'HomeDelivery',
+		ratePlanKey: 'EverydayPlus',
+	},
 	amount: homeDeliveryEverydayPlus.fullPrice,
 };
 export const HomeDeliveryEverydayPlusWithPromotion = Template.bind({});
 HomeDeliveryEverydayPlusWithPromotion.args = {
-	productKey: 'HomeDelivery',
-	ratePlanKey: 'EverydayPlus',
+	productAndRatePlan: {
+		productKey: 'HomeDelivery',
+		ratePlanKey: 'EverydayPlus',
+	},
 	amount: homeDeliveryEverydayPlus.fullPrice,
 	promotion: homeDeliveryEverydayPlus.promotion,
 };
 export const HomeDeliverySixdayPlus = Template.bind({});
 HomeDeliverySixdayPlus.args = {
-	productKey: 'HomeDelivery',
-	ratePlanKey: 'SixdayPlus',
+	productAndRatePlan: { productKey: 'HomeDelivery', ratePlanKey: 'SixdayPlus' },
 	amount: homeDeliverySixdayPlus.fullPrice,
 };
 export const HomeDeliverySixdayPlusWithPromotion = Template.bind({});
 HomeDeliverySixdayPlusWithPromotion.args = {
-	productKey: 'HomeDelivery',
-	ratePlanKey: 'SixdayPlus',
+	productAndRatePlan: { productKey: 'HomeDelivery', ratePlanKey: 'SixdayPlus' },
 	amount: homeDeliverySixdayPlus.fullPrice,
 	promotion: homeDeliverySixdayPlus.promotion,
 };
 export const HomeDeliveryWeekendPlus = Template.bind({});
 HomeDeliveryWeekendPlus.args = {
-	productKey: 'HomeDelivery',
-	ratePlanKey: 'WeekendPlus',
+	productAndRatePlan: {
+		productKey: 'HomeDelivery',
+		ratePlanKey: 'WeekendPlus',
+	},
 	amount: homeDeliveryWeekendPlus.fullPrice,
 };
 export const HomeDeliveryWeekendPlusWithPromotion = Template.bind({});
 HomeDeliveryWeekendPlusWithPromotion.args = {
-	productKey: 'HomeDelivery',
-	ratePlanKey: 'WeekendPlus',
+	productAndRatePlan: {
+		productKey: 'HomeDelivery',
+		ratePlanKey: 'WeekendPlus',
+	},
 	amount: homeDeliveryWeekendPlus.fullPrice,
 	promotion: homeDeliveryWeekendPlus.promotion,
 };
 export const HomeDeliverySaturdayPlus = Template.bind({});
 HomeDeliverySaturdayPlus.args = {
-	productKey: 'HomeDelivery',
-	ratePlanKey: 'SaturdayPlus',
+	productAndRatePlan: {
+		productKey: 'HomeDelivery',
+		ratePlanKey: 'SaturdayPlus',
+	},
 	amount: homeDeliverySaturdayPlus.fullPrice,
 };
 export const HomeDeliverySaturdayPlusWithPromotion = Template.bind({});
 HomeDeliverySaturdayPlusWithPromotion.args = {
-	productKey: 'HomeDelivery',
-	ratePlanKey: 'SaturdayPlus',
+	productAndRatePlan: {
+		productKey: 'HomeDelivery',
+		ratePlanKey: 'SaturdayPlus',
+	},
 	amount: homeDeliverySaturdayPlus.fullPrice,
 	promotion: homeDeliverySaturdayPlus.promotion,
 };
 export const HomeDeliverySunday = Template.bind({});
 HomeDeliverySunday.args = {
-	productKey: 'HomeDelivery',
-	ratePlanKey: 'Sunday',
+	productAndRatePlan: { productKey: 'HomeDelivery', ratePlanKey: 'Sunday' },
 	amount: homeDeliverySunday.fullPrice,
 };
 export const HomeDeliverySundayWithPromotion = Template.bind({});
 HomeDeliverySundayWithPromotion.args = {
-	productKey: 'HomeDelivery',
-	ratePlanKey: 'Sunday',
+	productAndRatePlan: { productKey: 'HomeDelivery', ratePlanKey: 'Sunday' },
 	amount: homeDeliverySunday.fullPrice,
 	promotion: homeDeliverySunday.promotion,
 };
@@ -413,78 +462,56 @@ const nationalDeliveryWeekendPlus = getTestPricesAndPromotion(
 	'NationalDelivery',
 	'WeekendPlus',
 );
-const nationalDeliverySaturdayPlus = getTestPricesAndPromotion(
-	'NationalDelivery',
-	'SaturdayPlus',
-);
-const nationalDeliverySunday = getTestPricesAndPromotion(
-	'NationalDelivery',
-	'Sunday',
-);
 export const NationalDeliveryEverydayPlus = Template.bind({});
 NationalDeliveryEverydayPlus.args = {
-	productKey: 'NationalDelivery',
-	ratePlanKey: 'EverydayPlus',
+	productAndRatePlan: {
+		productKey: 'NationalDelivery',
+		ratePlanKey: 'EverydayPlus',
+	},
 	amount: nationalDeliveryEverydayPlus.fullPrice,
 };
 export const NationalDeliveryEverydayPlusWithPromotion = Template.bind({});
 NationalDeliveryEverydayPlusWithPromotion.args = {
-	productKey: 'NationalDelivery',
-	ratePlanKey: 'EverydayPlus',
+	productAndRatePlan: {
+		productKey: 'NationalDelivery',
+		ratePlanKey: 'EverydayPlus',
+	},
 	amount: nationalDeliveryEverydayPlus.fullPrice,
 	promotion: nationalDeliveryEverydayPlus.promotion,
 };
 export const NationalDeliverySixdayPlus = Template.bind({});
 NationalDeliverySixdayPlus.args = {
-	productKey: 'NationalDelivery',
-	ratePlanKey: 'SixdayPlus',
+	productAndRatePlan: {
+		productKey: 'NationalDelivery',
+		ratePlanKey: 'SixdayPlus',
+	},
 	amount: nationalDeliverySixdayPlus.fullPrice,
 };
 export const NationalDeliverySixdayPlusWithPromotion = Template.bind({});
 NationalDeliverySixdayPlusWithPromotion.args = {
-	productKey: 'NationalDelivery',
-	ratePlanKey: 'SixdayPlus',
+	productAndRatePlan: {
+		productKey: 'NationalDelivery',
+		ratePlanKey: 'SixdayPlus',
+	},
 	amount: nationalDeliverySixdayPlus.fullPrice,
 	promotion: nationalDeliverySixdayPlus.promotion,
 };
 export const NationalDeliveryWeekendPlus = Template.bind({});
 NationalDeliveryWeekendPlus.args = {
-	productKey: 'NationalDelivery',
-	ratePlanKey: 'WeekendPlus',
+	productAndRatePlan: {
+		productKey: 'NationalDelivery',
+		ratePlanKey: 'WeekendPlus',
+	},
 	amount: nationalDeliveryWeekendPlus.fullPrice,
 };
 export const NationalDeliveryWeekendPlusWithPromotion = Template.bind({});
 NationalDeliveryWeekendPlusWithPromotion.args = {
-	productKey: 'NationalDelivery',
-	ratePlanKey: 'WeekendPlus',
+	productAndRatePlan: {
+		productKey: 'NationalDelivery',
+		ratePlanKey: 'WeekendPlus',
+	},
 	amount: nationalDeliveryWeekendPlus.fullPrice,
 	promotion: nationalDeliveryWeekendPlus.promotion,
-};
-export const NationalDeliverySaturdayPlus = Template.bind({});
-NationalDeliverySaturdayPlus.args = {
-	productKey: 'NationalDelivery',
-	ratePlanKey: 'SaturdayPlus',
-	amount: nationalDeliverySaturdayPlus.fullPrice,
-};
-export const NationalDeliverySaturdayPlusWithPromotion = Template.bind({});
-NationalDeliverySaturdayPlusWithPromotion.args = {
-	productKey: 'NationalDelivery',
-	ratePlanKey: 'SaturdayPlus',
-	amount: nationalDeliverySaturdayPlus.fullPrice,
-	promotion: nationalDeliverySaturdayPlus.promotion,
-};
-export const NationalDeliverySunday = Template.bind({});
-NationalDeliverySunday.args = {
-	productKey: 'NationalDelivery',
-	ratePlanKey: 'Sunday',
-	amount: nationalDeliverySunday.fullPrice,
-};
-export const NationalDeliverySundayWithPromotion = Template.bind({});
-NationalDeliverySundayWithPromotion.args = {
-	productKey: 'NationalDelivery',
-	ratePlanKey: 'Sunday',
-	amount: nationalDeliverySunday.fullPrice,
-	promotion: nationalDeliverySunday.promotion,
 };
 
 const subscriptionCardEverydayPlus = getTestPricesAndPromotion(
@@ -509,66 +536,80 @@ const subscriptionCardSunday = getTestPricesAndPromotion(
 );
 export const SubscriptionCardEverydayPlus = Template.bind({});
 SubscriptionCardEverydayPlus.args = {
-	productKey: 'SubscriptionCard',
-	ratePlanKey: 'EverydayPlus',
+	productAndRatePlan: {
+		productKey: 'SubscriptionCard',
+		ratePlanKey: 'EverydayPlus',
+	},
 	amount: subscriptionCardEverydayPlus.fullPrice,
 };
 export const SubscriptionCardEverydayPlusWithPromotion = Template.bind({});
 SubscriptionCardEverydayPlusWithPromotion.args = {
-	productKey: 'SubscriptionCard',
-	ratePlanKey: 'EverydayPlus',
+	productAndRatePlan: {
+		productKey: 'SubscriptionCard',
+		ratePlanKey: 'EverydayPlus',
+	},
 	amount: subscriptionCardEverydayPlus.fullPrice,
 	promotion: subscriptionCardEverydayPlus.promotion,
 };
 export const SubscriptionCardSixdayPlus = Template.bind({});
 SubscriptionCardSixdayPlus.args = {
-	productKey: 'SubscriptionCard',
-	ratePlanKey: 'SixdayPlus',
+	productAndRatePlan: {
+		productKey: 'SubscriptionCard',
+		ratePlanKey: 'SixdayPlus',
+	},
 	amount: subscriptionCardSixdayPlus.fullPrice,
 };
 export const SubscriptionCardSixdayPlusWithPromotion = Template.bind({});
 SubscriptionCardSixdayPlusWithPromotion.args = {
-	productKey: 'SubscriptionCard',
-	ratePlanKey: 'SixdayPlus',
+	productAndRatePlan: {
+		productKey: 'SubscriptionCard',
+		ratePlanKey: 'SixdayPlus',
+	},
 	amount: subscriptionCardSixdayPlus.fullPrice,
 	promotion: subscriptionCardSixdayPlus.promotion,
 };
 export const SubscriptionCardWeekendPlus = Template.bind({});
 SubscriptionCardWeekendPlus.args = {
-	productKey: 'SubscriptionCard',
-	ratePlanKey: 'WeekendPlus',
+	productAndRatePlan: {
+		productKey: 'SubscriptionCard',
+		ratePlanKey: 'WeekendPlus',
+	},
 	amount: subscriptionCardWeekendPlus.fullPrice,
 };
 export const SubscriptionCardWeekendPlusWithPromotion = Template.bind({});
 SubscriptionCardWeekendPlusWithPromotion.args = {
-	productKey: 'SubscriptionCard',
-	ratePlanKey: 'WeekendPlus',
+	productAndRatePlan: {
+		productKey: 'SubscriptionCard',
+		ratePlanKey: 'WeekendPlus',
+	},
 	amount: subscriptionCardWeekendPlus.fullPrice,
 	promotion: subscriptionCardWeekendPlus.promotion,
 };
 export const SubscriptionCardSaturdayPlus = Template.bind({});
 SubscriptionCardSaturdayPlus.args = {
-	productKey: 'SubscriptionCard',
-	ratePlanKey: 'SaturdayPlus',
+	productAndRatePlan: {
+		productKey: 'SubscriptionCard',
+		ratePlanKey: 'SaturdayPlus',
+	},
 	amount: subscriptionCardSaturdayPlus.fullPrice,
 };
 export const SubscriptionCardSaturdayPlusWithPromotion = Template.bind({});
 SubscriptionCardSaturdayPlusWithPromotion.args = {
-	productKey: 'SubscriptionCard',
-	ratePlanKey: 'SaturdayPlus',
+	productAndRatePlan: {
+		productKey: 'SubscriptionCard',
+		ratePlanKey: 'SaturdayPlus',
+	},
 	amount: subscriptionCardSaturdayPlus.fullPrice,
 	promotion: subscriptionCardSaturdayPlus.promotion,
 };
 export const SubscriptionCardSunday = Template.bind({});
 SubscriptionCardSunday.args = {
-	productKey: 'SubscriptionCard',
-	ratePlanKey: 'Sunday',
+	productAndRatePlan: { productKey: 'SubscriptionCard', ratePlanKey: 'Sunday' },
 	amount: subscriptionCardSunday.fullPrice,
 };
 export const SubscriptionCardSundayWithPromotion = Template.bind({});
 SubscriptionCardSundayWithPromotion.args = {
-	productKey: 'SubscriptionCard',
-	ratePlanKey: 'Sunday',
+	productAndRatePlan: { productKey: 'SubscriptionCard', ratePlanKey: 'Sunday' },
 	amount: subscriptionCardSunday.fullPrice,
 	promotion: subscriptionCardSunday.promotion,
 };

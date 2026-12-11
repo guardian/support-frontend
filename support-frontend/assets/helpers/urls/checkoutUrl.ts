@@ -1,10 +1,8 @@
 import type { SupportRegionId } from '@modules/internationalisation/countryGroup';
-import type { ProductRatePlanKey } from '@modules/product-catalog/productCatalog';
-import type { TierProductKey } from 'pages/[countryGroupId]/helpers/getDigitalRatePlanKey';
+import type { TierProductAndRatePlanKey } from 'helpers/productCatalog';
 
 type TierProductUrlParams = {
-	product: TierProductKey;
-	ratePlan: ProductRatePlanKey<TierProductKey>;
+	tierProductAndRatePlan: TierProductAndRatePlanKey;
 	contribution?: number;
 	promoCode?: string;
 };
@@ -13,12 +11,13 @@ export function buildCheckoutUrl(
 	supportRegionId: SupportRegionId,
 	params: TierProductUrlParams,
 ): string {
+	const { productKey, ratePlanKey } = params.tierProductAndRatePlan;
 	const urlParams = new URLSearchParams({
-		product: params.product,
-		ratePlan: params.ratePlan,
+		product: productKey,
+		ratePlan: ratePlanKey,
 	});
 
-	if (params.product === 'Contribution' && params.contribution) {
+	if (productKey === 'Contribution' && params.contribution) {
 		urlParams.set('contribution', String(params.contribution));
 	}
 

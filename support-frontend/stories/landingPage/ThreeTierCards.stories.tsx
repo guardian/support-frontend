@@ -79,19 +79,28 @@ Default.args = {
 		{
 			isUserSelected: false,
 			price: 5,
-			product: 'Contribution',
+			tierProductAndRatePlan: {
+				productKey: 'Contribution',
+				ratePlanKey: 'Monthly',
+			},
 			...fallBackLandingPageSelection.products.Contribution,
 		},
 		{
 			isUserSelected: false,
 			price: 10,
-			product: 'SupporterPlus',
+			tierProductAndRatePlan: {
+				productKey: 'SupporterPlus',
+				ratePlanKey: 'Monthly',
+			},
 			...fallBackLandingPageSelection.products.SupporterPlus,
 		},
 		{
 			isUserSelected: true,
 			price: 25,
-			product: 'DigitalSubscription',
+			tierProductAndRatePlan: {
+				productKey: 'DigitalSubscription',
+				ratePlanKey: 'Monthly',
+			},
 			...fallBackLandingPageSelection.products.DigitalSubscription,
 		},
 	],
@@ -106,20 +115,29 @@ BillingPeriodsCopy.args = {
 		{
 			isUserSelected: false,
 			price: 5,
-			product: 'Contribution',
+			tierProductAndRatePlan: {
+				productKey: 'Contribution',
+				ratePlanKey: 'Monthly',
+			},
 			...fallBackLandingPageSelection.products.Contribution,
 		},
 		{
 			isUserSelected: false,
 			price: 10,
-			product: 'SupporterPlus',
+			tierProductAndRatePlan: {
+				productKey: 'SupporterPlus',
+				ratePlanKey: 'Monthly',
+			},
 			...fallBackLandingPageSelection.products.SupporterPlus,
 			billingPeriodsCopy: 'From %%PRICE_PRODUCT_WEEKLY%% per week',
 		},
 		{
 			isUserSelected: true,
 			price: 25,
-			product: 'DigitalSubscription',
+			tierProductAndRatePlan: {
+				productKey: 'DigitalSubscription',
+				ratePlanKey: 'Monthly',
+			},
 			...fallBackLandingPageSelection.products.DigitalSubscription,
 			promotion: {
 				promoCode: 'STORY_PROMO',
@@ -149,19 +167,28 @@ WeeklyPricing.args = {
 		{
 			isUserSelected: false,
 			price: 5,
-			product: 'Contribution',
+			tierProductAndRatePlan: {
+				productKey: 'Contribution',
+				ratePlanKey: 'Monthly',
+			},
 			...fallBackLandingPageSelection.products.Contribution,
 		},
 		{
 			isUserSelected: false,
 			price: 10,
-			product: 'SupporterPlus',
+			tierProductAndRatePlan: {
+				productKey: 'SupporterPlus',
+				ratePlanKey: 'Monthly',
+			},
 			...fallBackLandingPageSelection.products.SupporterPlus,
 		},
 		{
 			isUserSelected: true,
 			price: 25,
-			product: 'DigitalSubscription',
+			tierProductAndRatePlan: {
+				productKey: 'DigitalSubscription',
+				ratePlanKey: 'Monthly',
+			},
 			...fallBackLandingPageSelection.products.DigitalSubscription,
 		},
 	],
@@ -177,19 +204,28 @@ WeeklyPricingWithPromotion.args = {
 		{
 			isUserSelected: false,
 			price: 5,
-			product: 'Contribution',
+			tierProductAndRatePlan: {
+				productKey: 'Contribution',
+				ratePlanKey: 'Monthly',
+			},
 			...fallBackLandingPageSelection.products.Contribution,
 		},
 		{
 			isUserSelected: false,
 			price: 10,
-			product: 'SupporterPlus',
+			tierProductAndRatePlan: {
+				productKey: 'SupporterPlus',
+				ratePlanKey: 'Monthly',
+			},
 			...fallBackLandingPageSelection.products.SupporterPlus,
 		},
 		{
 			isUserSelected: true,
 			price: 25,
-			product: 'DigitalSubscription',
+			tierProductAndRatePlan: {
+				productKey: 'DigitalSubscription',
+				ratePlanKey: 'Monthly',
+			},
 			...fallBackLandingPageSelection.products.DigitalSubscription,
 			promotion: {
 				promoCode: 'STORY_PROMO',

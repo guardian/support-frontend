@@ -150,8 +150,7 @@ const getLandingPageVariantCardContent = (
 	const { currencyKey: countryCode } =
 		getSupportRegionIdConfig(supportRegionId);
 	return {
-		product: product,
-		ratePlan: ratePlan,
+		tierProductAndRatePlan: { productKey: product, ratePlanKey: ratePlan },
 		price: prices[countryCode as 'GBP' | 'EUR' | 'USD'][ratePlan][product],
 		link: `/${supportRegionId}/checkout?product=${product}&ratePlan=${ratePlan}`,
 		title: `${product} title`,
@@ -170,8 +169,7 @@ const getDefaultCardContent = (
 	const { currencyKey: countryCode, countryGroupId } =
 		getSupportRegionIdConfig(supportRegionId);
 	return {
-		product: product,
-		ratePlan: ratePlan,
+		tierProductAndRatePlan: { productKey: product, ratePlanKey: ratePlan },
 		price: prices[countryCode as 'GBP' | 'EUR' | 'USD'][ratePlan][product],
 		link: `/${supportRegionId}/checkout?product=${product}&ratePlan=${ratePlan}`,
 		title: productCatalogDescription[product].label,
@@ -189,8 +187,10 @@ describe('getTierCardContent', () => {
 	it('returns tier card content for uk monthly digital subscription from landingPage variant', () => {
 		const result = getTierCardContent({
 			supportRegionId: SupportRegionId.UK,
-			productKey: 'DigitalSubscription',
-			ratePlanKey: 'Monthly',
+			tierProductAndRatePlan: {
+				productKey: 'DigitalSubscription',
+				ratePlanKey: 'Monthly',
+			},
 			landingPageVariant,
 			urlSelectedAmount: null,
 			enableDeepDiscount: false,
@@ -208,8 +208,10 @@ describe('getTierCardContent', () => {
 	it('returns tier card content for eu monthly contribution from the default catalog', () => {
 		const result = getTierCardContent({
 			supportRegionId: SupportRegionId.EU,
-			productKey: 'Contribution',
-			ratePlanKey: 'Monthly',
+			tierProductAndRatePlan: {
+				productKey: 'Contribution',
+				ratePlanKey: 'Monthly',
+			},
 			landingPageVariant: emptyLandingPageVariant,
 			urlSelectedAmount: null,
 			enableDeepDiscount: false,
@@ -221,8 +223,10 @@ describe('getTierCardContent', () => {
 	it('returns tier card content for uk monthly supporter plus from the default catalog', () => {
 		const result = getTierCardContent({
 			supportRegionId: SupportRegionId.UK,
-			productKey: 'SupporterPlus',
-			ratePlanKey: 'Monthly',
+			tierProductAndRatePlan: {
+				productKey: 'SupporterPlus',
+				ratePlanKey: 'Monthly',
+			},
 			landingPageVariant: emptyLandingPageVariant,
 			urlSelectedAmount: null,
 			enableDeepDiscount: false,
@@ -234,8 +238,10 @@ describe('getTierCardContent', () => {
 	it('returns tier card content for us annual digital subscription from landingPage variant', () => {
 		const result = getTierCardContent({
 			supportRegionId: SupportRegionId.US,
-			productKey: 'DigitalSubscription',
-			ratePlanKey: 'Annual',
+			tierProductAndRatePlan: {
+				productKey: 'DigitalSubscription',
+				ratePlanKey: 'Annual',
+			},
 			landingPageVariant,
 			urlSelectedAmount: null,
 			enableDeepDiscount: false,
@@ -251,8 +257,10 @@ describe('getTierCardContent', () => {
 	it('promotion applied (50% off for 3-month) to the monthly eu supporter plus checkout URL', () => {
 		const result = getTierCardContent({
 			supportRegionId: SupportRegionId.EU,
-			productKey: 'SupporterPlus',
-			ratePlanKey: 'Monthly',
+			tierProductAndRatePlan: {
+				productKey: 'SupporterPlus',
+				ratePlanKey: 'Monthly',
+			},
 			landingPageVariant: landingPageVariant,
 			urlSelectedAmount: null,
 			enableDeepDiscount: false,
@@ -267,8 +275,10 @@ describe('getTierCardContent', () => {
 	it('marks the card as selected when urlSelectedAmount matches the catalog price', () => {
 		const result = getTierCardContent({
 			supportRegionId: SupportRegionId.UK,
-			productKey: 'SupporterPlus',
-			ratePlanKey: 'Monthly',
+			tierProductAndRatePlan: {
+				productKey: 'SupporterPlus',
+				ratePlanKey: 'Monthly',
+			},
 			landingPageVariant: landingPageVariant,
 			urlSelectedAmount: '6',
 			enableDeepDiscount: false,
@@ -279,8 +289,10 @@ describe('getTierCardContent', () => {
 	it('marks the card as selected when urlSelectedAmount matches the promotion discount', () => {
 		const result = getTierCardContent({
 			supportRegionId: SupportRegionId.EU,
-			productKey: 'Contribution',
-			ratePlanKey: 'Monthly',
+			tierProductAndRatePlan: {
+				productKey: 'Contribution',
+				ratePlanKey: 'Monthly',
+			},
 			landingPageVariant,
 			urlSelectedAmount: '2',
 			enableDeepDiscount: false,
@@ -293,8 +305,10 @@ describe('getTierCardContent', () => {
 	it('does not mark the card as selected when urlSelectedAmount matches neither price', () => {
 		const result = getTierCardContent({
 			supportRegionId: SupportRegionId.EU,
-			productKey: 'SupporterPlus',
-			ratePlanKey: 'Monthly',
+			tierProductAndRatePlan: {
+				productKey: 'SupporterPlus',
+				ratePlanKey: 'Monthly',
+			},
 			landingPageVariant,
 			urlSelectedAmount: '3',
 			enableDeepDiscount: false,
@@ -305,8 +319,10 @@ describe('getTierCardContent', () => {
 	it('deep discount disabled, applies URL product selection (Contribution), overriding the landing page default product (SupporterPlus)', () => {
 		const result = getTierCardContent({
 			supportRegionId: SupportRegionId.EU,
-			productKey: 'SupporterPlus',
-			ratePlanKey: 'Monthly',
+			tierProductAndRatePlan: {
+				productKey: 'SupporterPlus',
+				ratePlanKey: 'Monthly',
+			},
 			landingPageVariant,
 			urlSelectedAmount: null,
 			enableDeepDiscount: false,
@@ -317,8 +333,10 @@ describe('getTierCardContent', () => {
 	it('deep discount enabled, disables URL product selection (Contribution), allowing the landing page default product (SupporterPlus)', () => {
 		const result = getTierCardContent({
 			supportRegionId: SupportRegionId.EU,
-			productKey: 'SupporterPlus',
-			ratePlanKey: 'Monthly',
+			tierProductAndRatePlan: {
+				productKey: 'SupporterPlus',
+				ratePlanKey: 'Monthly',
+			},
 			landingPageVariant,
 			urlSelectedAmount: null,
 			enableDeepDiscount: true,

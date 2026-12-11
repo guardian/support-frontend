@@ -6,10 +6,7 @@ import {
 	textSans15,
 } from '@guardian/source/foundations';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
-import type {
-	ActiveProductKey,
-	ActiveRatePlanKey,
-} from 'helpers/productCatalog';
+import type { ActiveProductAndRatePlanKey } from 'helpers/productCatalog';
 import { isObserverProduct } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
 import { CancellationPolicy } from './cancellationPolicy';
 import { ObserverPolicy } from './observerPolicy';
@@ -41,19 +38,18 @@ const containerSummaryTsCs = css`
 `;
 
 export interface PreContractInformationProps {
-	productKey: ActiveProductKey;
-	ratePlanKey: ActiveRatePlanKey;
+	productAndRatePlan: ActiveProductAndRatePlanKey;
 	amount: number;
 	contribution?: number;
 	promotion?: PromoWithCatalogInformation;
 }
 export function PreContractInformation({
-	productKey,
-	ratePlanKey,
+	productAndRatePlan,
 	amount,
 	promotion,
 	contribution,
 }: PreContractInformationProps): JSX.Element {
+	const { productKey, ratePlanKey } = productAndRatePlan;
 	const isObserver = isObserverProduct(productKey, ratePlanKey);
 
 	return (
@@ -74,8 +70,7 @@ export function PreContractInformation({
 						promotion={promotion}
 					/>
 					<CancellationPolicy
-						productKey={productKey}
-						ratePlanKey={ratePlanKey}
+						productAndRatePlan={productAndRatePlan}
 						promotion={promotion}
 					/>
 					<PriceRisePolicy productKey={productKey} ratePlanKey={ratePlanKey} />
