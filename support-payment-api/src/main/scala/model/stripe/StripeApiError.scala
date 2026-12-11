@@ -20,6 +20,10 @@ case class StripeApiError(
     message: String,
     publicKey: Option[String],
 ) extends Exception {
+  // https://docs.stripe.com/error-codes#resource-missing
+  def isResourceMissing: Boolean =
+    exceptionType.contains("InvalidRequestException") && declineCode.contains("resource_missing")
+
   override val getMessage: String =
     List(
       message,

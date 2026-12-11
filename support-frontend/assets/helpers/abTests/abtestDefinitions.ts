@@ -23,6 +23,7 @@ export const pageUrlRegexes = {
 		/((uk|us|ca|eu|nz|int)\/subscribe\/weekly)|(((uk|us|ca|eu|nz|int)\/(checkout|thank-you)).*?(MonthlyPlus|QuarterlyPlus|AnnualPlus))/,
 	weeklyGiftPages:
 		/((uk|us|ca|eu|nz|int)\/subscribe\/weekly\/gift)|((uk|us|ca|eu|nz|int)(\/(checkout|thank-you))).*?(OneYearGift|ThreeMonthGift)/,
+	invitationPages: /(uk|us|au|ca|eu|nz|int)\/invitation\/(accept|reject)\//,
 };
 
 export const tests: Tests = {
@@ -84,6 +85,27 @@ export const tests: Tests = {
 		seed: 7,
 		targetPage: pageUrlRegexes.ukPrintCheckoutOnly,
 		excludeContributionsOnlyCountries: true,
+	},
+	invitationApiLookup: {
+		variants: [
+			{
+				id: 'control',
+			},
+			{
+				id: 'variant',
+			},
+		],
+		audiences: {
+			ALL: {
+				offset: 0,
+				size: 0.2,
+			},
+		},
+		isActive: true,
+		referrerControlled: false, // ab-test name not needed to be in paramURL
+		seed: 8,
+		targetPage: pageUrlRegexes.invitationPages,
+		excludeContributionsOnlyCountries: false,
 	},
 	stripePaymentElementTest: {
 		variants: [

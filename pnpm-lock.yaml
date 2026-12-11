@@ -40,7 +40,7 @@ catalogs:
       specifier: 2.1.5
       version: 2.1.5
     '@guardian/support-service-lambdas':
-      specifier: github:guardian/support-service-lambdas#7ef14a8584206be825431e9f94664db6c8e06253
+      specifier: github:guardian/support-service-lambdas#ea128ef0206bd3f2fc831429a77aae4bfed367cb
       version: 1.0.0
     '@types/jest':
       specifier: 29.5.14
@@ -156,7 +156,7 @@ importers:
     devDependencies:
       '@guardian/support-service-lambdas':
         specifier: 'catalog:'
-        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/7ef14a8584206be825431e9f94664db6c8e06253
+        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/ea128ef0206bd3f2fc831429a77aae4bfed367cb
       '@types/node':
         specifier: 'catalog:'
         version: 20.19.0
@@ -287,7 +287,7 @@ importers:
         version: 18.1.1(@emotion/react@11.14.0(@types/react@18.2.0)(react@18.2.0)(supports-color@10.2.2))(@guardian/libs@32.0.0(@guardian/ophan-tracker-js@5.1.2)(tslib@2.8.1)(typescript@5.5.4))(@guardian/source@10.2.0(@emotion/react@11.14.0(@types/react@18.2.0)(react@18.2.0)(supports-color@10.2.2))(@types/react@18.2.0)(react@18.2.0)(tslib@2.8.1)(typescript@5.5.4))(@types/react@18.2.0)(react@18.2.0)(tslib@2.8.1)(typescript@5.5.4)
       '@guardian/support-service-lambdas':
         specifier: 'catalog:'
-        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/7ef14a8584206be825431e9f94664db6c8e06253
+        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/ea128ef0206bd3f2fc831429a77aae4bfed367cb
       '@guardian/tsconfig':
         specifier: 0.2.0
         version: 0.2.0
@@ -298,8 +298,8 @@ importers:
         specifier: 2.81.0
         version: 2.81.0(@mparticle/event-models@1.3.1)
       '@paypal/react-paypal-js':
-        specifier: 8.9.2
-        version: 8.9.2(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+        specifier: 10.6.1
+        version: 10.6.1(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
       '@preact/preset-vite':
         specifier: 2.10.2
         version: 2.10.2(@babel/core@7.29.7(supports-color@10.2.2))(preact@10.28.2)(supports-color@10.2.2)(vite@6.4.5(@types/node@20.19.0)(jiti@2.4.2)(sass@1.89.0)(terser@5.46.0)(tsx@4.19.4)(yaml@2.8.0))
@@ -525,7 +525,7 @@ importers:
         version: 8.1.1(supports-color@10.2.2)
       '@guardian/support-service-lambdas':
         specifier: 'catalog:'
-        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/7ef14a8584206be825431e9f94664db6c8e06253
+        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/ea128ef0206bd3f2fc831429a77aae4bfed367cb
       aws-lambda:
         specifier: 1.0.7
         version: 1.0.7
@@ -617,7 +617,7 @@ importers:
         version: 3.995.0(@aws-sdk/client-dynamodb@3.1015.0)
       '@guardian/support-service-lambdas':
         specifier: 'catalog:'
-        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/7ef14a8584206be825431e9f94664db6c8e06253
+        version: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/ea128ef0206bd3f2fc831429a77aae4bfed367cb
       dayjs:
         specifier: 1.11.13
         version: 1.11.13
@@ -2209,8 +2209,8 @@ packages:
       typescript:
         optional: true
 
-  '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/7ef14a8584206be825431e9f94664db6c8e06253':
-    resolution: {gitHosted: true, integrity: sha512-FVvG4PZPY5aJkuCO5TFGyRM9w47e2SSgmqeR31M7MM/t09MMxIXIM9uP2VxkIrv018kWHz4vTD3CsORISrBopA==, tarball: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/7ef14a8584206be825431e9f94664db6c8e06253}
+  '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/ea128ef0206bd3f2fc831429a77aae4bfed367cb':
+    resolution: {gitHosted: true, integrity: sha512-RYBosMZVLWMgZMmGaleDKEo7P6PA+a4c5/WLGUDqHVfbrfvGd1Y7d+Xq8APkbYCR7JHd2IShkPNt6qR1vcktxw==, tarball: https://codeload.github.com/guardian/support-service-lambdas/tar.gz/ea128ef0206bd3f2fc831429a77aae4bfed367cb}
     version: 1.0.0
 
   '@guardian/tsconfig@0.2.0':
@@ -2674,17 +2674,17 @@ packages:
     resolution: {integrity: sha512-7FNeNl8NCE7aINx7WXiKQrPYZWC/hvrTsmk6zmxbI7LTXE7hVek/n8AfVgpe2y82zl3w0HvCHN0bVKMBoJcC0w==}
     engines: {node: '>= 10.0.0'}
 
-  '@paypal/paypal-js@9.2.0':
-    resolution: {integrity: sha512-bYud4/ibSSLsUspruhTrCxuznVY0O23XWwdbI6Wcf45c+1tpYW8BijHJ1/YoWYxslTvJODKHZ8UZWIVkI1pe3g==}
+  '@paypal/paypal-js@11.3.0':
+    resolution: {integrity: sha512-Sn0M20QICbV8AeVcMvwQ1QWDX/JaxPgLsxrUFUshYC/W3gMVUZXlpmO/6z3JOhrhk9PU4HZLTYb/F0A/xMwHVw==}
 
-  '@paypal/react-paypal-js@8.9.2':
-    resolution: {integrity: sha512-z1GoA7KAkhFCSmpIsRxe9aseXRvfOMgF6vCJ2Mym0VOSYJm8bZSC3Ui4SjONnglfV8S4P8djpe5QB7FtKsDXrQ==}
+  '@paypal/react-paypal-js@10.6.1':
+    resolution: {integrity: sha512-0SuNOf6Qo9F4qx4CpPPcV4UMBcyesjt3qgl+RAQU+MKm7fWW682NSvCK6B64Far40Hc+DcvZ7V3dDpKEhg9iLg==}
     peerDependencies:
       react: ^16.8.0 || ^17 || ^18 || ^19
       react-dom: ^16.8.0 || ^17 || ^18 || ^19
 
-  '@paypal/sdk-constants@1.0.157':
-    resolution: {integrity: sha512-BjxWT9rK6dM1AOffSpvHYY47/8BY775jgEYYiwH6eL4YaqU5Epcw7zOtwQ8L4UaEn4FCAjZ2EWxaS83dCN7SpA==}
+  '@paypal/sdk-constants@1.0.158':
+    resolution: {integrity: sha512-OrX2kN4gsBl6fG1GS1ewsNk7TTqYmdtUMVaJ+wAzPhsv9M7dfni95WuJdt4pMALOo5ioZeJ05a16BUSca5IC+Q==}
 
   '@peculiar/asn1-cms@2.8.0':
     resolution: {integrity: sha512-NgekZOrSJFSBFLFoLfwePguAWAx7z1+f2TEsWFUMyiqqfntZ4+S/S5hzqME3q4pCA0iOsFKdwiQ35dwY24eVqA==}
@@ -7077,6 +7077,9 @@ packages:
     resolution: {integrity: sha512-xRXBn0pPqQTVQiC8wyQrKs2MOlX24zQ0POGaj0kultvoOCstBQM5yvOhAVSUwOMjQtTvsPWoNCHfPGwaaQJhTw==}
     engines: {node: '>= 18'}
 
+  server-only@0.0.1:
+    resolution: {integrity: sha512-qepMx2JxAa5jjfzxG79yPPq+8BuFToHd1hm7kI+Z4zAq1ftQiP7HcxMhDDItrbtwVeLg/cY2JnKnrcFkmiswNA==}
+
   set-cookie-parser@2.7.3:
     resolution: {integrity: sha512-irZHtTqurLna57KQG/s+fzOwv/J6XSH4cs8M/vsrY3uCaQ3S6+QJguAH0WdN47SXlk82voMZ4naWMQf8fdEoIg==}
 
@@ -10659,7 +10662,7 @@ snapshots:
       react: 18.2.0
       typescript: 5.5.4
 
-  '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/7ef14a8584206be825431e9f94664db6c8e06253': {}
+  '@guardian/support-service-lambdas@https://codeload.github.com/guardian/support-service-lambdas/tar.gz/ea128ef0206bd3f2fc831429a77aae4bfed367cb': {}
 
   '@guardian/tsconfig@0.2.0': {}
 
@@ -11302,18 +11305,19 @@ snapshots:
       '@parcel/watcher-win32-x64': 2.6.0
     optional: true
 
-  '@paypal/paypal-js@9.2.0':
+  '@paypal/paypal-js@11.3.0':
     dependencies:
       promise-polyfill: 8.3.0
 
-  '@paypal/react-paypal-js@8.9.2(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
+  '@paypal/react-paypal-js@10.6.1(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
     dependencies:
-      '@paypal/paypal-js': 9.2.0
-      '@paypal/sdk-constants': 1.0.157
+      '@paypal/paypal-js': 11.3.0
+      '@paypal/sdk-constants': 1.0.158
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
+      server-only: 0.0.1
 
-  '@paypal/sdk-constants@1.0.157':
+  '@paypal/sdk-constants@1.0.158':
     dependencies:
       hi-base32: 0.5.1
 
@@ -17204,6 +17208,8 @@ snapshots:
       send: 1.2.1(supports-color@5.5.0)
     transitivePeerDependencies:
       - supports-color
+
+  server-only@0.0.1: {}
 
   set-cookie-parser@2.7.3: {}
 

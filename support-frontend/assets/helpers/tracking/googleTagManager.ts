@@ -9,6 +9,26 @@ import { onConsentChangeEvent } from './thirdPartyTrackingConsent';
 // ----- Types ----- //
 type EventType = 'DataLayerReady' | 'SuccessfulConversion';
 
+export type ConversionRouteReason =
+	| 'mparticle-selected'
+	| 'feature-switch-disabled'
+	| 'configuration-missing'
+	| 'api-key-missing'
+	| 'transaction-id-missing'
+	| 'consent-requirements-not-met'
+	| 'consent-listener-failed'
+	| 'purchase-data-creation-failed'
+	| 'google-ads-kit-unavailable'
+	| 'mparticle-sdk-load-failed'
+	| 'mparticle-sdk-initialization-failed'
+	| 'mparticle-purchase-preparation-failed'
+	| 'mparticle-consent-setup-failed'
+	| 'google-ads-kit-check-failed'
+	| 'mparticle-route-notification-failed'
+	| 'mparticle-log-purchase-failed'
+	| 'mparticle-upload-failed'
+	| 'page-exit-before-mparticle-dispatch';
+
 type ConversionData = {
 	value: number;
 	currency: CurrencyCode;
@@ -16,6 +36,7 @@ type ConversionData = {
 	contributionType: ContributionType;
 	productType: ActiveProductKey;
 	googleAdsConversionSource: 'gtm' | 'mparticle';
+	googleAdsConversionRouteReason?: ConversionRouteReason;
 	orderId?: string | (() => string);
 };
 
@@ -246,6 +267,7 @@ function successfulContributionConversion(
 	productKey: ActiveProductKey,
 	googleAdsConversionSource: 'gtm' | 'mparticle' = 'gtm',
 	orderId?: string | (() => string),
+	googleAdsConversionRouteReason?: ConversionRouteReason,
 ): void {
 	const contributionConversionData: ConversionData = {
 		value: amount,
@@ -254,6 +276,9 @@ function successfulContributionConversion(
 		contributionType,
 		productType: productKey,
 		googleAdsConversionSource,
+		...(googleAdsConversionRouteReason
+			? { googleAdsConversionRouteReason }
+			: {}),
 		...(orderId ? { orderId } : {}),
 	};
 

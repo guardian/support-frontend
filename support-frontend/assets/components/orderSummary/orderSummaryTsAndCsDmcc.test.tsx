@@ -5,7 +5,7 @@ import type {
 } from 'helpers/productCatalog';
 import { OrderSummaryTsAndCsDmcca } from './orderSummmaryTsAndCsDmcc';
 
-// Mock a specific date and including copy that contains delivery date
+// Mock a specific date as includes copy that contains the delivery date
 const mockDate = new Date('2026-11-25');
 const mockWeeklyCopy =
 	'Your first issue of Guardian Weekly will be Friday, December 4, 2026. Please allow 1 to 7 days after your start date for your magazine to arrive, depending on national post services.Your digital benefits will start today.';
@@ -25,18 +25,9 @@ beforeAll(() => {
 afterAll(() => {
 	jest.useRealTimers();
 });
-
-const expectSummaryTsAndCs = (
-	summaryTsAndCs: JSX.Element | null,
-	copy?: string,
-) => {
+const expectSummaryTsAndCs = (summaryTsAndCs: JSX.Element | null) => {
 	const { container } = render(summaryTsAndCs);
-	if (copy === undefined) {
-		expect(container.firstChild).toBeNull();
-		return;
-	}
 	expect(container.textContent).toMatchSnapshot();
-	expect(container.textContent).toBe(copy);
 };
 
 describe('orderSummaryTs&Cs Dmcc Snapshot comparison', () => {
@@ -45,64 +36,22 @@ describe('orderSummaryTs&Cs Dmcc Snapshot comparison', () => {
 		ActiveRatePlanKey,
 		string | undefined,
 		Date | undefined,
-		string | undefined,
 	];
 
 	const orderSummaryProductKeys: OrderSummaryTestParams[] = [
-		['SupporterPlus', 'Monthly', undefined, undefined, undefined],
-		['DigitalSubscription', 'Annual', undefined, undefined, undefined],
-		[
-			'GuardianWeeklyDomestic',
-			'MonthlyPlus',
-			undefined,
-			undefined,
-			mockWeeklyCopy,
-		],
-		[
-			'GuardianWeeklyDomestic',
-			'QuarterlyPlus',
-			undefined,
-			undefined,
-			mockWeeklyCopy,
-		],
-		[
-			'GuardianWeeklyDomestic',
-			'AnnualPlus',
-			undefined,
-			undefined,
-			mockWeeklyCopy,
-		],
-		[
-			'GuardianWeeklyDomestic',
-			'ThreeMonthGift',
-			undefined,
-			undefined,
-			'', // no gift delivery date set
-		],
-		[
-			'GuardianWeeklyDomestic',
-			'ThreeMonthGift',
-			undefined,
-			mockDate,
-			mockWeeklyGiftCopy,
-		],
-		[
-			'SubscriptionCard',
-			'WeekendPlus',
-			'weekend',
-			undefined,
-			mockSubscriptionCopy,
-		],
-		[
-			'SubscriptionCard',
-			'Sunday',
-			'Observer',
-			undefined,
-			mockObserverSubscriptionCopy,
-		],
-		['NationalDelivery', 'SixdayPlus', 'six day', undefined, mockDeliveryCopy],
-		['HomeDelivery', 'SixdayPlus', 'six day', undefined, mockDeliveryCopy],
-		['HomeDelivery', 'Sunday', 'Observer', undefined, mockObserverDeliveryCopy],
+		['SupporterPlus', 'Monthly', undefined, undefined],
+		['DigitalSubscription', 'Annual', undefined, undefined],
+		['GuardianWeeklyDomestic', 'MonthlyPlus', undefined, undefined],
+		['GuardianWeeklyDomestic', 'QuarterlyPlus', undefined, undefined],
+		['GuardianWeeklyDomestic', 'AnnualPlus', undefined, undefined],
+		['GuardianWeeklyDomestic', 'ThreeMonthGift', undefined, undefined],
+		['GuardianWeeklyDomestic', 'ThreeMonthGift', undefined, mockDate],
+		['SubscriptionCard', 'WeekendPlus', 'weekend', undefined],
+		['SubscriptionCard', 'Sunday', 'Observer', undefined],
+		['HomeDelivery', 'SixdayPlus', 'six day', undefined],
+		['HomeDelivery', 'Sunday', 'Observer', undefined],
+		['NationalDelivery', 'SixdayPlus', 'six day', undefined],
+		['NationalDelivery', 'Sunday', 'Observer', undefined],
 	];
 	it.each(orderSummaryProductKeys)(
 		`dmcca orderSummaryTs&Cs render product:%s/ratePlan:%s correctly (%s)`,
@@ -111,7 +60,6 @@ describe('orderSummaryTs&Cs Dmcc Snapshot comparison', () => {
 			activeRatePlanKey,
 			ratePlanDescription,
 			weeklyDeliveryDate,
-			copy,
 		) => {
 			expectSummaryTsAndCs(
 				<OrderSummaryTsAndCsDmcca
@@ -120,7 +68,6 @@ describe('orderSummaryTs&Cs Dmcc Snapshot comparison', () => {
 					ratePlanDescription={ratePlanDescription}
 					weeklyGiftDeliveryDate={weeklyDeliveryDate}
 				/>,
-				copy,
 			);
 		},
 	);

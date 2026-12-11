@@ -13,7 +13,6 @@ import { ServiceProvider } from '../services/config';
 import type { SalesforceContactRecord } from '../services/salesforce';
 import { SalesforceService } from '../services/salesforce';
 import { getSalesforceConfig } from '../services/salesforceClient';
-import { user } from '../test/fixtures/salesforce/integrationTests';
 import { stringifyWithCmpConsentRedacted } from '../util/logging';
 import { getIfDefined } from '../util/nullAndUndefined';
 import { replaceDatesWithZuoraFormat } from '../util/zuoraDateReplacer';
@@ -70,7 +69,7 @@ export const createNextState = (
 			return {
 				productSpecificState: {
 					productType: 'SupporterPlus',
-					billingCountry: user.billingAddress.country,
+					billingCountry: state.user.billingAddress.country,
 					product: state.product,
 					productInformation: state.productInformation,
 					paymentMethod: state.paymentMethod,
@@ -162,7 +161,7 @@ export const createNextState = (
 			return {
 				productSpecificState: {
 					productType: 'DigitalSubscription',
-					billingCountry: user.billingAddress.country,
+					billingCountry: state.user.billingAddress.country,
 					product: state.product,
 					productInformation: state.productInformation,
 					paymentMethod: state.paymentMethod,

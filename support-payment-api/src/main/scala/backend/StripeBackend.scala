@@ -75,8 +75,8 @@ class StripeBackend(
 
   def processRefundHook(refundHook: StripeRefundHook): EitherT[Future, BackendError, Unit] = {
     for {
-      _ <- validateRefundHook(refundHook)
-      dbUpdateResult <- flagContributionAsRefunded(refundHook.data.`object`.id)
+      verifiedChargeId <- validateRefundHook(refundHook)
+      dbUpdateResult <- flagContributionAsRefunded(verifiedChargeId)
     } yield dbUpdateResult
   }
 
@@ -367,7 +367,7 @@ class StripeBackend(
         identityIdWithGuestAccountCreationToken => Some(identityIdWithGuestAccountCreationToken),
       )
 
-  private def validateRefundHook(refundHook: StripeRefundHook): EitherT[Future, BackendError, Unit] =
+  private def validateRefundHook(refundHook: StripeRefundHook): EitherT[Future, BackendError, String] =
     stripeService
       .validateRefundHook(refundHook)
       .leftMap(BackendError.fromStripeApiError)

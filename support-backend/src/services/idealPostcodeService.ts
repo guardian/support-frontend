@@ -3,17 +3,21 @@ import type { Address } from '../models/Address';
 
 const BASE_URL = 'https://api.ideal-postcodes.co.uk/v1/postcodes/';
 
+const addressListSchema = z.array(
+	z.object({
+		line_1: z.string(),
+		line_2: z.string(),
+		line_3: z.string(),
+		post_town: z.string(),
+		county: z.string(),
+		postcode: z.string(),
+	}),
+);
+
+// For some invalid postcodes Ideal Postcodes responds with a 200 and an
+// object, rather than a list of addresses, as the result.
 const postcodeResponseSchema = z.object({
-	result: z.array(
-		z.object({
-			line_1: z.string(),
-			line_2: z.string(),
-			line_3: z.string(),
-			post_town: z.string(),
-			county: z.string(),
-			postcode: z.string(),
-		}),
-	),
+	result: z.union([addressListSchema, z.record(z.string(), z.unknown())]),
 });
 
 export type PostcodeResponse = z.infer<typeof postcodeResponseSchema>;
@@ -50,7 +54,18 @@ export class IdealPostcodeService {
 			throw new Error(`Invalid postcode response: ${parsed.error.message}`);
 		}
 
-		return parsed.data.result.map((responseAddress) => ({
+		const { result } = parsed.data;
+
+		if (!Array.isArray(result)) {
+			console.warn(
+				`Ideal Postcodes returned a non-list result for ${postcode}: ${JSON.stringify(
+					result,
+				)}`,
+			);
+			return [];
+		}
+
+		return result.map((responseAddress) => ({
 			lineOne: responseAddress.line_1,
 			lineTwo: responseAddress.line_2,
 			city: responseAddress.post_town,

@@ -23,7 +23,7 @@ export type Purchase = {
 };
 
 export type MParticleSdk = {
-	hasActiveGoogleAdsKit: (purchase: Purchase) => boolean;
+	hasSingleActiveGoogleAdsKit: () => boolean;
 	initialize: (config: MParticleSdkConfig) => Promise<void>;
 	setConsent: (granted: boolean) => void;
 	setOptOut: (isOptingOut: boolean) => void;
@@ -82,15 +82,6 @@ function conversionKey({ productType, ratePlan }: Purchase): string {
 	return `${productType}:${ratePlan}`;
 }
 
-// Match the pinned SDK's hashed conditional forwarding attribute.
-function forwardingHash(attribute: string): string {
-	let hash = 0;
-	for (const character of attribute.toLowerCase().split('')) {
-		hash = (Math.imul(31, hash) + character.charCodeAt(0)) | 0;
-	}
-	return String(hash);
-}
-
 export async function loadMParticleSdk(): Promise<MParticleSdk> {
 	const [sdkModule, kitModule] = await Promise.all([
 		import('@mparticle/web-sdk'),
@@ -125,24 +116,13 @@ export async function loadMParticleSdk(): Promise<MParticleSdk> {
 	// The Google Ads kit registers as module 82 in the pinned Web SDK.
 	const googleAdsModuleId = 82;
 	return {
-		hasActiveGoogleAdsKit: (purchase) => {
+		hasSingleActiveGoogleAdsKit: () => {
 			const kits = sdk
 				._getActiveForwarders()
 				.filter(
 					(kit) => kit.id === googleAdsModuleId && kit.initialized === true,
 				);
-			const key = forwardingHash(conversionKey(purchase));
-			const attribute = forwardingHash('conversionKey');
-			const filters = kits.map((kit) => kit.filteringEventAttributeValue);
-			return (
-				filters.every(
-					(filter) =>
-						filter?.includeOnMatch === true &&
-						filter.eventAttributeName === attribute,
-				) &&
-				filters.filter((filter) => filter?.eventAttributeValue === key)
-					.length === 1
-			);
+			return kits.length === 1;
 		},
 		initialize: ({ apiKey, isDevelopmentMode }) =>
 			new Promise<void>((resolve, reject) => {
