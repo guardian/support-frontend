@@ -28,12 +28,6 @@
         "isTestUser": true,
         "deliveryInstructions": null
       },
-      "product": {
-        "currency": "GBP",
-        "billingPeriod": "Monthly",
-        "fulfilmentOptions": "Domestic",
-        "productType": "GuardianWeekly"
-      },
       "productInformation": {
         "product": "GuardianWeeklyDomestic",
         "ratePlan": "Monthly",
@@ -152,7 +146,6 @@
       "subscriptionNumber": "A-S04444444",
       "firstDeliveryDate": "2025-11-28",
       "similarProductsConsent": true,
-      "productType": "GuardianWeekly",
       "currency": "GBP"
     },
     "analyticsInfo": {

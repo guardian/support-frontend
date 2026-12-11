@@ -21,12 +21,6 @@
       "deliveryInstructions": null
     },
     "giftRecipient": null,
-    "product": {
-      "amount": 12,
-      "currency": "EUR",
-      "billingPeriod": "Monthly",
-      "productType": "SupporterPlus"
-    },
     "productInformation": {
       "product": "SupporterPlus",
       "ratePlan": "Monthly",

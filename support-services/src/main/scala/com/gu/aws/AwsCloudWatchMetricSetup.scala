@@ -2,7 +2,6 @@ package com.gu.aws
 
 import com.gu.aws.AwsCloudWatchMetricPut._
 import com.gu.support.config.{Stage, TouchPointEnvironment}
-import com.gu.support.workers.{PaymentProvider, ProductType}
 
 object AwsCloudWatchMetricSetup {
   def setupWarningRequest(stage: Stage): MetricRequest =
@@ -12,23 +11,6 @@ object AwsCloudWatchMetricSetup {
         MetricDimensionName("Stage") -> MetricDimensionValue(stage.toString),
       ),
     )
-
-  def paymentSuccessRequest(
-      stage: Stage,
-      isTestUser: Boolean,
-      paymentProvider: PaymentProvider,
-      productType: ProductType,
-  ): MetricRequest = {
-    val qualifiedStage = stage.toString + (if (isTestUser) "-TEST" else "")
-    getMetricRequest(
-      MetricName("PaymentSuccess"),
-      Map(
-        MetricDimensionName("PaymentProvider") -> MetricDimensionValue(paymentProvider.name),
-        MetricDimensionName("ProductType") -> MetricDimensionValue(productType.toString),
-        MetricDimensionName("Stage") -> MetricDimensionValue(qualifiedStage),
-      ),
-    )
-  }
 
   def createSetupIntentRequest(stage: Stage, mode: String): MetricRequest =
     getMetricRequest(

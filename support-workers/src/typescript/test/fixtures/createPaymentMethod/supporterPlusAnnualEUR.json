@@ -1,4 +1,4 @@
-  {
+{
   "requestId": "fb597527-2563-f84a-0000-0000000016e5",
   "user": {
     "id": "9999999999999",
@@ -20,12 +20,6 @@
     "deliveryInstructions": null
   },
   "giftRecipient": null,
-  "product": {
-    "amount": 120,
-    "currency": "EUR",
-    "billingPeriod": "Annual",
-    "productType": "SupporterPlus"
-  },
   "currency": "EUR",
   "productInformation": {
     "product": "SupporterPlus",

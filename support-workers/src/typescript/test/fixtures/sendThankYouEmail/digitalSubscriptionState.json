@@ -1,7 +1,6 @@
 {
   "state": {
     "sendThankYouEmailState": {
-      "productType": "DigitalSubscription",
       "user": {
         "id": "200512858",
         "primaryEmailAddress": "support.e2e+9AAdSvcbKHKdIekO8-5yi@thegulocal.com",
@@ -20,11 +19,6 @@
         "telephoneNumber": null,
         "isTestUser": true,
         "deliveryInstructions": null
-      },
-      "product": {
-        "currency": "EUR",
-        "billingPeriod": "Annual",
-        "productType": "DigitalPack"
       },
       "currency": "EUR",
       "productInformation": {

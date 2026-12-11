@@ -1,13 +1,6 @@
 {
   "state": {
     "productSpecificState": {
-      "productType": "Contribution",
-      "product": {
-        "amount": 5,
-        "currency": "USD",
-        "billingPeriod": "Monthly",
-        "productType": "Contribution"
-      },
       "productInformation": {
         "amount": 5,
         "product": "Contribution",
@@ -52,12 +45,6 @@
       "deliveryInstructions": null
     },
     "giftRecipient": null,
-    "product": {
-      "amount": 5,
-      "currency": "USD",
-      "billingPeriod": "Monthly",
-      "productType": "Contribution"
-    },
     "productInformation": {
       "amount": 5,
       "product": "Contribution",
