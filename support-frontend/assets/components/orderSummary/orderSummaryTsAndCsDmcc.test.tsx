@@ -7,7 +7,6 @@ import { OrderSummaryTsAndCsDmcca } from './orderSummmaryTsAndCsDmcc';
 
 // Mock a specific date as includes copy that contains the delivery date
 const mockDate = new Date('2026-11-25');
-
 beforeAll(() => {
 	jest.useFakeTimers().setSystemTime(mockDate);
 });
