@@ -27,14 +27,6 @@
     "deliveryInstructions": null
   },
   "giftRecipient": null,
-  "product": {
-    "currency": "GBP",
-    "billingPeriod": "Monthly",
-    "fulfilmentOptions": "Collection",
-    "productOptions": "Everyday",
-    "deliveryAgent": null,
-    "productType": "Paper"
-  },
   "currency": "GBP",
   "productInformation": {
     "product": "SubscriptionCard",

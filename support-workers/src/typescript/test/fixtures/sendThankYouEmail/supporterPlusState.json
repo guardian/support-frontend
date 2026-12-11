@@ -11,12 +11,6 @@
 				},
 				"isTestUser": false
 			},
-			"product": {
-				"amount": 12,
-				"currency": "GBP",
-				"billingPeriod": "Monthly",
-				"productType": "SupporterPlus"
-			},
 			"productInformation": {
 				"amount": 12,
 				"product": "SupporterPlus",
@@ -118,7 +112,6 @@
 			},
 			"accountNumber": "A01089211",
 			"subscriptionNumber": "A-S05555555",
-			"productType": "SupporterPlus",
 			"currency": "GBP"
 		},
 		"requestId": "c1cd21ae-bd89-4e78-0000-000000000a1f",
