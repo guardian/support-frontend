@@ -38,15 +38,9 @@ const getFirstPaymentDate = (
 	productKey: ActiveProductKey,
 	paperProductOptions?: ActivePaperProductOptions,
 ): Date => {
-	// paper and weekly are in line with first delivery
-	// all digital subscriptions (including GuardianAdLite) start from today
-	if (productKey === 'GuardianAdLite') {
-		return new Date();
-	} else {
-		return (
-			getProductFirstDeliveryDate(productKey, paperProductOptions) ?? new Date()
-		);
-	}
+	return (
+		getProductFirstDeliveryDate(productKey, paperProductOptions) ?? new Date()
+	);
 };
 
 export const getPromotionExpiryDate = (

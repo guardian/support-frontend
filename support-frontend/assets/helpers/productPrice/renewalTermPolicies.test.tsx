@@ -4,6 +4,7 @@ import type {
 	ActiveProductKey,
 	ActiveRatePlanKey,
 } from 'helpers/productCatalog';
+import { adLiteDeliveryDayAdjustment } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
 import { getTestPricesAndPromotion } from './preContractInformationTestData';
 import {
 	getPromotionExpiryDate,
@@ -183,6 +184,12 @@ describe('getRenewalTermPolicyCopy', () => {
 	describe('getPromotionExpiryDate', () => {
 		const startDate = dayjs('2026-12-01');
 		const sixMonths = formatExpiry('2027-06-01');
+		const sixMonthsAdLiteDate = startDate
+			.add(6, 'months')
+			.add(adLiteDeliveryDayAdjustment, 'day');
+		const sixMonthsAdLite = formatExpiry(
+			sixMonthsAdLiteDate.format('YYYY-MM-DD'),
+		);
 		const oneYear = formatExpiry('2027-12-01');
 		const weeklySixMonths = formatExpiry('2027-06-11');
 		const weeklyAnnual = formatExpiry('2027-12-11');
@@ -201,7 +208,7 @@ describe('getRenewalTermPolicyCopy', () => {
 			jest.useRealTimers();
 		});
 		it.each([
-			['GuardianAdLite', 'Monthly', sixMonths],
+			['GuardianAdLite', 'Monthly', sixMonthsAdLite],
 			['SupporterPlus', 'Monthly', sixMonths],
 			['SupporterPlus', 'Annual', oneYear],
 			['DigitalSubscription', 'Monthly', sixMonths],
