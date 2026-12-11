@@ -3,8 +3,8 @@ import { space } from '@guardian/source/foundations';
 import type { CountryGroupId } from '@modules/internationalisation/countryGroup';
 import { StripeDisclaimer } from 'components/stripe/stripeDisclaimer';
 import {
-	contributionsTermsLinks,
 	digitalPlusTermsLink,
+	getContributionTermsLink,
 	guardianAdLiteTermsLink,
 	guardianWeeklyTermsLink,
 	paperTermsLink,
@@ -35,7 +35,7 @@ export function FooterTsAndCs({
 	countryGroupId,
 	ratePlanKey,
 }: FooterTsAndCsProps) {
-	const { isPrintDmcc } = useDmccLayout(productKey, ratePlanKey);
+	const { isDigitalDmcc, isPrintDmcc } = useDmccLayout(productKey, ratePlanKey);
 	const getProductNameSummary = (): string => {
 		switch (productKey) {
 			case 'GuardianAdLite':
@@ -46,6 +46,11 @@ export function FooterTsAndCs({
 	};
 	const getProductTerms = (): JSX.Element => {
 		switch (productKey) {
+			case 'Contribution':
+				return textLink(
+					isDigitalDmcc ? 'Contribution Policy' : 'Terms and Conditions',
+					getContributionTermsLink(countryGroupId, isDigitalDmcc),
+				);
 			case 'GuardianAdLite':
 				return textLink('Terms', guardianAdLiteTermsLink);
 			case 'DigitalSubscription':
@@ -62,7 +67,7 @@ export function FooterTsAndCs({
 			default:
 				return textLink(
 					'Terms and Conditions',
-					contributionsTermsLinks[countryGroupId],
+					getContributionTermsLink(countryGroupId),
 				);
 		}
 	};
