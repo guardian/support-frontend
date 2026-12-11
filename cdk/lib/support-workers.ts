@@ -495,7 +495,7 @@ export class SupportWorkers extends GuStack {
 
 		// Begin Apple Pay alarm
 		const applePayMetricDuration = Duration.minutes(5);
-		const applePayEvaluationPeriods = 96; // The number of 5 minute periods in 8 hours
+		const applePayEvaluationPeriods = 144; // The number of 5 minute periods in 12 hours
 		const applePayAlarmPeriod = Duration.minutes(
 			applePayMetricDuration.toMinutes() * applePayEvaluationPeriods,
 		);
@@ -534,7 +534,7 @@ export class SupportWorkers extends GuStack {
 
 		// Begin Google Pay alarm
 		const googlePayMetricDuration = Duration.minutes(5);
-		const googlePayEvaluationPeriods = 180; // The number of 5 minute periods in 15 hours
+		const googlePayEvaluationPeriods = 240; // The number of 5 minute periods in 20 hours
 		const googlePayAlarmPeriod = Duration.minutes(
 			googlePayMetricDuration.toMinutes() * googlePayEvaluationPeriods,
 		);

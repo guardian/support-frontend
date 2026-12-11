@@ -1410,9 +1410,9 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "AlarmName": "support-workers PROD No successful recurring Apple Pay payments in 8 hours.",
+        "AlarmName": "support-workers PROD No successful recurring Apple Pay payments in 12 hours.",
         "ComparisonOperator": "LessThanOrEqualToThreshold",
-        "EvaluationPeriods": 96,
+        "EvaluationPeriods": 144,
         "Metrics": [
           {
             "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
@@ -1820,9 +1820,9 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "AlarmName": "support-workers PROD No successful recurring Google Pay payments in 15 hours.",
+        "AlarmName": "support-workers PROD No successful recurring Google Pay payments in 20 hours.",
         "ComparisonOperator": "LessThanOrEqualToThreshold",
-        "EvaluationPeriods": 180,
+        "EvaluationPeriods": 240,
         "Metrics": [
           {
             "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
