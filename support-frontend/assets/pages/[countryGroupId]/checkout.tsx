@@ -18,7 +18,7 @@ import type { AppConfig } from 'helpers/globalsAndSwitches/window';
 import { Country } from 'helpers/internationalisation/classes/country';
 import { fromCountryGroupId } from 'helpers/internationalisation/currency';
 import { parseProductAndRatePlanKey } from 'helpers/parseProductAndRatePlanKey';
-import { productCatalog } from 'helpers/productCatalog';
+import { getRatePlanForProductAndRatePlanKey } from 'helpers/productCatalog';
 import { getAppliedPromotion } from 'helpers/productPrice/appliedPromotion';
 import { toRegularBillingPeriod } from 'helpers/productPrice/billingPeriods';
 import { getPromotionDiscountedPrice } from 'helpers/productPrice/promotionPricing';
@@ -76,8 +76,8 @@ export function Checkout({
 	}
 
 	const { productKey, ratePlanKey } = productAndRatePlan;
-	const product = productCatalog[productKey];
-	const ratePlan = product?.ratePlans[ratePlanKey];
+
+	const ratePlan = getRatePlanForProductAndRatePlanKey(productAndRatePlan);
 	if (!ratePlan) {
 		const message = `Product or rate plan not found in catalog. Product: ${productKey}. Rate Plan: ${ratePlanKey} `;
 		logException(message);
