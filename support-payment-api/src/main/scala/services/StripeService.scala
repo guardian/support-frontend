@@ -2,20 +2,42 @@ package services
 
 import cats.data.EitherT
 import cats.implicits._
-import com.stripe.model.{Event, PaymentIntent}
+import com.stripe.model.{Charge, Event, PaymentIntent}
 import com.stripe.net.RequestOptions
 import com.stripe.param.PaymentIntentCreateParams
 import com.stripe.param.PaymentIntentCreateParams.ConfirmationMethod
 import com.typesafe.scalalogging.StrictLogging
 
 import scala.concurrent.Future
+import scala.util.Try
 import conf.{StripeAccountConfig, StripeConfig}
 import model._
 import model.stripe._
 
+object StripeRefundValidation {
+  val RefundEventType = "charge.refunded"
+
+  // The webhook body is untrusted, so the charge to refund is taken from the event retrieved from Stripe.
+  def verifiedChargeId(
+      hook: StripeRefundHook,
+      eventType: String,
+      eventChargeId: Option[String],
+      publicKey: Option[String],
+  ): Either[StripeApiError, String] =
+    if (eventType != RefundEventType)
+      Left(StripeApiError.fromString(s"Unexpected Stripe event type for refund: $eventType", publicKey))
+    else
+      eventChargeId match {
+        case None => Left(StripeApiError.fromString("Stripe refund event does not contain a charge", publicKey))
+        case Some(chargeId) if chargeId != hook.data.`object`.id =>
+          Left(StripeApiError.fromString("Refund webhook charge does not match the Stripe event", publicKey))
+        case Some(chargeId) => Right(chargeId)
+      }
+}
+
 trait StripeService {
 
-  def validateRefundHook(stripeHook: StripeRefundHook): EitherT[Future, StripeApiError, Unit]
+  def validateRefundHook(stripeHook: StripeRefundHook): EitherT[Future, StripeApiError, String]
 
   def createPaymentIntent(
       data: StripePaymentIntentRequest.CreatePaymentIntent,
@@ -37,21 +59,31 @@ class SingleAccountStripeService(config: StripeAccountConfig)(implicit pool: Str
   // since charges in AUD and other currencies (respectively) will be made against different accounts.
   private val requestOptions = RequestOptions.builder().setApiKey(config.secretKey).build()
 
-  def validateRefundHook(stripeHook: StripeRefundHook): EitherT[Future, StripeApiError, Unit] = {
+  def validateRefundHook(stripeHook: StripeRefundHook): EitherT[Future, StripeApiError, String] = {
     Future(Event.retrieve(stripeHook.id, requestOptions)).attemptT
-      .bimap(
-        err => {
-          logger.error(
-            s"Refund webhook event is not valid. Stripe sent $stripeHook. " +
-              s"Attempting to retrieve a matching event gave: ",
-            err,
-          )
-          StripeApiError.fromThrowable(err, Some(config.publicKey))
-        },
-        event => {
-          logger.info("Refund webhook event is valid")
-        },
-      )
+      .leftMap { err =>
+        logger.error(
+          s"Refund webhook event is not valid. Stripe sent $stripeHook. " +
+            s"Attempting to retrieve a matching event gave: ",
+          err,
+        )
+        StripeApiError.fromThrowable(err, Some(config.publicKey))
+      }
+      .subflatMap { event =>
+        val eventChargeId = Try(event.getDataObjectDeserializer.deserializeUnsafe()).toOption.collect {
+          case charge: Charge => charge.getId
+        }
+        StripeRefundValidation
+          .verifiedChargeId(stripeHook, event.getType, eventChargeId, Some(config.publicKey))
+          .leftMap { error =>
+            logger.error(s"Refund webhook does not match the Stripe event ${stripeHook.id}: ${error.message}")
+            error
+          }
+          .map { chargeId =>
+            logger.info("Refund webhook event is valid")
+            chargeId
+          }
+      }
   }
 
   def createPaymentIntent(
@@ -168,7 +200,7 @@ class CountryBasedStripeService(
   private def getAccountForPublicKey(publicKey: StripePublicKey): StripeService =
     Seq(au, us).find(_.iAmForThisPublicKey(publicKey)) getOrElse default
 
-  private def validateRefundHookForUSD(stripeHook: StripeRefundHook): EitherT[Future, StripeApiError, Unit] =
+  private def validateRefundHookForUSD(stripeHook: StripeRefundHook): EitherT[Future, StripeApiError, String] =
     us.validateRefundHook(stripeHook) orElse default.validateRefundHook(stripeHook)
 
   override def createPaymentIntent(
@@ -187,7 +219,7 @@ class CountryBasedStripeService(
   ): EitherT[Future, StripeApiError, PaymentIntent] =
     getAccountForPublicKey(publicKey).getPaymentIntent(paymentIntentId, publicKey)
 
-  override def validateRefundHook(stripeHook: StripeRefundHook): EitherT[Future, StripeApiError, Unit] = {
+  override def validateRefundHook(stripeHook: StripeRefundHook): EitherT[Future, StripeApiError, String] = {
     val stripeCurrency = stripeHook.data.`object`.currency.toUpperCase
     Currency.withNameOption(stripeCurrency) match {
       case Some(Currency.AUD) => au.validateRefundHook(stripeHook)
