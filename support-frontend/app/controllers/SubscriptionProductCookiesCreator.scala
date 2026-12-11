@@ -1,12 +1,13 @@
 package controllers
 
-import com.gu.support.workers.ProductType
+import com.gu.support.workers.ProductKey
 import config.Configuration.GuardianDomain
 import org.joda.time.DateTime
 import play.api.mvc.Cookie
-import com.gu.support.workers._
 
 case class SubscriptionProductCookiesCreator(domain: GuardianDomain) {
+  import ProductKey._
+
   private val oneDayInSeconds = 60 * 60 * 24;
   private val benefitsCookieLengthInDays = 30
   private val benefitsExpiryCookieLengthInDays = 1
@@ -38,17 +39,18 @@ case class SubscriptionProductCookiesCreator(domain: GuardianDomain) {
       maxAgeInDays = benefitsExpiryCookieLengthInDays,
     )
 
-  def createCookiesForProduct(product: ProductType, now: DateTime): List[Cookie] = {
+  def createCookiesForProduct(product: ProductKey, now: DateTime): List[Cookie] = {
     // Setting the user benefits cookies used by frontend. See:
     // https://github.com/guardian/dotcom-rendering/blob/3c4700cae532993ace6f40c3b59c337f3efe2247/dotcom-rendering/src/client/userFeatures/user-features.ts
 
     val productCookies: List[Cookie] = product match {
-      case _: SupporterPlus | _: TierThree | _: DigitalPack | _: Paper | _: GuardianWeekly | _: Patron =>
+      case SupporterPlus | TierThree | DigitalSubscription | HomeDeliveryNewspaper | NationalDeliveryNewspaper |
+          SubscriptionCard | GuardianWeeklyDomestic | GuardianWeeklyRestOfWorld | GuardianPatron =>
         List(adFreeCookie(now), allowRejectAllCookie(now), hideSupportMessagingCookie(now))
 
-      case _: Contribution => List(hideSupportMessagingCookie(now))
+      case Contribution => List(hideSupportMessagingCookie(now))
 
-      case _: GuardianAdLite => List(allowRejectAllCookie(now))
+      case GuardianAdLite => List(allowRejectAllCookie(now))
     }
 
     userBenefitsExpiryCookie(now) :: productCookies

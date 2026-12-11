@@ -46,8 +46,8 @@ case class CreateSupportWorkersRequest(
     billingAddress: Address,
     deliveryAddress: Option[Address],
     giftRecipient: Option[GiftRecipientRequest],
-    product: ProductType,
-    productInformation: Option[ProductInformation],
+    productInformation: ProductInformation,
+    currency: Currency,
     firstDeliveryDate: Option[LocalDate],
     paymentFields: PaymentFields,
     appliedPromotion: Option[AppliedPromotion],
@@ -62,7 +62,6 @@ case class CreateSupportWorkersRequest(
     debugInfo: Option[String],
     similarProductsConsent: Option[Boolean],
     cmpConsentSnapshot: Option[CmpConsentSnapshot] = None,
-    currency: Option[Currency] = None,
 )
 
 object SupportWorkersClient {
@@ -117,9 +116,9 @@ class SupportWorkersClient(
     )
   }
 
-  private def getGiftRecipient(giftRecipient: GiftRecipientRequest, product: ProductType) =
-    product match {
-      case _: GuardianWeekly =>
+  private def getGiftRecipient(giftRecipient: GiftRecipientRequest, product: ProductInformation) =
+    product.productKey match {
+      case Some(ProductKey.GuardianWeeklyDomestic | ProductKey.GuardianWeeklyRestOfWorld) =>
         Right(
           GiftRecipient(
             giftRecipient.title,
@@ -129,7 +128,7 @@ class SupportWorkersClient(
           ),
         )
       case _ =>
-        Left(s"gifting is not supported for $product")
+        Left(s"gifting is not supported for ${product.product}")
     }
 
   def createSubscription(
@@ -139,19 +138,14 @@ class SupportWorkersClient(
   ): EitherT[Future, String, StatusResponse] = {
     for {
       giftRecipient <- EitherT.fromEither[Future](
-        request.body.giftRecipient.map(getGiftRecipient(_, request.body.product)).sequence,
-      )
-      productInformation <- EitherT.fromOption[Future](
-        request.body.productInformation,
-        "productInformation is required",
+        request.body.giftRecipient.map(getGiftRecipient(_, request.body.productInformation)).sequence,
       )
       createPaymentMethodState = CreatePaymentMethodState(
         requestId = requestId,
         user = user,
         giftRecipient = giftRecipient,
-        // Fall back to the legacy product's currency for clients that don't send it yet
-        currency = request.body.currency.getOrElse(request.body.product.currency),
-        productInformation = productInformation,
+        currency = request.body.currency,
+        productInformation = request.body.productInformation,
         analyticsInfo = AnalyticsInfo(
           giftRecipient.isDefined,
           PaymentProvider.fromPaymentFields(request.body.paymentFields),

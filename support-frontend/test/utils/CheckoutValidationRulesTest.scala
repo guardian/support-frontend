@@ -26,7 +26,7 @@ import org.scalatest.flatspec.{AnyFlatSpec, AsyncFlatSpec}
 import org.scalatest.matchers.should.Matchers
 import services.stepfunctions.CreateSupportWorkersRequest
 import utils.CheckoutValidationRules.{Invalid, Valid}
-import utils.TestData.{monthlyDirectUSDProduct, validSupporterPlusRequest}
+import utils.TestData.validSupporterPlusRequest
 
 import scala.concurrent.Future
 
@@ -34,7 +34,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
 
   it should "return Invalid if a user tries to pay with direct debit but the Direct debit switch in RRCP is off" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = Contribution(0, GBP, Monthly),
+      currency = GBP,
       paymentFields = DirectDebitPaymentFields("Testuser", "", "", ""),
       switches = TestData.buildSwitches(
         RecurringPaymentMethodSwitches(
@@ -51,7 +51,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
 
   it should "return Invalid if a user tries to pay with Apple Pay in GBP but the Express Checkout UK switch in RRCP is off" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = Contribution(0, GBP, Monthly),
+      currency = GBP,
       paymentFields = StripePaymentFields(
         paymentMethod = PaymentMethodId("testId").get,
         stripePaymentType = Some(StripePaymentType.StripeApplePay),
@@ -72,7 +72,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
 
   it should "return Invalid if a user tries to pay with PayPal but the Pay Pal switch in RRCP is off" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = Contribution(0, GBP, Monthly),
+      currency = GBP,
       paymentFields = PayPalCompletePaymentsPaymentFields("", ""),
       switches = TestData.buildSwitches(
         RecurringPaymentMethodSwitches(
@@ -88,7 +88,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
   }
   it should "return Invalid if a user tries to pay with Stripe but the switch in RRCP is off" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = Contribution(0, GBP, Monthly),
+      currency = GBP,
       paymentFields = StripePaymentFields(
         PaymentMethodId("testStripeToken").get,
         stripePaymentType = None,
@@ -108,7 +108,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
   }
   it should "return Invalid if a user tries to pay with Stripe Payment Request Button in GBP but the Express Checkout UK switch in RRCP is off" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = Contribution(0, GBP, Monthly),
+      currency = GBP,
       paymentFields = StripePaymentFields(
         paymentMethod = PaymentMethodId("testId").get,
         stripePaymentType = Some(StripePaymentType.StripePaymentRequestButton),
@@ -128,7 +128,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
   }
   it should "return Invalid if a user tries to pay with Stripe Checkout but the switch in RRCP is off" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = Contribution(0, GBP, Monthly),
+      currency = GBP,
       paymentFields = StripePaymentFields(
         paymentMethod = PaymentMethodId("testId").get,
         stripePaymentType = Some(StripePaymentType.StripeCheckout),
@@ -148,7 +148,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
   }
   it should "return Invalid if a user tries to pay with Pay Pal but the Pay Pal switch in RRCP is off " in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = DigitalPack(GBP, Monthly),
+      currency = GBP,
       paymentFields = PayPalCompletePaymentsPaymentFields("", ""),
       switches = TestData.buildSwitches(
         RecurringPaymentMethodSwitches(
@@ -164,10 +164,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
   }
   it should "return Invalid if a user tries to pay with Direct Debit but the Direct Debit switch in RRCP is off" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = DigitalPack(
-        GBP,
-        Monthly,
-      ),
+      currency = GBP,
       paymentFields = DirectDebitPaymentFields("", "", "", ""),
       switches = TestData.buildSwitches(
         RecurringPaymentMethodSwitches(
@@ -184,10 +181,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
 
   it should "return Invalid if a user tries to pay with Credit card(Stripe) but the switch in RRCP is off" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = DigitalPack(
-        GBP,
-        Monthly,
-      ),
+      currency = GBP,
       paymentFields = StripePaymentFields(
         paymentMethod = PaymentMethodId("testId").get,
         stripePaymentType = Some(StripePaymentType.StripeCheckout),
@@ -209,7 +203,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
   // Below are the test case for 'ON' state of  payment switches
   it should "return Valid if a user tries to pay with direct debit while the Direct debit switch in RRCP is on" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = Contribution(0, GBP, Monthly),
+      currency = GBP,
       paymentFields = DirectDebitPaymentFields("Testuser", "", "", ""),
       switches = TestData.buildSwitches(
         RecurringPaymentMethodSwitches(
@@ -226,7 +220,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
 
   it should "return Valid if a user tries to pay with Apple Pay in GBP while the Apple Pay UK switch in RRCP is on" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = Contribution(0, GBP, Monthly),
+      currency = GBP,
       paymentFields = StripePaymentFields(
         paymentMethod = PaymentMethodId("testId").get,
         stripePaymentType = Some(StripePaymentType.StripeApplePay),
@@ -248,7 +242,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
   it should "use the regular Express Checkout switch, not the UK one, if a user tries to pay with Apple Pay in USD" in {
     def check(regularSwitch: SwitchState, ukSwitch: SwitchState) =
       CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-        product = Contribution(0, Currency.USD, Monthly),
+        currency = Currency.USD,
         paymentFields = StripePaymentFields(
           paymentMethod = PaymentMethodId("testId").get,
           stripePaymentType = Some(StripePaymentType.StripeApplePay),
@@ -271,7 +265,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
 
   it should "return Valid if a user tries to pay with PayPal while the Pay Pal switch in RRCP is on" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = Contribution(0, GBP, Monthly),
+      currency = GBP,
       paymentFields = PayPalCompletePaymentsPaymentFields("", ""),
       switches = TestData.buildSwitches(
         RecurringPaymentMethodSwitches(
@@ -287,7 +281,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
   }
   it should "return Valid if a user tries to pay with Stripe while the switch in RRCP is on" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = Contribution(0, GBP, Monthly),
+      currency = GBP,
       paymentFields = StripePaymentFields(
         PaymentMethodId("testStripeToken").get,
         stripePaymentType = Some(StripeCheckout),
@@ -307,7 +301,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
   }
   it should "return Valid if a user tries to pay with Stripe Payment Request Button in GBP while the Express Checkout UK switch in RRCP is on" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = Contribution(0, GBP, Monthly),
+      currency = GBP,
       paymentFields = StripePaymentFields(
         paymentMethod = PaymentMethodId("testId").get,
         stripePaymentType = Some(StripePaymentType.StripePaymentRequestButton),
@@ -327,7 +321,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
   }
   it should "return Valid if a user tries to pay with Stripe Checkout while the switch in RRCP is on" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = Contribution(0, GBP, Monthly),
+      currency = GBP,
       paymentFields = StripePaymentFields(
         paymentMethod = PaymentMethodId("testId").get,
         stripePaymentType = Some(StripePaymentType.StripeCheckout),
@@ -347,7 +341,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
   }
   it should "return Valid if a user tries to pay with Pay Pal while the Pay Pal switch in RRCP is on" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = SupporterPlus(0, GBP, Monthly),
+      currency = GBP,
       paymentFields = PayPalCompletePaymentsPaymentFields("", ""),
       switches = TestData.buildSwitches(
         RecurringPaymentMethodSwitches(
@@ -363,10 +357,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
   }
   it should "return Valid if a user tries to pay with Direct Debit while the Direct Debit switch in RRCP is on" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = DigitalPack(
-        GBP,
-        Monthly,
-      ),
+      currency = GBP,
       paymentFields = DirectDebitPaymentFields("", "", "", ""),
       switches = TestData.buildSwitches(
         RecurringPaymentMethodSwitches(
@@ -383,10 +374,7 @@ class PaymentSwitchValidationTest extends AnyFlatSpec with Matchers {
 
   it should "return Valid if a user tries to pay with Credit card(Stripe) but while the switch in RRCP is on" in {
     CheckoutValidationRules.checkRecurringPaymentMethodEnabled(
-      product = DigitalPack(
-        GBP,
-        Monthly,
-      ),
+      currency = GBP,
       paymentFields = StripePaymentFields(
         paymentMethod = PaymentMethodId("testId").get,
         stripePaymentType = Some(StripePaymentType.StripeCheckout),
@@ -410,11 +398,9 @@ class SimpleCheckoutFormValidationTest extends AnyFlatSpec with Matchers {
 
   import TestData.validDigitalPackRequest
 
-  "CheckoutValidationRules.validate" should "fail when the top-level currency differs from the product currency" in {
+  "CheckoutValidationRules.validate" should "fail for an unsupported product" in {
     val request = validDigitalPackRequest.copy(
-      billingAddress = validDigitalPackRequest.billingAddress.copy(country = Country.UK, state = None),
-      product = DigitalPack(Currency.GBP, Annual),
-      currency = Some(Currency.USD),
+      productInformation = TestData.productInformation("GuardianMembership", "Monthly"),
     )
     CheckoutValidationRules.validate(request) shouldBe an[Invalid]
   }
@@ -467,7 +453,8 @@ class PaidProductValidationTest extends AnyFlatSpec with Matchers {
   "PaidProductValidation.passes" should " fail if the country is United States and there is no state" in {
     val requestMissingState = validDigitalPackRequest.copy(
       billingAddress = validDigitalPackRequest.billingAddress.copy(country = Country.US, state = None),
-      product = SupporterPlus(50, Currency.USD, Annual),
+      productInformation = TestData.productInformation("SupporterPlus", "Annual"),
+      currency = Currency.USD,
     )
     PaidProductValidation.passes(requestMissingState) shouldBe an[Invalid]
   }
@@ -475,7 +462,8 @@ class PaidProductValidationTest extends AnyFlatSpec with Matchers {
   it should " fail if the country is United States and there is no state for Contribution product" in {
     val requestMissingState = validDigitalPackRequest.copy(
       billingAddress = validDigitalPackRequest.billingAddress.copy(country = Country.US, state = None),
-      product = SupporterPlus(5, Currency.USD, Annual),
+      productInformation = TestData.productInformation("SupporterPlus", "Annual"),
+      currency = Currency.USD,
     )
     PaidProductValidation.passes(requestMissingState) shouldBe an[Invalid]
   }
@@ -483,7 +471,8 @@ class PaidProductValidationTest extends AnyFlatSpec with Matchers {
   it should " fail if the country is United States and there is empty string in state for Contribution product" in {
     val requestMissingState = validDigitalPackRequest.copy(
       billingAddress = validDigitalPackRequest.billingAddress.copy(country = Country.US, state = Some("")),
-      product = SupporterPlus(5, Currency.USD, Annual),
+      productInformation = TestData.productInformation("SupporterPlus", "Annual"),
+      currency = Currency.USD,
     )
     PaidProductValidation.passes(requestMissingState) shouldBe an[Invalid]
   }
@@ -491,7 +480,8 @@ class PaidProductValidationTest extends AnyFlatSpec with Matchers {
   it should "succeed if the country is UK and there is no state" in {
     val requestSupporterPlus = validDigitalPackRequest.copy(
       billingAddress = validDigitalPackRequest.billingAddress.copy(country = Country.UK, state = None),
-      product = SupporterPlus(50, Currency.GBP, Annual),
+      productInformation = TestData.productInformation("SupporterPlus", "Annual"),
+      currency = Currency.GBP,
     )
     PaidProductValidation.passes(requestSupporterPlus) shouldBe Valid
   }
@@ -499,7 +489,8 @@ class PaidProductValidationTest extends AnyFlatSpec with Matchers {
   it should "fail if the billing postcode field contains an email address" in {
     val requestEmailInBillingPostcodeField = validSupporterPlusRequest.copy(
       billingAddress = validSupporterPlusRequest.billingAddress.copy(postCode = Some("test@example.com")),
-      product = SupporterPlus(5, Currency.USD, Annual),
+      productInformation = TestData.productInformation("SupporterPlus", "Annual"),
+      currency = Currency.USD,
     )
     PaidProductValidation.passes(requestEmailInBillingPostcodeField) shouldBe an[Invalid]
   }
@@ -512,63 +503,65 @@ class DigitalPackValidationTest extends AnyFlatSpec with Matchers {
     val requestMissingState = validDigitalPackRequest.copy(
       billingAddress = validDigitalPackRequest.billingAddress.copy(country = Country.US, state = None),
     )
-    DigitalPackValidation.passes(requestMissingState, monthlyDirectUSDProduct) shouldBe an[Invalid]
+    DigitalPackValidation.passes(requestMissingState) shouldBe an[Invalid]
   }
 
   it should "also fail if the country is Canada and there is no state selected" in {
     val requestMissingState = validDigitalPackRequest.copy(
       billingAddress = validDigitalPackRequest.billingAddress.copy(country = Country.Canada, state = None),
     )
-    DigitalPackValidation.passes(requestMissingState, monthlyDirectUSDProduct) shouldBe an[Invalid]
+    DigitalPackValidation.passes(requestMissingState) shouldBe an[Invalid]
   }
 
   it should "also fail if the country is Australia and there is no state selected" in {
     val requestMissingState = validDigitalPackRequest.copy(
       billingAddress = validDigitalPackRequest.billingAddress.copy(country = Country.Australia, state = None),
-      product = DigitalPack(Currency.AUD, Monthly),
+      productInformation = TestData.productInformation("DigitalSubscription", "Monthly"),
+      currency = Currency.AUD,
     )
-    DigitalPackValidation.passes(requestMissingState, monthlyDirectUSDProduct) shouldBe an[Invalid]
+    DigitalPackValidation.passes(requestMissingState) shouldBe an[Invalid]
   }
 
   // Tests removed to facilitate purchase of digi subs via the S+ checkout for migrating Kindle customers
   // it should "also fail if the country is Australia and there is no postcode" in {
   //   val requestMissingPostcode = validDigitalPackRequest.copy(
   //     billingAddress = validDigitalPackRequest.billingAddress.copy(country = Country.Australia, postCode = None),
-  //     product = DigitalPack(Currency.AUD, Monthly),
+  //     productInformation = TestData.productInformation("DigitalSubscription", "Monthly"), currency = Currency.AUD,
   //   )
-  //   DigitalPackValidation.passes(requestMissingPostcode, monthlyDirectUSDProduct) shouldBe an[Invalid]
+  //   DigitalPackValidation.passes(requestMissingPostcode) shouldBe an[Invalid]
   // }
 
   // it should "also fail if the country is United Kingdom and there is no postcode" in {
   //   val requestMissingPostcode = validDigitalPackRequest.copy(
   //     billingAddress = validDigitalPackRequest.billingAddress.copy(country = Country.UK, postCode = None),
-  //     product = DigitalPack(Currency.GBP, Monthly),
+  //     productInformation = TestData.productInformation("DigitalSubscription", "Monthly"), currency = Currency.GBP,
   //   )
-  //   DigitalPackValidation.passes(requestMissingPostcode, monthlyDirectUSDProduct) shouldBe an[Invalid]
+  //   DigitalPackValidation.passes(requestMissingPostcode) shouldBe an[Invalid]
   // }
 
   // it should "also fail if the country is United States and there is no postcode" in {
   //   val requestMissingPostcode = validDigitalPackRequest.copy(
   //     billingAddress = validDigitalPackRequest.billingAddress.copy(postCode = None),
-  //     product = DigitalPack(Currency.USD, Monthly),
+  //     productInformation = TestData.productInformation("DigitalSubscription", "Monthly"), currency = Currency.USD,
   //   )
-  //   DigitalPackValidation.passes(requestMissingPostcode, monthlyDirectUSDProduct) shouldBe an[Invalid]
+  //   DigitalPackValidation.passes(requestMissingPostcode) shouldBe an[Invalid]
   // }
 
   // it should "also fail if the country is Canada and there is no postcode" in {
   //   val requestMissingPostcode = validDigitalPackRequest.copy(
   //     billingAddress = validDigitalPackRequest.billingAddress.copy(country = Country.Canada, postCode = None),
-  //     product = DigitalPack(Currency.CAD, Monthly),
+  //     productInformation = TestData.productInformation("DigitalSubscription", "Monthly"), currency = Currency.CAD,
   //   )
-  //   DigitalPackValidation.passes(requestMissingPostcode, monthlyDirectUSDProduct) shouldBe an[Invalid]
+  //   DigitalPackValidation.passes(requestMissingPostcode) shouldBe an[Invalid]
   // }
 
   it should "also allow a missing postcode in other countries" in {
     val requestMissingPostcode = validDigitalPackRequest.copy(
       billingAddress = validDigitalPackRequest.billingAddress.copy(country = Country.Ireland, postCode = None),
-      product = DigitalPack(Currency.EUR, Monthly),
+      productInformation = TestData.productInformation("DigitalSubscription", "Monthly"),
+      currency = Currency.EUR,
     )
-    DigitalPackValidation.passes(requestMissingPostcode, monthlyDirectUSDProduct) shouldBe Valid
+    DigitalPackValidation.passes(requestMissingPostcode) shouldBe Valid
   }
 
   it should "fail if the source payment field received is an empty string" in {
@@ -579,17 +572,19 @@ class DigitalPackValidationTest extends AnyFlatSpec with Matchers {
   it should "succeed for a standard country and currency combination" in {
     val requestMissingState = validDigitalPackRequest.copy(
       billingAddress = validDigitalPackRequest.billingAddress.copy(country = Country.UK, state = None),
-      product = DigitalPack(Currency.GBP, Annual),
+      productInformation = TestData.productInformation("DigitalSubscription", "Annual"),
+      currency = Currency.GBP,
     )
-    DigitalPackValidation.passes(requestMissingState, monthlyDirectUSDProduct) shouldBe Valid
+    DigitalPackValidation.passes(requestMissingState) shouldBe Valid
   }
 
   it should "fail if the country and currency combination is unsupported" in {
     val requestMissingState = validDigitalPackRequest.copy(
       billingAddress = validDigitalPackRequest.billingAddress.copy(country = Country.US, state = Some("VA")),
-      product = DigitalPack(Currency.GBP, Annual),
+      productInformation = TestData.productInformation("DigitalSubscription", "Annual"),
+      currency = Currency.GBP,
     )
-    DigitalPackValidation.passes(requestMissingState, monthlyDirectUSDProduct) shouldBe an[Invalid]
+    DigitalPackValidation.passes(requestMissingState) shouldBe an[Invalid]
   }
 
   // it should "fail when missing an address line or a city for billing address" in {
@@ -602,16 +597,16 @@ class DigitalPackValidationTest extends AnyFlatSpec with Matchers {
   //     country = Country.UK,
   //   )
   //   val requestMissingAddressLineAndCity = validDigitalPackRequest.copy(billingAddress = badBillingAddress)
-  //   DigitalPackValidation.passes(requestMissingAddressLineAndCity, monthlyDirectUSDProduct) shouldBe an[Invalid]
+  //   DigitalPackValidation.passes(requestMissingAddressLineAndCity) shouldBe an[Invalid]
   // }
 
   // it should "fail if there are more than 20 characters in Billing Address postCode" in {
   //   val requestDigiSubPostCode = validDigitalPackRequest.copy(
   //     billingAddress = validDigitalPackRequest.billingAddress
   //       .copy(country = Country.UK, postCode = Some("Testcase11111111111111111111")),
-  //     product = DigitalPack(Currency.GBP, Annual),
+  //     productInformation = TestData.productInformation("DigitalSubscription", "Annual"), currency = Currency.GBP,
   //   )
-  //   DigitalPackValidation.passes(requestDigiSubPostCode, monthlyDirectUSDProduct) shouldBe an[Invalid]
+  //   DigitalPackValidation.passes(requestDigiSubPostCode) shouldBe an[Invalid]
   // }
 
 }
@@ -643,7 +638,7 @@ class PaperValidationTest extends AsyncFlatSpec with Matchers {
 
   it should "fail if the currency is USD" in {
     val requestDeliveredToUs =
-      validPaperRequest.copy(product = Paper(Currency.USD, Monthly, HomeDelivery, Everyday, None))
+      validPaperRequest.copy(currency = Currency.USD)
     PaperValidation.passes(requestDeliveredToUs, Collection) shouldBe an[Invalid]
   }
 
@@ -762,7 +757,7 @@ class GuardianWeeklyValidationTest extends AnyFlatSpec with Matchers {
 
   it should "succeed if the currency is USD" in {
     val requestDeliveredToUs =
-      validWeeklyRequest.copy(product = GuardianWeekly(Currency.USD, Monthly, HomeDelivery))
+      validWeeklyRequest.copy(currency = Currency.USD)
     GuardianWeeklyValidation.passes(requestDeliveredToUs) shouldBe Valid
   }
 
@@ -816,6 +811,9 @@ class GuardianWeeklyValidationTest extends AnyFlatSpec with Matchers {
 }
 
 object TestData {
+  def productInformation(product: String, ratePlan: String) =
+    ProductInformation(product, ratePlan, None, None, None, None, None)
+
   def buildSwitches(
       recurringPaymentMethodSwitches: RecurringPaymentMethodSwitches = RecurringPaymentMethodSwitches(
         stripe = Some(On),
@@ -848,7 +846,6 @@ object TestData {
     RecaptchaSwitches(Some(On), Some(On)),
   )
 
-  val monthlyDirectUSDProduct = DigitalPack(Currency.USD, Monthly)
   private val stripePaymentFields: StripePaymentFields = StripePaymentFields(
     paymentMethod = PaymentMethodId("test_token").get,
     stripePaymentType = Some(StripePaymentType.StripeCheckout),
@@ -858,8 +855,8 @@ object TestData {
     title = None,
     firstName = "grace",
     lastName = "hopper",
-    product = monthlyDirectUSDProduct,
-    productInformation = None,
+    productInformation = productInformation("DigitalSubscription", "Monthly"),
+    currency = Currency.USD,
     firstDeliveryDate = None,
     paymentFields = stripePaymentFields,
     ophanIds = OphanIds(None, None),
@@ -886,7 +883,7 @@ object TestData {
     similarProductsConsent = None,
   )
   val validSupporterPlusRequest = validDigitalPackRequest.copy(
-    product = SupporterPlus(50, Currency.USD, Monthly),
+    productInformation = productInformation("SupporterPlus", "Monthly"),
   )
 
   val someDateNextMonth = new LocalDate().plusMonths(1)
@@ -902,8 +899,8 @@ object TestData {
     title = None,
     firstName = "grace",
     lastName = "hopper",
-    product = Paper(Currency.GBP, Monthly, HomeDelivery, Everyday, Some(AgentId(134789))),
-    productInformation = None,
+    productInformation = productInformation("HomeDelivery", "Everyday"),
+    currency = Currency.GBP,
     firstDeliveryDate = Some(someDateNextMonth),
     paymentFields = stripePaymentFields,
     ophanIds = OphanIds(None, None),
@@ -927,8 +924,8 @@ object TestData {
     title = None,
     firstName = "grace",
     lastName = "hopper",
-    product = GuardianWeekly(Currency.GBP, Monthly, Domestic),
-    productInformation = None,
+    productInformation = productInformation("GuardianWeeklyDomestic", "Monthly"),
+    currency = Currency.GBP,
     firstDeliveryDate = Some(someDateNextMonth),
     paymentFields = stripePaymentFields,
     ophanIds = OphanIds(None, None),

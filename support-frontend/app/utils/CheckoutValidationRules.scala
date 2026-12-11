@@ -68,38 +68,43 @@ object CheckoutValidationRules {
       }
   }
   def checkRecurringPaymentMethodEnabled(
-      product: ProductType,
+      currency: Currency,
       paymentFields: PaymentFields,
       switches: Switches,
   ) = checkContributionPaymentMethodEnabled(
     switches.recurringPaymentMethods,
     paymentFields,
-    product.currency,
+    currency,
   )
 
   def validate(createSupportWorkersRequest: CreateSupportWorkersRequest): Result =
-    (currenciesAgree(createSupportWorkersRequest) and (createSupportWorkersRequest.product match {
-      case _: SupporterPlus => PaidProductValidation.passes(createSupportWorkersRequest)
-      case d: DigitalPack => DigitalPackValidation.passes(createSupportWorkersRequest, d)
-      case p: Paper => PaperValidation.passes(createSupportWorkersRequest, p.fulfilmentOptions)
-      case _: GuardianWeekly => GuardianWeeklyValidation.passes(createSupportWorkersRequest)
-      case _: TierThree =>
+    (createSupportWorkersRequest.productInformation.productKey match {
+      case Some(ProductKey.SupporterPlus) => PaidProductValidation.passes(createSupportWorkersRequest)
+      case Some(ProductKey.DigitalSubscription) => DigitalPackValidation.passes(createSupportWorkersRequest)
+      case Some(
+            paper @ (ProductKey.HomeDeliveryNewspaper | ProductKey.NationalDeliveryNewspaper |
+            ProductKey.SubscriptionCard),
+          ) =>
+        PaperValidation.passes(
+          createSupportWorkersRequest,
+          ProductKey.paperFulfilmentOptions(paper).getOrElse(NoFulfilmentOptions),
+        )
+      case Some(ProductKey.GuardianWeeklyDomestic | ProductKey.GuardianWeeklyRestOfWorld) =>
+        GuardianWeeklyValidation.passes(createSupportWorkersRequest)
+      case Some(ProductKey.TierThree) =>
         GuardianWeeklyValidation.passes(
           createSupportWorkersRequest,
         ) // Tier three has the same fields as Guardian Weekly
-      case _: Contribution => PaidProductValidation.passes(createSupportWorkersRequest)
-      case _: GuardianAdLite => PaidProductValidation.passes(createSupportWorkersRequest)
-      case _: Patron => PaidProductValidation.passes(createSupportWorkersRequest)
-    })) match {
+      case Some(ProductKey.Contribution) => PaidProductValidation.passes(createSupportWorkersRequest)
+      case Some(ProductKey.GuardianAdLite) => PaidProductValidation.passes(createSupportWorkersRequest)
+      case Some(ProductKey.GuardianPatron) => PaidProductValidation.passes(createSupportWorkersRequest)
+      case None => Invalid(s"unsupported product ${createSupportWorkersRequest.productInformation.product}")
+    }) match {
       case Invalid(message) if PreservableErrorMessages.isMessagePreservable(message) => Invalid(message)
       case Invalid(message) =>
         Invalid(s"validation of the request body failed with $message - body was $createSupportWorkersRequest")
       case Valid => Valid
     }
-
-  // Billing uses the top-level currency while the rest of validation uses the legacy product's
-  private def currenciesAgree(request: CreateSupportWorkersRequest): Result =
-    request.currency.forall(_ == request.product.currency) otherwise "currency does not match product currency"
 
   implicit class WithMessage(isSuccess: Boolean) {
     def otherwise(message: String): Result =
@@ -280,10 +285,9 @@ object DigitalPackValidation {
 
   import AddressAndCurrencyValidationRules._
 
-  def passes(createSupportWorkersRequest: CreateSupportWorkersRequest, digitalPack: DigitalPack): Result = {
+  def passes(createSupportWorkersRequest: CreateSupportWorkersRequest): Result = {
     import createSupportWorkersRequest._
     import createSupportWorkersRequest.billingAddress._
-    import createSupportWorkersRequest.product._
 
     def isValidPaidSub(paymentFields: PaymentFields) =
       SimpleCheckoutFormValidation.passes(createSupportWorkersRequest) and
@@ -292,7 +296,7 @@ object DigitalPackValidation {
         // hasAddressLine1AndCity(billingAddress) and
         // hasPostcodeIfRequired(country, postCode) and
         // hasValidPostcodeLength(postCode, "Billing") and
-        currencyIsSupportedForCountry(country, createSupportWorkersRequest.product.currency) and
+        currencyIsSupportedForCountry(country, createSupportWorkersRequest.currency) and
         PaidProductValidation.noEmptyPaymentFields(paymentFields)
 
     isValidPaidSub(paymentFields)
@@ -331,7 +335,7 @@ object PaperValidation extends SafeLogging {
     } yield {
 
       val hasDeliveryAddressInUKAndPaidInGbp =
-        deliveredToUkAndPaidInGbp(address.country, createSupportWorkersRequest.product.currency)
+        deliveredToUkAndPaidInGbp(address.country, createSupportWorkersRequest.currency)
       val deliveryAddressHasAddressLine1AndCity = hasAddressLine1AndCity(address)
       val validPostcode = fulfilmentOptions match {
         case NationalDelivery => Valid // checked separately
