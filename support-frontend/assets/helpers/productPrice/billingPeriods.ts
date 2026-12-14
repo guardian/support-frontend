@@ -70,29 +70,21 @@ export function ratePlanToBillingPeriod(
 		case 'AnnualPlus':
 		case 'OneYearGift':
 		case 'OneYearStudent':
-		case 'V1DeprecatedAnnual':
 		case 'BylineAnnual':
 		case 'HeadlineAnnual':
 		case 'MastheadAnnual':
 			return BillingPeriod.Annual;
 		case 'ThreeMonthGift':
-		case 'Quarterly':
 		case 'QuarterlyPlus':
 			return BillingPeriod.Quarterly;
 		case 'Monthly':
 		case 'MonthlyTaxExclusive':
 		case 'MonthlyPlus':
-		case 'Everyday':
-		case 'Sixday':
-		case 'Weekend':
-		case 'Saturday':
 		case 'Sunday':
 		case 'EverydayPlus':
 		case 'SixdayPlus':
 		case 'WeekendPlus':
 		case 'SaturdayPlus':
-		case 'SundayPlus':
-		case 'V1DeprecatedMonthly':
 		case 'BylineMonthly':
 		case 'HeadlineMonthly':
 		case 'MastheadMonthly':
@@ -100,7 +92,6 @@ export function ratePlanToBillingPeriod(
 		case 'OneTime':
 			return BillingPeriod.OneTime;
 	}
-	throw new Error('Unsupported rate plan key: ' + ratePlanKey);
 }
 
 export function billingPeriodToContributionType(

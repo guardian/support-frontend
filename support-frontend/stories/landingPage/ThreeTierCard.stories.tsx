@@ -71,7 +71,10 @@ DefaultTheme.args = {
 	deepDiscount: false,
 	cardContent: {
 		...fallBackLandingPageSelection.products.SupporterPlus,
-		product: 'SupporterPlus',
+		tierProductAndRatePlan: {
+			productKey: 'SupporterPlus',
+			ratePlanKey: 'Monthly',
+		},
 		isDefaultProductSelected: false,
 		isUserSelected: false,
 		price: 12,
@@ -92,7 +95,10 @@ RedTheme.args = {
 	deepDiscount: false,
 	cardContent: {
 		...fallBackLandingPageSelection.products.SupporterPlus,
-		product: 'SupporterPlus',
+		tierProductAndRatePlan: {
+			productKey: 'SupporterPlus',
+			ratePlanKey: 'Monthly',
+		},
 		isDefaultProductSelected: false,
 		isUserSelected: false,
 		price: 12,
@@ -113,7 +119,10 @@ Promotion.args = {
 	deepDiscount: false,
 	cardContent: {
 		...fallBackLandingPageSelection.products.DigitalSubscription,
-		product: 'DigitalSubscription',
+		tierProductAndRatePlan: {
+			productKey: 'DigitalSubscription',
+			ratePlanKey: 'Monthly',
+		},
 		isDefaultProductSelected: false,
 		isUserSelected: false,
 		price: 38.5,
@@ -135,7 +144,10 @@ IntroductoryPromotion.args = {
 	deepDiscount: false,
 	cardContent: {
 		...fallBackLandingPageSelection.products.DigitalSubscription,
-		product: 'DigitalSubscription',
+		tierProductAndRatePlan: {
+			productKey: 'DigitalSubscription',
+			ratePlanKey: 'Monthly',
+		},
 		isDefaultProductSelected: false,
 		isUserSelected: false,
 		price: 38.5,
@@ -156,7 +168,10 @@ BillingPeriodsCopy.args = {
 	deepDiscount: false,
 	cardContent: {
 		...fallBackLandingPageSelection.products.SupporterPlus,
-		product: 'SupporterPlus',
+		tierProductAndRatePlan: {
+			productKey: 'SupporterPlus',
+			ratePlanKey: 'Monthly',
+		},
 		isDefaultProductSelected: false,
 		isUserSelected: false,
 		price: 12,
@@ -179,7 +194,10 @@ PromotionWithBillingPeriodsCopy.args = {
 	deepDiscount: false,
 	cardContent: {
 		...fallBackLandingPageSelection.products.DigitalSubscription,
-		product: 'DigitalSubscription',
+		tierProductAndRatePlan: {
+			productKey: 'DigitalSubscription',
+			ratePlanKey: 'Monthly',
+		},
 		isDefaultProductSelected: false,
 		isUserSelected: false,
 		price: 38.5,
@@ -203,7 +221,10 @@ WeeklyPricing.args = {
 	deepDiscount: false,
 	cardContent: {
 		...fallBackLandingPageSelection.products.SupporterPlus,
-		product: 'SupporterPlus',
+		tierProductAndRatePlan: {
+			productKey: 'SupporterPlus',
+			ratePlanKey: 'Monthly',
+		},
 		isDefaultProductSelected: false,
 		isUserSelected: false,
 		price: 12,
@@ -225,7 +246,10 @@ WeeklyPricingWithPromotion.args = {
 	deepDiscount: false,
 	cardContent: {
 		...fallBackLandingPageSelection.products.DigitalSubscription,
-		product: 'DigitalSubscription',
+		tierProductAndRatePlan: {
+			productKey: 'DigitalSubscription',
+			ratePlanKey: 'Monthly',
+		},
 		isDefaultProductSelected: false,
 		isUserSelected: false,
 		price: 38.5,
