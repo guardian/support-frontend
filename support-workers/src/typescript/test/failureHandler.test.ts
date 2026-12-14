@@ -71,4 +71,15 @@ describe('FailureHandlerLambda parsing', () => {
 			wrapperSchemaForState(failureHandlerStateSchema).parse(withMembership),
 		).not.toThrow();
 	});
+	test.each([
+		['missing', undefined],
+		['null', null],
+	])('accepts %s product information', (_label, productInformation) => {
+		expect(() =>
+			wrapperSchemaForState(failureHandlerStateSchema).parse({
+				...doNotHonorError,
+				state: { ...doNotHonorError.state, productInformation },
+			}),
+		).not.toThrow();
+	});
 });

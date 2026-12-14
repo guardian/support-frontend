@@ -53,6 +53,10 @@ function getDataExtensionName(
 }
 
 async function sendFailureEmail(state: FailureHandlerState) {
+	if (!state.productInformation) {
+		console.log('No product information, skipping failure email');
+		return;
+	}
 	const dataExtensionName = getDataExtensionName(
 		state.productInformation.product,
 	);
