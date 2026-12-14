@@ -63,5 +63,5 @@ const isActiveProductPurchase = (
 
 export const activeProductPurchaseSchema = productPurchaseSchema.refine(
 	isActiveProductPurchase,
-	{ message: unsupportedProductMessage },
+	{ message: 'Product is not currently purchasable' },
 );

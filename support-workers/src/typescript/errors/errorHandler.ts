@@ -1,9 +1,16 @@
 import { ValidationError } from '@modules/errors';
 import type { ZuoraError } from '@modules/zuora/errors/zuoraError';
 import Stripe from 'stripe';
-import { unsupportedProductMessage } from '../model/activeProduct';
+import type { z } from 'zod';
+import type { WrappedState } from '../model/stateSchemas';
+import { wrapperSchemaForState } from '../model/stateSchemas';
 import { SalesforceError, salesforceErrorCodes } from '../services/salesforce';
-import { retryLimited, retryNone, retryUnlimited } from './retryError';
+import {
+	RetryError,
+	retryLimited,
+	retryNone,
+	retryUnlimited,
+} from './retryError';
 import { mapZuoraError } from './transactionDeclinedErrors';
 
 function isZuoraError(error: unknown): error is ZuoraError {
@@ -11,6 +18,9 @@ function isZuoraError(error: unknown): error is ZuoraError {
 }
 
 export const asRetryError = (error: unknown) => {
+	if (error instanceof RetryError) {
+		return error;
+	}
 	if (error instanceof Stripe.errors.StripeError) {
 		console.log('Mapping StripeError:', error);
 		return mapStripeError(error);
@@ -27,20 +37,26 @@ export const asRetryError = (error: unknown) => {
 		console.log('Mapping ValidationError:', error); // From support-service-lambdas, often to do with expired promos
 		return retryNone(error.message);
 	}
-	if (
-		error instanceof Error &&
-		error.message.includes(unsupportedProductMessage)
-	) {
-		// Retrying cannot make an unsupported product supported
-		console.log('Unsupported product:', error);
-		return retryNone(error.message);
-	}
 	if (error instanceof Error) {
 		console.log('Generic Error:', error);
 		return retryLimited(error.message);
 	}
 	console.log('Unknown error type:', error);
 	return retryLimited(`Unknown error type: ${JSON.stringify(error)}`);
+};
+
+// Retrying cannot make invalid input valid, so parse failures are never retried.
+// This deliberately covers only the lambda's input, not errors from downstream services.
+export const parseInputState = <T extends z.ZodType>(
+	schema: T,
+	input: WrappedState<unknown>,
+): z.infer<T> => {
+	const result = wrapperSchemaForState(schema).safeParse(input);
+	if (!result.success) {
+		console.log('Invalid input state:', result.error);
+		throw retryNone(result.error.message);
+	}
+	return (result.data as { state: z.infer<T> }).state;
 };
 
 function mapStripeError(error: Stripe.errors.StripeError) {

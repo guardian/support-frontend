@@ -1,14 +1,11 @@
-import { asRetryError } from '../errors/errorHandler';
+import { asRetryError, parseInputState } from '../errors/errorHandler';
 import type { CreateZuoraSubscriptionState } from '../model/createZuoraSubscriptionState';
 import { stageFromEnvironment } from '../model/stage';
 import type {
 	CreateSalesforceContactState,
 	WrappedState,
 } from '../model/stateSchemas';
-import {
-	createSalesforceContactStateSchema,
-	wrapperSchemaForState,
-} from '../model/stateSchemas';
+import { createSalesforceContactStateSchema } from '../model/stateSchemas';
 import { ServiceProvider } from '../services/config';
 import type { SalesforceContactRecord } from '../services/salesforce';
 import { SalesforceService } from '../services/salesforce';
@@ -28,9 +25,10 @@ export const handler = async (
 ) => {
 	try {
 		console.info(`Input is ${stringifyWithCmpConsentRedacted(state)}`);
-		const createSalesforceContactState = wrapperSchemaForState(
+		const createSalesforceContactState = parseInputState(
 			createSalesforceContactStateSchema,
-		).parse(state).state;
+			state,
+		);
 		const serviceForUser = await salesforceServiceProvider.getServiceForUser(
 			state.state.user.isTestUser,
 		);

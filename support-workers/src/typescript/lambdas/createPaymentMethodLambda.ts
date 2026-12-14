@@ -1,6 +1,6 @@
 import { isNewspaperProduct } from '@modules/product-catalog/productCatalog';
 import type { ProductPurchase } from '@modules/product-catalog/productPurchaseSchema';
-import { asRetryError } from '../errors/errorHandler';
+import { asRetryError, parseInputState } from '../errors/errorHandler';
 import { combinedAddressLine } from '../model/address';
 import type {
 	DirectDebitPaymentFields,
@@ -27,10 +27,7 @@ import type {
 	User,
 	WrappedState,
 } from '../model/stateSchemas';
-import {
-	createPaymentMethodStateSchema,
-	wrapperSchemaForState,
-} from '../model/stateSchemas';
+import { createPaymentMethodStateSchema } from '../model/stateSchemas';
 import { ServiceProvider } from '../services/config';
 import { getStripeConfig, StripeService } from '../services/stripe';
 import { stringifyWithCmpConsentRedacted } from '../util/logging';
@@ -48,9 +45,10 @@ export const handler = async (
 ) => {
 	try {
 		console.info(`Input is ${stringifyWithCmpConsentRedacted(state)}`);
-		const createPaymentMethodState = wrapperSchemaForState(
+		const createPaymentMethodState = parseInputState(
 			createPaymentMethodStateSchema,
-		).parse(state).state;
+			state,
+		);
 
 		return replaceDatesWithZuoraFormat(
 			createSalesforceContactState(

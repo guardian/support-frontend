@@ -1,5 +1,7 @@
 import { ZuoraError } from '@modules/zuora/errors/zuoraError';
-import { asRetryError } from '../errors/errorHandler';
+import { z } from 'zod';
+import { asRetryError, parseInputState } from '../errors/errorHandler';
+import { retryUnlimited } from '../errors/retryError';
 import { activeProductPurchaseSchema } from '../model/activeProduct';
 import { SalesforceError, salesforceErrorCodes } from '../services/salesforce';
 
@@ -38,13 +40,34 @@ describe('errorHandler', () => {
 		expect(retryError.name).toEqual('RetryNone');
 		expect(retryError.message).toEqual(errorMessage);
 	});
-	test('should not retry when the product is not currently purchasable', () => {
-		const result = activeProductPurchaseSchema.safeParse({
-			product: 'SupporterMembership',
-			ratePlan: 'V2DeprecatedMonthly',
-		});
-		expect(result.success).toBe(false);
-		const retryError = asRetryError(result.error);
-		expect(retryError.name).toEqual('RetryNone');
+	test('does not retry input that fails schema validation', () => {
+		const input = {
+			state: {
+				productInformation: {
+					product: 'SupporterMembership',
+					ratePlan: 'unknown',
+				},
+			},
+			requestInfo: {
+				testUser: false,
+				failed: false,
+				messages: [],
+				accountExists: true,
+			},
+		};
+		let thrown: unknown;
+		try {
+			parseInputState(
+				z.object({ productInformation: activeProductPurchaseSchema }),
+				input,
+			);
+		} catch (error) {
+			thrown = error;
+		}
+		expect(thrown).toMatchObject({ name: 'RetryNone' });
+	});
+	test('keeps the retry type of an existing RetryError', () => {
+		const error = retryUnlimited('try again');
+		expect(asRetryError(error)).toBe(error);
 	});
 });
