@@ -8,6 +8,8 @@ import {
 	productPurchaseSchema,
 } from '@modules/product-catalog/productPurchaseSchema';
 
+export const unsupportedProductMessage = 'Product is not currently purchasable';
+
 // The catalog also contains products that can no longer be bought (e.g. memberships).
 // Restricting to the active families lets exhaustive switches ignore the rest.
 const activeProductFamilies = [
@@ -48,5 +50,5 @@ const isActiveProductPurchase = (
 
 export const activeProductPurchaseSchema = productPurchaseSchema.refine(
 	isActiveProductPurchase,
-	{ message: 'Product is not currently purchasable' },
+	{ message: unsupportedProductMessage },
 );

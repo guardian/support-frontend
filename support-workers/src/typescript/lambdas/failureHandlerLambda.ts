@@ -46,7 +46,9 @@ function getDataExtensionName(
 		case 'OneTimeContribution':
 		case 'PartnerMembership':
 		case 'SupporterMembership':
-			throw new Error(`No failed checkout email for product type: ${product}`);
+			// The failure state can hold a product that checkout no longer accepts
+			console.log(`No failed checkout email for product type: ${product}`);
+			return;
 	}
 }
 

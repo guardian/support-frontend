@@ -1,6 +1,7 @@
 import { ValidationError } from '@modules/errors';
 import type { ZuoraError } from '@modules/zuora/errors/zuoraError';
 import Stripe from 'stripe';
+import { unsupportedProductMessage } from '../model/activeProduct';
 import { SalesforceError, salesforceErrorCodes } from '../services/salesforce';
 import { retryLimited, retryNone, retryUnlimited } from './retryError';
 import { mapZuoraError } from './transactionDeclinedErrors';
@@ -24,6 +25,14 @@ export const asRetryError = (error: unknown) => {
 	}
 	if (error instanceof ValidationError) {
 		console.log('Mapping ValidationError:', error); // From support-service-lambdas, often to do with expired promos
+		return retryNone(error.message);
+	}
+	if (
+		error instanceof Error &&
+		error.message.includes(unsupportedProductMessage)
+	) {
+		// Retrying cannot make an unsupported product supported
+		console.log('Unsupported product:', error);
 		return retryNone(error.message);
 	}
 	if (error instanceof Error) {

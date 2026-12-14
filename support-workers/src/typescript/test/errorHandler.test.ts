@@ -1,5 +1,6 @@
 import { ZuoraError } from '@modules/zuora/errors/zuoraError';
 import { asRetryError } from '../errors/errorHandler';
+import { activeProductPurchaseSchema } from '../model/activeProduct';
 import { SalesforceError, salesforceErrorCodes } from '../services/salesforce';
 
 describe('errorHandler', () => {
@@ -36,5 +37,14 @@ describe('errorHandler', () => {
 		const retryError = asRetryError(genericError);
 		expect(retryError.name).toEqual('RetryNone');
 		expect(retryError.message).toEqual(errorMessage);
+	});
+	test('should not retry when the product is not currently purchasable', () => {
+		const result = activeProductPurchaseSchema.safeParse({
+			product: 'SupporterMembership',
+			ratePlan: 'V2DeprecatedMonthly',
+		});
+		expect(result.success).toBe(false);
+		const retryError = asRetryError(result.error);
+		expect(retryError.name).toEqual('RetryNone');
 	});
 });

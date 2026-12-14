@@ -56,4 +56,19 @@ describe('FailureHandlerLambda parsing', () => {
 			'insufficient_funds',
 		);
 	});
+	test('accepts a product that is no longer purchasable', () => {
+		const withMembership = {
+			...doNotHonorError,
+			state: {
+				...doNotHonorError.state,
+				productInformation: {
+					product: 'SupporterMembership',
+					ratePlan: 'V2DeprecatedMonthly',
+				},
+			},
+		};
+		expect(() =>
+			wrapperSchemaForState(failureHandlerStateSchema).parse(withMembership),
+		).not.toThrow();
+	});
 });
