@@ -8,10 +8,7 @@ import type { PaperProductPurchase } from '@modules/email/dataFields/dayZero/pap
 import { buildPaperEmailFields } from '@modules/email/dataFields/dayZero/paperEmailFields';
 import { buildSupporterPlusEmailFields } from '@modules/email/dataFields/dayZero/supporterPlusEmailFields';
 import { buildTierThreeEmailFields } from '@modules/email/dataFields/dayZero/tierThreeEmailFields';
-import type {
-	EmailBillingPeriod,
-	EmailPaymentMethod,
-} from '@modules/email/dataFields/dayZero/types';
+import type { EmailPaymentMethod } from '@modules/email/dataFields/dayZero/types';
 import type { EmailMessageWithIdentityUserId } from '@modules/email/email';
 import { sendEmail } from '@modules/email/email';
 import { getProductCatalogFromApi } from '@modules/product-catalog/api';
@@ -22,7 +19,7 @@ import { getPaymentMethods } from '@modules/zuora/paymentMethod';
 import { ZuoraClient } from '@modules/zuora/zuoraClient';
 import dayjs from 'dayjs';
 import type { PaymentMethod, PaymentMethodType } from '../model/paymentMethod';
-import type { ProductType } from '../model/productType';
+import { getCurrency } from '../model/productType';
 import type {
 	SendAcquisitionEventState,
 	SendThankYouEmailState,
@@ -32,6 +29,7 @@ import type { WrappedState } from '../model/stateSchemas';
 import { ServiceProvider } from '../services/config';
 import type { DeliveryAgentDetails } from '../services/paperRound';
 import { getPaperRoundConfig, PaperRoundService } from '../services/paperRound';
+import { getRecurringBillingPeriod } from '../util/billingPeriod';
 import { stringifyWithCmpConsentRedacted } from '../util/logging';
 import { getIfDefined } from '../util/nullAndUndefined';
 
@@ -88,8 +86,11 @@ async function getFieldsFromState(
 	return {
 		today: dayjs(),
 		user: sendThankYouEmailState.user,
-		currency: sendThankYouEmailState.product.currency,
-		billingPeriod: getBillingPeriod(sendThankYouEmailState.product),
+		currency: getCurrency(sendThankYouEmailState),
+		billingPeriod: getRecurringBillingPeriod(
+			productCatalog,
+			sendThankYouEmailState.productInformation,
+		),
 		subscriptionNumber: sendThankYouEmailState.subscriptionNumber,
 		paymentSchedule: sendThankYouEmailState.paymentSchedule,
 		paymentMethod: toEmailPaymentMethod(sendThankYouEmailState.paymentMethod),
@@ -271,13 +272,6 @@ function getTaxMode(
 		productInformation,
 	);
 	return productRatePlan.taxMode;
-}
-
-export function getBillingPeriod(productType: ProductType): EmailBillingPeriod {
-	if (productType.productType === 'GuardianAdLite') {
-		return 'Monthly';
-	}
-	return productType.billingPeriod;
 }
 
 export async function getMandateId(

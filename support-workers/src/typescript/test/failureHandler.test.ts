@@ -56,4 +56,30 @@ describe('FailureHandlerLambda parsing', () => {
 			'insufficient_funds',
 		);
 	});
+	test('accepts a product that is no longer purchasable', () => {
+		const withMembership = {
+			...doNotHonorError,
+			state: {
+				...doNotHonorError.state,
+				productInformation: {
+					product: 'SupporterMembership',
+					ratePlan: 'V2DeprecatedMonthly',
+				},
+			},
+		};
+		expect(() =>
+			wrapperSchemaForState(failureHandlerStateSchema).parse(withMembership),
+		).not.toThrow();
+	});
+	test.each([
+		['missing', undefined],
+		['null', null],
+	])('accepts %s product information', (_label, productInformation) => {
+		expect(() =>
+			wrapperSchemaForState(failureHandlerStateSchema).parse({
+				...doNotHonorError,
+				state: { ...doNotHonorError.state, productInformation },
+			}),
+		).not.toThrow();
+	});
 });
