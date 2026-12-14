@@ -7,15 +7,13 @@ import type {
 } from '../tracking/trackingOphan';
 
 // ----- Types ------ //
-const Paper = 'Paper';
-
 export type SubscriptionProduct =
 	| 'DigitalPack'
 	| 'PremiumTier'
 	| 'DailyEdition'
 	| 'GuardianWeekly'
 	| 'GuardianWeeklyGift'
-	| typeof Paper
+	| 'Paper'
 	| 'PaperAndDigital';
 
 type OphanSubscriptionsProduct = 'DIGITAL_SUBSCRIPTION' | 'PRINT_SUBSCRIPTION';
@@ -95,9 +93,4 @@ const sendTrackingEventsOnView =
 	};
 
 // ----- Exports ----- //
-export {
-	sendTrackingEventsOnClick,
-	sendTrackingEventsOnView,
-	fixDecimals,
-	Paper,
-};
+export { sendTrackingEventsOnClick, sendTrackingEventsOnView, fixDecimals };

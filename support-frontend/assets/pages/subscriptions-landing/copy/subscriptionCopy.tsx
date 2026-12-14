@@ -28,7 +28,6 @@ import { getAppliedPromotion } from 'helpers/productPrice/appliedPromotion';
 import { getDiscountedPrice } from 'helpers/productPrice/discountedPrice';
 import {
 	fixDecimals,
-	Paper,
 	sendTrackingEventsOnClick,
 } from 'helpers/productPrice/subscriptions';
 import {
@@ -261,7 +260,7 @@ const paper = (
 				link: paperSubsUrl(),
 				analyticsTracking: sendTrackingEventsOnClick({
 					id: 'paper_cta',
-					product: Paper,
+					product: 'Paper',
 					componentType: 'ACQUISITIONS_BUTTON',
 				}),
 				priority: 'primary',
