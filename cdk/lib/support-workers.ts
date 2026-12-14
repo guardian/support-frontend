@@ -36,7 +36,6 @@ const ProductTypes = {
 	Paper: 'Paper',
 	GuardianWeekly: 'GuardianWeekly',
 	SupporterPlus: 'SupporterPlus',
-	TierThree: 'TierThree',
 	GuardianAdLite: 'GuardianAdLite',
 } as const;
 
