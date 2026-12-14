@@ -24,7 +24,7 @@ const acquisitionEventBusServiceServiceProvider = new ServiceProvider(
 	},
 );
 // The CloudWatch alarms and dashboards in cdk/lib/support-workers.ts are keyed on the legacy product type names
-const legacyMetricProductType = (productKey: ProductKey): string => {
+export const legacyMetricProductType = (productKey: ProductKey): string => {
 	const family = getProductFamily(productKey);
 	switch (family) {
 		case 'Newspaper':
