@@ -46,9 +46,8 @@ import {
 } from 'helpers/forms/paymentMethods';
 import { isSwitchOn } from 'helpers/globalsAndSwitches/globals';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
+import type { ActiveProductAndRatePlanKey } from 'helpers/productCatalog';
 import {
-	type ActiveProductKey,
-	type ActiveRatePlanKey,
 	productCatalogDescription,
 	showSimilarProductsConsentForRatePlan,
 } from 'helpers/productCatalog';
@@ -64,7 +63,6 @@ import type { CsrfState } from 'helpers/types/csrf';
 import { logException } from 'helpers/utilities/logger';
 import { getWeeklyDays } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
 import { ContributionCheckoutFinePrint } from 'pages/supporter-plus-landing/components/contributionCheckoutFinePrint';
-import { PatronsMessage } from 'pages/supporter-plus-landing/components/patronsMessage';
 import { PaymentTsAndCs } from 'pages/supporter-plus-landing/components/paymentTsAndCs';
 import { PreContractInformation } from 'pages/supporter-plus-landing/components/preContractInformation';
 import { SummaryTsAndCs } from 'pages/supporter-plus-landing/components/summaryTsAndCs';
@@ -142,8 +140,7 @@ type CheckoutFormProps = {
 	appConfig: AppConfig;
 	stripePublicKey: string;
 	isTestUser: boolean;
-	productKey: ActiveProductKey;
-	ratePlanKey: ActiveRatePlanKey;
+	productAndRatePlan: ActiveProductAndRatePlanKey;
 	payment: Payment;
 	useStripeExpressCheckout: boolean;
 	countryId: CountryCode;
@@ -167,8 +164,7 @@ export default function CheckoutForm({
 	appConfig,
 	stripePublicKey,
 	isTestUser,
-	productKey,
-	ratePlanKey,
+	productAndRatePlan,
 	payment,
 	useStripeExpressCheckout,
 	countryId,
@@ -185,6 +181,7 @@ export default function CheckoutForm({
 	taxRateConfig,
 	dmcc,
 }: CheckoutFormProps) {
+	const { productKey, ratePlanKey } = productAndRatePlan;
 	const { originalAmount, finalAmount, contributionAmount } = payment;
 	const csrf: CsrfState = appConfig.csrf;
 	const user = appConfig.user;
@@ -373,9 +370,7 @@ export default function CheckoutForm({
 	);
 
 	const onlyAvailableInsideGreaterLondon =
-		ratePlanKey === 'Saturday' ||
-		ratePlanKey === 'SaturdayPlus' ||
-		ratePlanKey === 'Sunday';
+		ratePlanKey === 'SaturdayPlus' || ratePlanKey === 'Sunday';
 
 	const fetchDeliveryAgentsIfRequired = async (postcode: string) => {
 		if (!isValidPostcode(postcode)) {
@@ -1257,8 +1252,7 @@ export default function CheckoutForm({
 						</div>
 						{isDmcc ? (
 							<PreContractInformation
-								productKey={productKey}
-								ratePlanKey={ratePlanKey}
+								productAndRatePlan={productAndRatePlan}
 								amount={originalAmount}
 								contribution={contributionAmount}
 								promotion={promotion}
@@ -1330,13 +1324,7 @@ export default function CheckoutForm({
 				</Box>
 			</form>
 			{isRecurringContribution && (
-				<>
-					<PatronsMessage
-						countryGroupId={countryGroupId}
-						mobileTheme={'light'}
-					/>
-					<ContributionCheckoutFinePrint mobileTheme={'light'} />
-				</>
+				<ContributionCheckoutFinePrint mobileTheme={'light'} />
 			)}
 			{isProcessingPayment && (
 				<CheckoutLoadingOverlay

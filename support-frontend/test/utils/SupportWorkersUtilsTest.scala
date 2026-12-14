@@ -92,6 +92,7 @@ object SupportWorkersUtilsTestData {
       ),
       giftRecipient = None,
       product = DigitalPack(Currency.GBP, Monthly),
+      currency = Currency.GBP,
       productInformation = Some(ProductInformation("DigitalSubscription", "Monthly", None, None, None, None, None)),
       analyticsInfo = AnalyticsInfo(false, PayPalCompletePayments),
       paymentFields = paymentFields,
