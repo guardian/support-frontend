@@ -381,7 +381,7 @@ export class SupportWorkers extends GuStack {
       order by 1,2,3
     */
 		// Recurring contribution and S+ alarms for all payment providers combined
-		const allPaymentProvidersAlarmConfig: Array<{
+		const productAlarmConfig: Array<{
 			productType: ProductType;
 			productName: string;
 			evaluationPeriods: number;
@@ -399,7 +399,7 @@ export class SupportWorkers extends GuStack {
 				evaluationPeriods: 36, // The number of 5 minute periods in 3 hours
 			},
 		];
-		allPaymentProvidersAlarmConfig.forEach(
+		productAlarmConfig.forEach(
 			({ productType, productName, evaluationPeriods }) => {
 				const metricDuration = Duration.minutes(5);
 				const alarmPeriod = Duration.minutes(
@@ -438,7 +438,7 @@ export class SupportWorkers extends GuStack {
 		);
 
 		// Payment provider alarms for all products combined
-		const allProductsAlarmConfig: Array<{
+		const paymentProviderAlarmConfig: Array<{
 			paymentProvider: PaymentProvider;
 			// Used in the construct id and metric label, so changing it will replace the alarm
 			idName: string;
@@ -476,7 +476,7 @@ export class SupportWorkers extends GuStack {
 				evaluationPeriods: 48, // The number of 5 minute periods in 4 hours
 			},
 		];
-		allProductsAlarmConfig.forEach(
+		paymentProviderAlarmConfig.forEach(
 			({ paymentProvider, idName, displayName, evaluationPeriods }) => {
 				const metricDuration = Duration.minutes(5);
 				const alarmPeriod = Duration.minutes(
