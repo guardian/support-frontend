@@ -1,4 +1,3 @@
-import { BillingPeriod } from '@modules/product/billingPeriod';
 import { handler } from '../lambdas/createPaymentMethodLambda';
 import {
 	guardianDirectDebitGateway,
@@ -20,40 +19,52 @@ const wrapPayload = (payload: CreatePaymentMethodState) => ({
 
 describe('handler', () => {
 	describe('Direct Debit', () => {
-		it('uses the GoCardless payment gateway for a non-Sunday newspaper subscription', async () => {
-			const payload: CreatePaymentMethodState =
-				createPaymentMethodStateSchema.parse(createPaymentDirectDebitPaper);
-			payload.product = {
-				productType: 'Paper',
-				currency: 'GBP',
-				billingPeriod: BillingPeriod.Monthly,
-				fulfilmentOptions: 'HomeDelivery',
-				productOptions: 'Everyday',
-			};
+		it.each([
+			['SubscriptionCard', 'Everyday', guardianDirectDebitGateway],
+			['SubscriptionCard', 'Sunday', tortoiseMediaDirectDebitGateway],
+			['SubscriptionCard', 'SundayPlus', guardianDirectDebitGateway],
+			['HomeDelivery', 'Everyday', guardianDirectDebitGateway],
+			['HomeDelivery', 'Sunday', tortoiseMediaDirectDebitGateway],
+			['HomeDelivery', 'SundayPlus', guardianDirectDebitGateway],
+		])(
+			'routes %s %s to the expected gateway',
+			async (product, ratePlan, expectedGateway) => {
+				const payload: CreatePaymentMethodState =
+					createPaymentMethodStateSchema.parse(createPaymentDirectDebitPaper);
+				payload.productInformation = {
+					...payload.productInformation,
+					product,
+					ratePlan,
+					deliveryInstructions: '',
+				} as typeof payload.productInformation;
 
-			const result = await handler(wrapPayload(payload));
+				const result = await handler(wrapPayload(payload));
 
-			expect(result.state.paymentMethod.PaymentGateway).toBe(
-				guardianDirectDebitGateway,
-			);
-		});
+				expect(result.state.paymentMethod.PaymentGateway).toBe(expectedGateway);
+			},
+		);
 
-		it('uses the Tortoise payment gateway for a Sunday newspaper subscription', async () => {
-			const payload: CreatePaymentMethodState =
-				createPaymentMethodStateSchema.parse(createPaymentDirectDebitPaper);
-			payload.product = {
-				productType: 'Paper',
-				currency: 'GBP',
-				billingPeriod: BillingPeriod.Monthly,
-				fulfilmentOptions: 'HomeDelivery',
-				productOptions: 'Sunday',
-			};
+		it.each([
+			['Everyday', 'Sunday', guardianDirectDebitGateway],
+			['Sunday', 'Everyday', tortoiseMediaDirectDebitGateway],
+		])(
+			'uses the catalog rate plan, not the legacy option (catalog %s, legacy %s)',
+			async (catalogRatePlan, legacyOption, expectedGateway) => {
+				const payload: CreatePaymentMethodState =
+					createPaymentMethodStateSchema.parse(createPaymentDirectDebitPaper);
+				payload.product = {
+					...payload.product,
+					productOptions: legacyOption,
+				} as typeof payload.product;
+				payload.productInformation = {
+					...payload.productInformation,
+					ratePlan: catalogRatePlan,
+				} as typeof payload.productInformation;
 
-			const result = await handler(wrapPayload(payload));
+				const result = await handler(wrapPayload(payload));
 
-			expect(result.state.paymentMethod.PaymentGateway).toBe(
-				tortoiseMediaDirectDebitGateway,
-			);
-		});
+				expect(result.state.paymentMethod.PaymentGateway).toBe(expectedGateway);
+			},
+		);
 	});
 });

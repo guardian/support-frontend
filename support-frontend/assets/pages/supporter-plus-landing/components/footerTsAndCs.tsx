@@ -25,6 +25,25 @@ const marginTop = css`
 	margin-top: ${space[1]}px;
 `;
 
+const getContributionTermsLink = (
+	countryGroupId: CountryGroupId,
+	isDigitalDmcc?: boolean,
+) => {
+	const dmccContributionTermsLink =
+		'https://www.theguardian.com/info/contribution-policy';
+	return isDigitalDmcc
+		? dmccContributionTermsLink
+		: contributionsTermsLinks[countryGroupId];
+};
+const getTextLink = (
+	countryGroupId: CountryGroupId,
+	isDigitalDmcc?: boolean,
+) => {
+	return textLink(
+		isDigitalDmcc ? 'Contribution Policy' : 'Terms and Conditions',
+		getContributionTermsLink(countryGroupId, isDigitalDmcc),
+	);
+};
 interface FooterTsAndCsProps {
 	productKey: ActiveProductKey;
 	countryGroupId: CountryGroupId;
@@ -35,7 +54,7 @@ export function FooterTsAndCs({
 	countryGroupId,
 	ratePlanKey,
 }: FooterTsAndCsProps) {
-	const { isPrintDmcc } = useDmccLayout(productKey, ratePlanKey);
+	const { isDigitalDmcc, isPrintDmcc } = useDmccLayout(productKey, ratePlanKey);
 	const getProductNameSummary = (): string => {
 		switch (productKey) {
 			case 'GuardianAdLite':
@@ -46,6 +65,8 @@ export function FooterTsAndCs({
 	};
 	const getProductTerms = (): JSX.Element => {
 		switch (productKey) {
+			case 'Contribution':
+				return getTextLink(countryGroupId, isDigitalDmcc);
 			case 'GuardianAdLite':
 				return textLink('Terms', guardianAdLiteTermsLink);
 			case 'DigitalSubscription':
@@ -60,10 +81,7 @@ export function FooterTsAndCs({
 			case 'GuardianWeeklyRestOfWorld':
 				return textLink('Terms and Conditions', guardianWeeklyTermsLink);
 			default:
-				return textLink(
-					'Terms and Conditions',
-					contributionsTermsLinks[countryGroupId],
-				);
+				return getTextLink(countryGroupId);
 		}
 	};
 

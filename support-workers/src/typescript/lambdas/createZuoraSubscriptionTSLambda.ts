@@ -15,12 +15,14 @@ import { previewCreateSubscription } from '@modules/zuora/createSubscription/pre
 import type { Contact } from '@modules/zuora/orders/newAccount';
 import type { PaymentMethod as ZuoraPaymentMethod } from '@modules/zuora/orders/paymentMethods';
 import { ZuoraClient } from '@modules/zuora/zuoraClient';
-import { asRetryError } from '../errors/errorHandler';
+import { asRetryError, parseInputState } from '../errors/errorHandler';
 import type { Address } from '../model/address';
 import type { CreateZuoraSubscriptionState } from '../model/createZuoraSubscriptionState';
+import { createZuoraSubscriptionStateSchema } from '../model/createZuoraSubscriptionState';
 import type { PaymentMethod } from '../model/paymentMethod';
 import type { PaymentSchedule } from '../model/paymentSchedule';
 import { buildPaymentSchedule } from '../model/paymentSchedule';
+import { getCurrency } from '../model/productType';
 import type {
 	SendAcquisitionEventState,
 	SendThankYouEmailState,
@@ -64,13 +66,16 @@ export const handler = async (
 	try {
 		console.info(`Input is ${stringifyWithCmpConsentRedacted(state)}`);
 
-		const createZuoraSubscriptionState = state.state;
+		// Validate before billing so a retired product cannot be charged and then fail afterwards
+		const createZuoraSubscriptionState = parseInputState(
+			createZuoraSubscriptionStateSchema,
+			state,
+		);
 		const productSpecificState =
 			createZuoraSubscriptionState.productSpecificState;
 
 		const user = createZuoraSubscriptionState.user;
-		const currency: CurrencyCode =
-			createZuoraSubscriptionState.product.currency;
+		const currency: CurrencyCode = getCurrency(createZuoraSubscriptionState);
 		const zuoraPaymentMethod = getZuoraPaymentMethod(
 			productSpecificState.paymentMethod,
 		);
@@ -263,6 +268,7 @@ export const buildSendThankYouEmailState = (
 		productType: state.productSpecificState.productType,
 		user: state.user,
 		product: state.product,
+		currency: getCurrency(state),
 		productInformation: state.productSpecificState.productInformation,
 		paymentMethod: state.productSpecificState.paymentMethod,
 		accountNumber: createZuoraSubscriptionResult.accountNumber,
