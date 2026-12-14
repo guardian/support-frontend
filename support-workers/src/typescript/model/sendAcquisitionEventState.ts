@@ -1,7 +1,7 @@
 import { currencyCodeSchema } from '@modules/internationalisation/schemas';
-import { productPurchaseSchema } from '@modules/product-catalog/productPurchaseSchema';
 import { optionalDropNulls } from '@modules/schemaUtils';
 import { z } from 'zod';
+import { activeProductPurchaseSchema } from './activeProduct';
 import { cmpConsentSnapshotSchema } from './cmpConsentSnapshot';
 import { paymentMethodSchema } from './paymentMethod';
 import { paymentScheduleSchema } from './paymentSchedule';
@@ -18,7 +18,7 @@ const commonSchema = z.object({
 	user: userSchema,
 	product: productTypeSchema,
 	currency: optionalDropNulls(currencyCodeSchema),
-	productInformation: productPurchaseSchema,
+	productInformation: activeProductPurchaseSchema,
 	paymentMethod: paymentMethodSchema,
 	paymentSchedule: paymentScheduleSchema,
 	accountNumber: z.string(),

@@ -15,9 +15,10 @@ import { previewCreateSubscription } from '@modules/zuora/createSubscription/pre
 import type { Contact } from '@modules/zuora/orders/newAccount';
 import type { PaymentMethod as ZuoraPaymentMethod } from '@modules/zuora/orders/paymentMethods';
 import { ZuoraClient } from '@modules/zuora/zuoraClient';
-import { asRetryError } from '../errors/errorHandler';
+import { asRetryError, parseInputState } from '../errors/errorHandler';
 import type { Address } from '../model/address';
 import type { CreateZuoraSubscriptionState } from '../model/createZuoraSubscriptionState';
+import { createZuoraSubscriptionStateSchema } from '../model/createZuoraSubscriptionState';
 import type { PaymentMethod } from '../model/paymentMethod';
 import type { PaymentSchedule } from '../model/paymentSchedule';
 import { buildPaymentSchedule } from '../model/paymentSchedule';
@@ -65,7 +66,11 @@ export const handler = async (
 	try {
 		console.info(`Input is ${stringifyWithCmpConsentRedacted(state)}`);
 
-		const createZuoraSubscriptionState = state.state;
+		// Validate before billing so a retired product cannot be charged and then fail afterwards
+		const createZuoraSubscriptionState = parseInputState(
+			createZuoraSubscriptionStateSchema,
+			state,
+		);
 		const productSpecificState =
 			createZuoraSubscriptionState.productSpecificState;
 

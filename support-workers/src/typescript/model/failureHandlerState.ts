@@ -4,7 +4,8 @@ import { analyticsInfoSchema, userSchema } from './stateSchemas';
 
 export const failureHandlerStateSchema = z.object({
 	user: userSchema,
-	productInformation: productPurchaseSchema,
+	// Checkout can reject a request before it has any product information
+	productInformation: productPurchaseSchema.nullish(),
 	analyticsInfo: analyticsInfoSchema,
 });
 

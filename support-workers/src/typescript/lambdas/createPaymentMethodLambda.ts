@@ -1,4 +1,6 @@
-import { asRetryError } from '../errors/errorHandler';
+import { isNewspaperProduct } from '@modules/product-catalog/productCatalog';
+import type { ProductPurchase } from '@modules/product-catalog/productPurchaseSchema';
+import { asRetryError, parseInputState } from '../errors/errorHandler';
 import { combinedAddressLine } from '../model/address';
 import type {
 	DirectDebitPaymentFields,
@@ -18,7 +20,6 @@ import type {
 	PayPalCompletePaymentsPaymentMethod,
 	StripePaymentMethod,
 } from '../model/paymentMethod';
-import type { ProductType } from '../model/productType';
 import { stageFromEnvironment } from '../model/stage';
 import type {
 	CreatePaymentMethodState,
@@ -26,10 +27,7 @@ import type {
 	User,
 	WrappedState,
 } from '../model/stateSchemas';
-import {
-	createPaymentMethodStateSchema,
-	wrapperSchemaForState,
-} from '../model/stateSchemas';
+import { createPaymentMethodStateSchema } from '../model/stateSchemas';
 import { ServiceProvider } from '../services/config';
 import { getStripeConfig, StripeService } from '../services/stripe';
 import { stringifyWithCmpConsentRedacted } from '../util/logging';
@@ -47,9 +45,10 @@ export const handler = async (
 ) => {
 	try {
 		console.info(`Input is ${stringifyWithCmpConsentRedacted(state)}`);
-		const createPaymentMethodState = wrapperSchemaForState(
+		const createPaymentMethodState = parseInputState(
 			createPaymentMethodStateSchema,
-		).parse(state).state;
+			state,
+		);
 
 		return replaceDatesWithZuoraFormat(
 			createSalesforceContactState(
@@ -57,7 +56,7 @@ export const handler = async (
 				await createPaymentMethod(
 					createPaymentMethodState.paymentFields,
 					createPaymentMethodState.user,
-					createPaymentMethodState.product,
+					createPaymentMethodState.productInformation,
 				),
 			),
 		);
@@ -70,7 +69,7 @@ export const handler = async (
 export function createPaymentMethod(
 	paymentFields: PaymentFields,
 	user: User,
-	productType: ProductType,
+	productPurchase: ProductPurchase,
 ): Promise<PaymentMethod> {
 	switch (paymentFields.paymentType) {
 		case 'Stripe':
@@ -83,7 +82,11 @@ export function createPaymentMethod(
 		case 'PayPalCompletePayments':
 			return createPayPalCompletePaymentsPaymentMethod(paymentFields);
 		case 'DirectDebit':
-			return createDirectDebitPaymentMethod(user, paymentFields, productType);
+			return createDirectDebitPaymentMethod(
+				user,
+				paymentFields,
+				productPurchase,
+			);
 		case 'Existing':
 			return Promise.reject(
 				new Error(
@@ -217,7 +220,7 @@ function createPayPalCompletePaymentsPaymentMethod(
 export function createDirectDebitPaymentMethod(
 	user: User,
 	dd: DirectDebitPaymentFields,
-	productType: ProductType,
+	productPurchase: ProductPurchase,
 ): Promise<DirectDebitPaymentMethod> {
 	const addressLine = combinedAddressLine(
 		user.billingAddress.lineOne,
@@ -225,8 +228,8 @@ export function createDirectDebitPaymentMethod(
 	);
 
 	const shouldUseTortoiseMediaGateway =
-		productType.productType === 'Paper' &&
-		productType.productOptions === 'Sunday';
+		isNewspaperProduct(productPurchase.product) &&
+		productPurchase.ratePlan === 'Sunday';
 
 	return Promise.resolve({
 		Type: 'BankTransfer',
