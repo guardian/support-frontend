@@ -18,10 +18,18 @@ export function getRecurringBillingPeriod(
 			return BillingPeriod.Quarterly;
 		case 'Annual':
 			return BillingPeriod.Annual;
+		case undefined:
+			throw new Error(
+				`No recurring billing period for ${productPurchase.product} ${productPurchase.ratePlan}`,
+			);
+		default: {
+			// Adding a new catalog billing period fails to compile here
+			const unhandled: never = billingPeriod;
+			throw new Error(
+				`Unsupported billing period ${String(unhandled)} for ${
+					productPurchase.product
+				} ${productPurchase.ratePlan}`,
+			);
+		}
 	}
-	throw new Error(
-		`No recurring billing period for ${productPurchase.product} ${
-			productPurchase.ratePlan
-		}: ${String(billingPeriod)}`,
-	);
 }
