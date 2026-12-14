@@ -28,13 +28,26 @@ export type ActiveProductFamily = Extract<
 	(typeof activeProductFamilies)[number]
 >;
 
-export type ActiveProductKey = {
-	[K in ProductKey]: ReturnType<typeof getProductFamily<K>> extends infer F
-		? [F] extends [ActiveProductFamily]
-			? K
-			: never
-		: never;
-}[ProductKey];
+// Retired products within otherwise active families
+const retiredProductKeys = [
+	'NewspaperVoucher',
+	'GuardianWeeklyZoneA',
+	'GuardianWeeklyZoneB',
+	'GuardianWeeklyZoneC',
+] as const satisfies readonly ProductKey[];
+
+type RetiredProductKey = (typeof retiredProductKeys)[number];
+
+export type ActiveProductKey = Exclude<
+	{
+		[K in ProductKey]: ReturnType<typeof getProductFamily<K>> extends infer F
+			? [F] extends [ActiveProductFamily]
+				? K
+				: never
+			: never;
+	}[ProductKey],
+	RetiredProductKey
+>;
 
 export type ActiveProductPurchase = Extract<
 	ProductPurchase,
@@ -46,7 +59,7 @@ const isActiveProductPurchase = (
 ): purchase is ActiveProductPurchase =>
 	(activeProductFamilies as readonly string[]).includes(
 		getProductFamily(purchase.product),
-	);
+	) && !(retiredProductKeys as readonly string[]).includes(purchase.product);
 
 export const activeProductPurchaseSchema = productPurchaseSchema.refine(
 	isActiveProductPurchase,
