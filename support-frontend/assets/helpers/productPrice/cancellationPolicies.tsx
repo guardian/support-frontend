@@ -217,12 +217,6 @@ function getPromotionalCancellation({
 	ratePlanKey,
 }: ActiveProductAndRatePlanKey): JSX.Element | undefined {
 	switch (productKey) {
-		case 'GuardianAdLite':
-			switch (ratePlanKey) {
-				// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- only one active plan today, but keep the switch so new plans must be handled
-				case 'Monthly':
-					return digitalMonthly(productKey, ratePlanKey);
-			}
 		case 'SupporterPlus':
 			switch (ratePlanKey) {
 				case 'Monthly':
@@ -300,6 +294,7 @@ function getPromotionalCancellation({
 				case 'Sunday':
 					return undefined;
 			}
+		case 'GuardianAdLite':
 		case 'Contribution':
 		case 'OneTimeContribution':
 		case 'Patron':
