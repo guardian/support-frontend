@@ -7,7 +7,7 @@ const studentBeansRegions = [
 	SupportRegionId.US,
 	SupportRegionId.CA,
 ];
-const studentBeansEuCountries = ['FR', 'DE', 'ES', 'NL', 'IE'];
+const studentBeansEuCountries = ['FR', 'DE', 'ES', 'NL', 'IE', 'DK'];
 
 export const useStudentBeansRegionValid = (
 	supportRegionId: SupportRegionId,
