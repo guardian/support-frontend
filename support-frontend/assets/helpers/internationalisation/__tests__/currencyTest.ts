@@ -1,4 +1,5 @@
 // ----- Imports ----- //
+import type { CountryCode } from '@modules/internationalisation/country';
 import {
 	AUDCountries,
 	EURCountries,
@@ -54,5 +55,8 @@ describe('fromCountry', () => {
 		expect(fromCountry('US')).toEqual('USD');
 		expect(fromCountry('AU')).toEqual('AUD');
 		expect(fromCountry('NZ')).toEqual('NZD');
+	});
+	it('should fall back to GBP for a country not in any country group', () => {
+		expect(fromCountry('XX' as CountryCode)).toEqual('GBP');
 	});
 });
