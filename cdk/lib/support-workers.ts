@@ -458,19 +458,17 @@ export class SupportWorkers extends GuStack {
 				displayName: 'Google Pay',
 				evaluationPeriods: 240, // The number of 5 minute periods in 20 hours
 			},
-			// TODO: the thresholds below are placeholders, update them with appropriate
-			// values for all products combined
 			{
 				paymentProvider: PaymentProviders.Stripe,
 				idName: 'StripeCard',
 				displayName: 'Stripe card',
-				evaluationPeriods: 36, // The number of 5 minute periods in 3 hours
+				evaluationPeriods: 24, // The number of 5 minute periods in 2 hours
 			},
 			{
 				paymentProvider: PaymentProviders.DirectDebit,
 				idName: 'DirectDebit',
 				displayName: 'Direct Debit',
-				evaluationPeriods: 216, // The number of 5 minute periods in 18 hours
+				evaluationPeriods: 120, // The number of 5 minute periods in 10 hours
 			},
 			{
 				paymentProvider: PaymentProviders.PayPalCompletePayments,
