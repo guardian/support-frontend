@@ -1,6 +1,5 @@
 import type { CountryCode } from '@modules/internationalisation/country';
 import type { RecurringBillingPeriod } from '@modules/product/billingPeriod';
-import { BillingPeriod } from '@modules/product/billingPeriod';
 import type { ProductPurchase } from '@modules/product-catalog/productPurchaseSchema';
 import { ReaderType } from '@modules/zuora/createSubscription/readerType';
 import type { Dayjs } from 'dayjs';
@@ -8,6 +7,7 @@ import dayjs from 'dayjs';
 import type { CmpConsentSnapshot } from '../model/cmpConsentSnapshot';
 import type { PaymentMethod } from '../model/paymentMethod';
 import type { ProductType } from '../model/productType';
+import { getCurrency } from '../model/productType';
 import type {
 	SendAcquisitionEventState,
 	SendThankYouEmailState,
@@ -113,6 +113,7 @@ export type AcquisitionDataRow = {
 
 export function buildFromState(
 	state: SendAcquisitionEventState,
+	billingPeriod: RecurringBillingPeriod,
 ): AcquisitionDataRow {
 	const { sendThankYouEmailState, acquisitionData } = state;
 	const { product, amount } = productTypeAndAmount(
@@ -129,16 +130,14 @@ export function buildFromState(
 		product,
 		amount,
 		country: sendThankYouEmailState.user.billingAddress.country,
-		currency: sendThankYouEmailState.product.currency,
+		currency: getCurrency(sendThankYouEmailState),
 		componentId: acquisitionData?.referrerAcquisitionData.componentId,
 		componentType: acquisitionData?.referrerAcquisitionData.componentType,
 		campaignCode: acquisitionData?.referrerAcquisitionData.campaignCode,
 		source: acquisitionData?.referrerAcquisitionData.source,
 		referrerUrl: acquisitionData?.referrerAcquisitionData.referrerUrl,
 		abTests: acquisitionData ? getAbTests(acquisitionData) : [],
-		paymentFrequency: paymentFrequencyFromBillingPeriod(
-			sendThankYouEmailState.product,
-		),
+		paymentFrequency: paymentFrequencyFromBillingPeriod(billingPeriod),
 		paymentProvider: paymentProviderFromPaymentMethod(details.paymentMethod),
 		printOptions,
 		browserId: acquisitionData?.ophanIds.browserId,
@@ -169,13 +168,8 @@ export function buildFromState(
 }
 
 function paymentFrequencyFromBillingPeriod(
-	productType: ProductType,
+	billingPeriod: RecurringBillingPeriod,
 ): AcquisitionPaymentFrequency {
-	const billingPeriod =
-		productType.productType === 'GuardianAdLite'
-			? BillingPeriod.Monthly
-			: productType.billingPeriod;
-
 	const map: Record<RecurringBillingPeriod, AcquisitionPaymentFrequency> = {
 		Monthly: 'MONTHLY',
 		Quarterly: 'QUARTERLY',

@@ -1,3 +1,4 @@
+import { BillingPeriod } from '@modules/product/billingPeriod';
 import type { CreateSubscriptionResponse } from '@modules/zuora/createSubscription/createSubscription';
 import type { PreviewCreateSubscriptionResponse } from '@modules/zuora/createSubscription/previewCreateSubscription';
 import { buildFromState } from '../acquisitionData/acquisitionDataRowBuilder';
@@ -157,5 +158,8 @@ function buildAcquisitionOutput(consentFields: Record<string, unknown> = {}) {
 		previewInvoices,
 	);
 
-	return { output, acquisitionRow: buildFromState(output.state) };
+	return {
+		output,
+		acquisitionRow: buildFromState(output.state, BillingPeriod.Monthly),
+	};
 }
