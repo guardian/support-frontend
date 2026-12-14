@@ -1,6 +1,7 @@
 import type { ProductPurchase } from '@guardian/support-service-lambdas/modules/product-catalog/src/productPurchaseSchema';
 import type { CountryCode } from '@modules/internationalisation/country';
 import type { SupportRegionId } from '@modules/internationalisation/countryGroup';
+import type { CurrencyCode } from '@modules/internationalisation/currency';
 import type { StateCode } from '@modules/internationalisation/state';
 import type { BillingPeriod } from '@modules/product/billingPeriod';
 import type { FulfilmentOptions } from '@modules/product/fulfilmentOptions';
@@ -48,30 +49,30 @@ export type StripePaymentMethod =
 type RegularContribution = {
 	productType: 'Contribution';
 	amount: number;
-	currency: string;
+	currency: CurrencyCode;
 	billingPeriod: BillingPeriod;
 };
 type SupporterPlus = {
 	productType: 'SupporterPlus';
 	amount: number;
-	currency: string;
+	currency: CurrencyCode;
 	billingPeriod: BillingPeriod;
 };
 type GuardianAdLite = {
 	productType: 'GuardianAdLite';
-	currency: string;
+	currency: CurrencyCode;
 	billingPeriod: BillingPeriod;
 };
 type DigitalSubscription = {
 	productType: typeof DigitalPack;
-	currency: string;
+	currency: CurrencyCode;
 	billingPeriod: BillingPeriod;
 	readerType: ReaderType;
 	amount?: number;
 };
 type PaperSubscription = {
 	productType: typeof Paper;
-	currency: string;
+	currency: CurrencyCode;
 	billingPeriod: BillingPeriod;
 	fulfilmentOptions: FulfilmentOptions;
 	productOptions: ProductOptions;
@@ -79,13 +80,13 @@ type PaperSubscription = {
 };
 type GuardianWeeklySubscription = {
 	productType: typeof GuardianWeekly;
-	currency: string;
+	currency: CurrencyCode;
 	billingPeriod: BillingPeriod;
 	fulfilmentOptions: FulfilmentOptions;
 };
 type Patron = {
 	productType: 'Patron';
-	currency: string;
+	currency: CurrencyCode;
 	billingPeriod: BillingPeriod;
 };
 type SubscriptionProductFields =
@@ -194,6 +195,7 @@ export type RegularPaymentRequest = {
 	email: string;
 	giftRecipient?: GiftRecipientType;
 	product: ProductFields;
+	currency: CurrencyCode;
 	productInformation?: ProductPurchase;
 	firstDeliveryDate: Option<string>;
 	paymentFields: RegularPaymentFields;
