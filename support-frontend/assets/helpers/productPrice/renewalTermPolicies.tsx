@@ -567,9 +567,6 @@ function getPromotionalRenewalTerm(
 		promotion,
 	);
 	const promotionRenewalTerms: Policy = {
-		GuardianAdLite: {
-			Monthly: promotionDigitalMonthlyTerms,
-		},
 		SupporterPlus: {
 			Monthly: promotionDigitalMonthlyTerms,
 			MonthlyTaxExclusive: promotionDigitalMonthlyTerms,

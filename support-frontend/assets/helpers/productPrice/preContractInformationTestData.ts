@@ -170,7 +170,6 @@ const promotions: Partial<
 		Monthly: promoCatalogDigitalMonthly,
 		Annual: promoCatalogDigitalAnnual,
 	},
-	GuardianAdLite: { Monthly: promoCatalogDigitalMonthly },
 	SupporterPlus: {
 		Monthly: promoCatalogDigitalMonthly,
 		Annual: promoCatalogDigitalAnnual,

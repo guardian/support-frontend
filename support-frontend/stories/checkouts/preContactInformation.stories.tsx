@@ -26,13 +26,6 @@ GuardianAdLiteMonthly.args = {
 	ratePlanKey: 'Monthly',
 	amount: guardianAdLiteMonthly.fullPrice,
 };
-export const GuardianAdLiteMonthlyWithPromotion = Template.bind({});
-GuardianAdLiteMonthlyWithPromotion.args = {
-	productKey: 'GuardianAdLite',
-	ratePlanKey: 'Monthly',
-	amount: guardianAdLiteMonthly.fullPrice,
-	promotion: guardianAdLiteMonthly.promotion,
-};
 
 const contributionMonthly = getTestPricesAndPromotion(
 	'Contribution',

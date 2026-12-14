@@ -63,15 +63,15 @@ const getWeeklyDeliveryDate = (testDate?: number): Date => {
 	}
 	return result;
 };
-export const adLiteDeliveryDayAdjustment = 15;
+
 const getProductFirstDeliveryDate = (
 	productKey: ActiveProductKey,
 	paperProductOptions?: ActivePaperProductOptions,
 ): Date | undefined => {
 	switch (productKey) {
-		// TODO : GuardianAdLite fed to formOnSubmit Stripe Payment Request (awaiting backend 0-day update or will fail to checkout)
+		// GuardianAdLite fed to formOnSubmit Stripe Payment Request (awaiting backend 0-day update or will fail to checkout)
 		case 'GuardianAdLite':
-			return addDays(new Date(), adLiteDeliveryDayAdjustment);
+			return addDays(new Date(), 15);
 		case 'GuardianWeeklyDomestic':
 		case 'GuardianWeeklyRestOfWorld': {
 			return getWeeklyDeliveryDate();

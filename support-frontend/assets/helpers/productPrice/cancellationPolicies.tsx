@@ -185,9 +185,6 @@ function getPromotionalCancellation(
 	ratePlanKey: ActiveRatePlanKey,
 ): JSX.Element | undefined {
 	const promotionCancellation: PolicyElement = {
-		GuardianAdLite: {
-			Monthly: digitalMonthly(productKey, ratePlanKey),
-		},
 		SupporterPlus: {
 			Monthly: digitalMonthly(productKey, ratePlanKey),
 			Annual: digitalAnnual(productKey, ratePlanKey),
