@@ -1,4 +1,5 @@
 import { onConsent } from '@guardian/consent-manager';
+import { buildProductInformation } from '../../checkout/helpers/productInformation';
 import getConsentValue from '../../helpers/getConsentValue';
 import { createSubscription } from '../createSubscription';
 import { submitForm } from '../formOnSubmit';
@@ -63,6 +64,7 @@ jest.mock('../createSubscription', () => ({
 
 const mockOnConsent = jest.mocked(onConsent);
 const mockCreateSubscription = jest.mocked(createSubscription);
+const mockBuildProductInformation = jest.mocked(buildProductInformation);
 const mockGetConsentValue = jest.mocked(getConsentValue);
 
 const submitDirectDebitForm = () => {
@@ -79,12 +81,9 @@ const submitDirectDebitForm = () => {
 			sortCode: '200000',
 			accountNumber: '12345678',
 		},
-		productFields: {
-			productType: 'Contribution',
-			amount: 5,
-			currency: 'GBP',
-			billingPeriod: 'Monthly',
-		},
+		currencyKey: 'GBP',
+		amount: 5,
+		deliveryAgent: undefined,
 		hasDeliveryAddress: false,
 		abParticipations: {},
 		promotion: undefined,
@@ -131,6 +130,23 @@ describe('submitForm CMP consent request data', () => {
 			},
 		});
 		expect(mockGetConsentValue).toHaveBeenCalled();
+	});
+
+	it('sends the currency and amount without the legacy product object', async () => {
+		mockOnConsent.mockResolvedValue({
+			framework: 'tcfv2' as const,
+			canTarget: true,
+		} as Awaited<ReturnType<typeof onConsent>>);
+		mockCreateSubscription.mockRejectedValue(new Error('stop after request'));
+
+		await expect(submitDirectDebitForm()).rejects.toThrow('stop after request');
+
+		expect(mockBuildProductInformation).toHaveBeenCalledWith(
+			expect.objectContaining({ amount: 5, productKey: 'Contribution' }),
+		);
+		const request = mockCreateSubscription.mock.calls[0]?.[0];
+		expect(request).toMatchObject({ currency: 'GBP' });
+		expect(request).not.toHaveProperty('product');
 	});
 
 	it('continues conversion submission with a null snapshot when the consent read fails', async () => {
