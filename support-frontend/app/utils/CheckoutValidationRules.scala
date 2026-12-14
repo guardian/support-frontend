@@ -97,7 +97,7 @@ object CheckoutValidationRules {
         ) // Tier three has the same fields as Guardian Weekly
       case Some(ProductKey.Contribution) => PaidProductValidation.passes(createSupportWorkersRequest)
       case Some(ProductKey.GuardianAdLite) => PaidProductValidation.passes(createSupportWorkersRequest)
-      case Some(ProductKey.GuardianPatron) => PaidProductValidation.passes(createSupportWorkersRequest)
+      case Some(ProductKey.Patron) => PaidProductValidation.passes(createSupportWorkersRequest)
       case None => Invalid(s"unsupported product ${createSupportWorkersRequest.productInformation.product}")
     }) match {
       case Invalid(message) if PreservableErrorMessages.isMessagePreservable(message) => Invalid(message)

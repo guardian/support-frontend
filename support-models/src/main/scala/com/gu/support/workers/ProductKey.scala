@@ -16,7 +16,7 @@ object ProductKey {
   case object TierThree extends ProductKey("TierThree", "TierThree")
   case object DigitalSubscription extends ProductKey("DigitalSubscription", "DigitalPack")
   case object Contribution extends ProductKey("Contribution", "Contribution")
-  case object GuardianPatron extends ProductKey("GuardianPatron", "Patron")
+  case object Patron extends ProductKey("Patron", "Patron")
   case object GuardianWeeklyDomestic extends ProductKey("GuardianWeeklyDomestic", "GuardianWeekly")
   case object GuardianWeeklyRestOfWorld extends ProductKey("GuardianWeeklyRestOfWorld", "GuardianWeekly")
   case object HomeDeliveryNewspaper extends ProductKey("HomeDelivery", "Paper")
@@ -29,7 +29,7 @@ object ProductKey {
     TierThree,
     DigitalSubscription,
     Contribution,
-    GuardianPatron,
+    Patron,
     GuardianWeeklyDomestic,
     GuardianWeeklyRestOfWorld,
     HomeDeliveryNewspaper,

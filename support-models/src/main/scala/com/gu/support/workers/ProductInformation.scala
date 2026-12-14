@@ -31,7 +31,7 @@ case class ProductInformation(
 ) {
   def productKey: Option[ProductKey] = ProductKey.fromString(product)
 
-  def deliveryAgentId: Option[AgentId] = deliveryAgent.map(agent => AgentId(agent.toBigInt))
+  def deliveryAgentId: Option[AgentId] = deliveryAgent.flatMap(agent => agent.toBigIntExact.map(AgentId(_)))
 
   def describe: String = s"$product-$ratePlan"
 }

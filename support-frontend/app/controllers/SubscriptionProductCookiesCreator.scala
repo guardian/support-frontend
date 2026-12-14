@@ -45,7 +45,7 @@ case class SubscriptionProductCookiesCreator(domain: GuardianDomain) {
 
     val productCookies: List[Cookie] = product match {
       case SupporterPlus | TierThree | DigitalSubscription | HomeDeliveryNewspaper | NationalDeliveryNewspaper |
-          SubscriptionCard | GuardianWeeklyDomestic | GuardianWeeklyRestOfWorld | GuardianPatron =>
+          SubscriptionCard | GuardianWeeklyDomestic | GuardianWeeklyRestOfWorld | Patron =>
         List(adFreeCookie(now), allowRejectAllCookie(now), hideSupportMessagingCookie(now))
 
       case Contribution => List(hideSupportMessagingCookie(now))
