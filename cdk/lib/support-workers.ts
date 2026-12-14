@@ -380,7 +380,7 @@ export class SupportWorkers extends GuStack {
       group by 1,2,3
       order by 1,2,3
     */
-		// Recurring contribution and S+ alarms for all payment providers combined
+		// Product alarms for all payment providers combined
 		const productAlarmConfig: Array<{
 			productType: ProductType;
 			productName: string;
@@ -397,6 +397,11 @@ export class SupportWorkers extends GuStack {
 				productType: ProductTypes.SupporterPlus,
 				productName: 'supporter plus',
 				evaluationPeriods: 36, // The number of 5 minute periods in 3 hours
+			},
+			{
+				productType: ProductTypes.GuardianAdLite,
+				productName: 'Ad-Lite',
+				evaluationPeriods: 144, // The number of 5 minute periods in 12 hours
 			},
 		];
 		productAlarmConfig.forEach(
@@ -611,46 +616,7 @@ export class SupportWorkers extends GuStack {
 			treatMissingData: TreatMissingData.BREACHING,
 			threshold: 0,
 		}).node.addDependency(stateMachine);
-
-		// Begining of Ad-Lite
-		const adLiteMetricDuration = Duration.minutes(5);
-		const adLiteEvaluationPeriods = 144; // The number of 5 minute periods in 12 hours
-		const adLiteAlarmPeriod = Duration.minutes(
-			adLiteMetricDuration.toMinutes() * adLiteEvaluationPeriods,
-		);
-		const adLiteMetrics = Object.fromEntries(
-			Object.values(PaymentProviders).map((paymentProvider, idx) => [
-				`m${idx}`,
-				this.buildPaymentSuccessMetric(
-					paymentProvider,
-					ProductTypes.GuardianAdLite,
-				),
-			]),
-		);
-		const adLiteExpression = `SUM([${Object.keys(adLiteMetrics)
-			.map((m) => `FILL(${m},0)`)
-			.join(',')}])`;
-		new GuAlarm(this, `NoAdLiteAcquisitionInPeriodAlarm`, {
-			app,
-			actionsEnabled: isProd,
-			okAction: true,
-			snsTopicName: `alarms-handler-topic-${this.stage}`,
-			alarmName: `URGENT 9-5 - ${
-				this.stage
-			} support-workers No successful Ad-Lite checkouts in ${adLiteAlarmPeriod.toHumanString()}.`,
-			metric: new MathExpression({
-				period: adLiteMetricDuration,
-				label: 'AllGuardianAdLiteConversions',
-				expression: adLiteExpression,
-				usingMetrics: adLiteMetrics,
-			}),
-			comparisonOperator: ComparisonOperator.LESS_THAN_OR_EQUAL_TO_THRESHOLD,
-			evaluationPeriods: adLiteEvaluationPeriods,
-			treatMissingData: TreatMissingData.BREACHING,
-			threshold: 0,
-		}).node.addDependency(stateMachine);
 	}
-	// End of Ad-Lite
 
 	buildPaymentSuccessMetric = (
 		paymentProvider: PaymentProvider,
