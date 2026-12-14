@@ -44,7 +44,6 @@ const getTextLink = (
 		getContributionTermsLink(countryGroupId, isDigitalDmcc),
 	);
 };
-
 interface FooterTsAndCsProps {
 	productKey: ActiveProductKey;
 	countryGroupId: CountryGroupId;
@@ -64,7 +63,6 @@ export function FooterTsAndCs({
 				return 'our';
 		}
 	};
-
 	const getProductTerms = (): JSX.Element => {
 		switch (productKey) {
 			case 'Contribution':
