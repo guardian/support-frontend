@@ -3,8 +3,8 @@ import { space } from '@guardian/source/foundations';
 import type { CountryGroupId } from '@modules/internationalisation/countryGroup';
 import { StripeDisclaimer } from 'components/stripe/stripeDisclaimer';
 import {
+	contributionsTermsLinks,
 	digitalPlusTermsLink,
-	getContributionTermsLink,
 	guardianAdLiteTermsLink,
 	guardianWeeklyTermsLink,
 	paperTermsLink,
@@ -25,6 +25,17 @@ const marginTop = css`
 	margin-top: ${space[1]}px;
 `;
 
+const getContributionTermsLink = (
+	countryGroupId: CountryGroupId,
+	isDigitalDmcc?: boolean,
+) => {
+	const dmccContributionTermsLink =
+		'https://www.theguardian.com/info/contribution-policy';
+	return isDigitalDmcc
+		? dmccContributionTermsLink
+		: contributionsTermsLinks[countryGroupId];
+};
+
 interface FooterTsAndCsProps {
 	productKey: ActiveProductKey;
 	countryGroupId: CountryGroupId;
@@ -44,6 +55,7 @@ export function FooterTsAndCs({
 				return 'our';
 		}
 	};
+
 	const getProductTerms = (): JSX.Element => {
 		switch (productKey) {
 			case 'Contribution':

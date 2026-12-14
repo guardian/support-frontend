@@ -17,13 +17,6 @@ const contributionsEmail: Record<CountryGroupId, string> = {
 	Canada: defaultContributionEmail,
 };
 
-const getContributionTermsLink = (
-	countryGroupId: CountryGroupId,
-	isDigitalDmcc?: boolean,
-) =>
-	isDigitalDmcc
-		? dmccContributionTermsLink
-		: contributionsTermsLinks[countryGroupId];
 const defaultContributionTermsLink =
 	'https://www.theguardian.com/info/2016/apr/04/contribution-terms-and-conditions';
 const contributionsTermsLinks: Record<CountryGroupId, string> = {
@@ -37,8 +30,6 @@ const contributionsTermsLinks: Record<CountryGroupId, string> = {
 	NZDCountries: defaultContributionTermsLink,
 	Canada: defaultContributionTermsLink,
 };
-const dmccContributionTermsLink =
-	'https://www.theguardian.com/info/contribution-policy';
 const guardianLiveTermsLink =
 	'https://www.theguardian.com/info/2014/sep/09/guardian-live-events-terms-and-conditions';
 const supporterPlusTermsLink =
@@ -79,7 +70,7 @@ export {
 	guardianContactUsLink,
 	guardianHelpCentreLink,
 	defaultContributionEmail,
-	getContributionTermsLink,
+	contributionsTermsLinks,
 	privacyLink,
 	copyrightNotice,
 	contributionsEmail,
