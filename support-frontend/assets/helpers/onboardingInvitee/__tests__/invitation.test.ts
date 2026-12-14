@@ -38,6 +38,36 @@ function invitationResponse(expiryDate: number) {
 }
 
 describe('verifyInvitation', () => {
+	it('calls the Express endpoint for users in the invitationApiLookup variant', async () => {
+		fetchMock.get(`/api/invitation/${invitationCode}`, {
+			body: invitationResponse(Date.now() + oneDayInMillis),
+			headers: { 'Content-Type': 'application/json' },
+		});
+
+		const result = await verifyInvitation(invitationCode, {
+			invitationApiLookup: 'variant',
+		});
+
+		expect(result.status).toBe('valid');
+		expect(
+			fetchMock.callHistory.called(`/api/invitation/${invitationCode}`),
+		).toBe(true);
+	});
+
+	it('calls the Play endpoint for users in the invitationApiLookup control', async () => {
+		fetchMock.get(endpoint, {
+			body: invitationResponse(Date.now() + oneDayInMillis),
+			headers: { 'Content-Type': 'application/json' },
+		});
+
+		const result = await verifyInvitation(invitationCode, {
+			invitationApiLookup: 'control',
+		});
+
+		expect(result.status).toBe('valid');
+		expect(fetchMock.callHistory.called(endpoint)).toBe(true);
+	});
+
 	it('returns a valid result with the invitee email for an unexpired invitation', async () => {
 		fetchMock.get(endpoint, {
 			body: invitationResponse(Date.now() + oneDayInMillis),

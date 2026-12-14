@@ -18,6 +18,7 @@ describe('useStudentBeansRegionValid', () => {
 		${SupportRegionId.EU} | ${'ES'}      | ${true}    | ${true}
 		${SupportRegionId.EU} | ${'IE'}      | ${true}    | ${true}
 		${SupportRegionId.EU} | ${'NL'}      | ${true}    | ${true}
+		${SupportRegionId.EU} | ${'DK'}      | ${true}    | ${true}
 		${SupportRegionId.EU} | ${'IT'}      | ${true}    | ${false}
 		${SupportRegionId.UK} | ${undefined} | ${true}    | ${true}
 		${SupportRegionId.US} | ${undefined} | ${true}    | ${true}
@@ -34,6 +35,7 @@ describe('useStudentBeansRegionValid', () => {
 		${SupportRegionId.EU} | ${'ES'}      | ${false}   | ${false}
 		${SupportRegionId.EU} | ${'IE'}      | ${false}   | ${false}
 		${SupportRegionId.EU} | ${'NL'}      | ${false}   | ${false}
+		${SupportRegionId.EU} | ${'DK'}      | ${false}   | ${false}
 	`(
 		`should return $expected, for region/country:$region/$country, when enableStudentBeansEuropeAustralia:$eurInclude`,
 		({ region, country, eurInclude, expected }) => {

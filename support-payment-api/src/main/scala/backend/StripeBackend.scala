@@ -75,8 +75,8 @@ class StripeBackend(
 
   def processRefundHook(refundHook: StripeRefundHook): EitherT[Future, BackendError, Unit] = {
     for {
-      _ <- validateRefundHook(refundHook)
-      dbUpdateResult <- flagContributionAsRefunded(refundHook.data.`object`.id)
+      verifiedChargeId <- validateRefundHook(refundHook)
+      dbUpdateResult <- flagContributionAsRefunded(verifiedChargeId)
     } yield dbUpdateResult
   }
 
@@ -196,7 +196,7 @@ class StripeBackend(
   ): EitherT[Future, StripeApiError, StripePaymentIntentsApiResponse.Success] =
     stripeService
       .getPaymentIntent(request.paymentIntentId, request.publicKey)
-      .flatMap(paymentIntent => completeSucceededIntent(request, paymentIntent, clientBrowserInfo))
+      .flatMap(paymentIntent => completeSucceededIntentPayPal(request, paymentIntent, clientBrowserInfo))
 
   private def completeSucceededIntent(
       request: StripeRequest,
@@ -210,6 +210,63 @@ class StripeBackend(
         cloudWatchService.recordFailedPayment(error, PaymentProvider.Stripe)
         EitherT.leftT(error)
     }
+
+  private def completeSucceededIntentPayPal(
+      request: StripePaymentIntentRequest.CompleteStripePaypalPayment,
+      paymentIntent: PaymentIntent,
+      clientBrowserInfo: ClientBrowserInfo,
+  ): EitherT[Future, StripeApiError, StripePaymentIntentsApiResponse.Success] =
+    paymentIntent.getStatus match {
+      case "succeeded" =>
+        paymentDataFromIntent(paymentIntent) match {
+          case Left(error) => {
+            // This payment provider is consistent with what is sent for PayPal payments via Stripe in paymentIntentSucceeded
+            val paymentProvider = PaymentProvider.Stripe
+            cloudWatchService.recordPaymentSuccess(paymentProvider)
+            // We consider failing to get data from the intent a post payment error
+            cloudWatchService.recordPostPaymentTasksError(
+              paymentProvider,
+              s"Failed to get payment data from intent ${paymentIntent.getId}: ${error.message}",
+            )
+
+            // If we get here, the payment succeeded so we want to redirect the user to the thank you page
+            EitherT.rightT[Future, StripeApiError](
+              StripePaymentIntentsApiResponse.Success(None),
+            )
+          }
+          case Right(paymentData) =>
+            EitherT.liftF[Future, StripeApiError, StripePaymentIntentsApiResponse.Success](
+              paymentIntentSucceeded(
+                StripePaymentIntentRequest.VerifiedStripePaypalPayment(
+                  paymentData,
+                  request.acquisitionData,
+                  request.publicKey,
+                  request.similarProductsConsent,
+                ),
+                paymentIntent,
+                clientBrowserInfo,
+              ),
+            )
+        }
+      case status =>
+        val error = StripeApiError.fromString(s"Unexpected status on Stripe Payment Intent: $status", publicKey = None)
+        cloudWatchService.recordFailedPayment(error, PaymentProvider.Stripe)
+        EitherT.leftT(error)
+    }
+
+  private def paymentDataFromIntent(
+      paymentIntent: PaymentIntent,
+  ): Either[StripeApiError, StripePaymentData] = {
+    val maybeData = for {
+      email <- Option(paymentIntent.getReceiptEmail).filter(_.nonEmpty)
+      currency <- Option(paymentIntent.getCurrency).flatMap(Currency.withNameInsensitiveOption)
+      amount <- Option(paymentIntent.getAmount)
+    } yield StripePaymentData(NonEmptyString(email), currency, BigDecimal(amount) / 100, Some(StripePaypal))
+    maybeData.toRight {
+      logger.error(s"Stripe Payment Intent ${paymentIntent.getId} is missing receipt email, currency or amount")
+      StripeApiError.fromString("Payment Intent is missing required details", publicKey = None)
+    }
+  }
 
   private def paymentIntentSucceeded(
       request: StripeRequest,
@@ -310,7 +367,7 @@ class StripeBackend(
         identityIdWithGuestAccountCreationToken => Some(identityIdWithGuestAccountCreationToken),
       )
 
-  private def validateRefundHook(refundHook: StripeRefundHook): EitherT[Future, BackendError, Unit] =
+  private def validateRefundHook(refundHook: StripeRefundHook): EitherT[Future, BackendError, String] =
     stripeService
       .validateRefundHook(refundHook)
       .leftMap(BackendError.fromStripeApiError)

@@ -5,8 +5,10 @@ describe('buildCheckoutUrl', () => {
 	describe('Contribution', () => {
 		it('builds the correct URL with product, ratePlan and contribution amount', () => {
 			const url = buildCheckoutUrl(SupportRegionId.UK, {
-				product: 'Contribution',
-				ratePlan: 'Monthly',
+				tierProductAndRatePlan: {
+					productKey: 'Contribution',
+					ratePlanKey: 'Monthly',
+				},
 				contribution: 5,
 			});
 			expect(url).toBe(
@@ -16,8 +18,10 @@ describe('buildCheckoutUrl', () => {
 
 		it('encodes the contribution amount as a string', () => {
 			const url = buildCheckoutUrl(SupportRegionId.UK, {
-				product: 'Contribution',
-				ratePlan: 'Annual',
+				tierProductAndRatePlan: {
+					productKey: 'Contribution',
+					ratePlanKey: 'Annual',
+				},
 				contribution: 120,
 			});
 			expect(url).toContain('contribution=120');
@@ -27,16 +31,20 @@ describe('buildCheckoutUrl', () => {
 	describe('SupporterPlus', () => {
 		it('builds the correct URL without a promo code', () => {
 			const url = buildCheckoutUrl(SupportRegionId.US, {
-				product: 'SupporterPlus',
-				ratePlan: 'Monthly',
+				tierProductAndRatePlan: {
+					productKey: 'SupporterPlus',
+					ratePlanKey: 'Monthly',
+				},
 			});
 			expect(url).toBe('/us/checkout?product=SupporterPlus&ratePlan=Monthly');
 		});
 
 		it('includes promoCode when provided', () => {
 			const url = buildCheckoutUrl(SupportRegionId.US, {
-				product: 'SupporterPlus',
-				ratePlan: 'Annual',
+				tierProductAndRatePlan: {
+					productKey: 'SupporterPlus',
+					ratePlanKey: 'Annual',
+				},
 				contribution: undefined,
 				promoCode: 'SPROMO',
 			});
@@ -47,8 +55,10 @@ describe('buildCheckoutUrl', () => {
 
 		it('omits promoCode when undefined', () => {
 			const url = buildCheckoutUrl(SupportRegionId.US, {
-				product: 'SupporterPlus',
-				ratePlan: 'Monthly',
+				tierProductAndRatePlan: {
+					productKey: 'SupporterPlus',
+					ratePlanKey: 'Monthly',
+				},
 			});
 			expect(url).not.toContain('promoCode');
 		});
@@ -57,8 +67,10 @@ describe('buildCheckoutUrl', () => {
 	describe('DigitalSubscription', () => {
 		it('builds the correct URL without a promo code', () => {
 			const url = buildCheckoutUrl(SupportRegionId.CA, {
-				product: 'DigitalSubscription',
-				ratePlan: 'Monthly',
+				tierProductAndRatePlan: {
+					productKey: 'DigitalSubscription',
+					ratePlanKey: 'Monthly',
+				},
 			});
 			expect(url).toBe(
 				'/ca/checkout?product=DigitalSubscription&ratePlan=Monthly',
@@ -67,8 +79,10 @@ describe('buildCheckoutUrl', () => {
 
 		it('includes promoCode when provided', () => {
 			const url = buildCheckoutUrl(SupportRegionId.CA, {
-				product: 'DigitalSubscription',
-				ratePlan: 'Annual',
+				tierProductAndRatePlan: {
+					productKey: 'DigitalSubscription',
+					ratePlanKey: 'Annual',
+				},
 				contribution: undefined,
 				promoCode: 'DIGISUB20',
 			});
@@ -81,8 +95,10 @@ describe('buildCheckoutUrl', () => {
 	describe('URL format', () => {
 		it('always starts with support Region Id?', () => {
 			const url = buildCheckoutUrl(SupportRegionId.EU, {
-				product: 'Contribution',
-				ratePlan: 'Monthly',
+				tierProductAndRatePlan: {
+					productKey: 'Contribution',
+					ratePlanKey: 'Monthly',
+				},
 				contribution: 5,
 			});
 			expect(url).toMatch(/^\/eu\/checkout\?/);
@@ -90,8 +106,10 @@ describe('buildCheckoutUrl', () => {
 
 		it('does not include contribution for SupporterPlus', () => {
 			const url = buildCheckoutUrl(SupportRegionId.EU, {
-				product: 'SupporterPlus',
-				ratePlan: 'Monthly',
+				tierProductAndRatePlan: {
+					productKey: 'SupporterPlus',
+					ratePlanKey: 'Monthly',
+				},
 				contribution: undefined,
 				promoCode: 'TEST',
 			});
@@ -100,8 +118,10 @@ describe('buildCheckoutUrl', () => {
 
 		it('does not include contribution for DigitalSubscription', () => {
 			const url = buildCheckoutUrl(SupportRegionId.UK, {
-				product: 'DigitalSubscription',
-				ratePlan: 'Annual',
+				tierProductAndRatePlan: {
+					productKey: 'DigitalSubscription',
+					ratePlanKey: 'Annual',
+				},
 			});
 			expect(url).not.toContain('contribution');
 		});

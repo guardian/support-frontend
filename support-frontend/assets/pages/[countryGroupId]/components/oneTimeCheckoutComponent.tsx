@@ -100,7 +100,6 @@ import { ContributionCheckoutFinePrint } from 'pages/supporter-plus-landing/comp
 import { CoverTransactionCost } from 'pages/supporter-plus-landing/components/coverTransactionCost';
 import { FinePrint } from 'pages/supporter-plus-landing/components/finePrint';
 import { FooterTsAndCs } from 'pages/supporter-plus-landing/components/footerTsAndCs';
-import { PatronsMessage } from 'pages/supporter-plus-landing/components/patronsMessage';
 import { CheckoutNudgeSelector } from '../../../components/checkoutNudge/checkoutNudge';
 import type { CheckoutNudgeSettings } from '../../../helpers/abTests/checkoutNudgeAbTests';
 import useEmailMarketingUtmSession from '../../../helpers/customHooks/useEmailMarketingUtmSession';
@@ -674,10 +673,7 @@ export function OneTimeCheckoutComponent({
 						confirmParams: {
 							return_url: stripePayPalReturnUrl(
 								countryGroupId,
-								email,
 								stripePublicKey,
-								currencyKey,
-								finalAmount,
 							),
 						},
 					});
@@ -1360,7 +1356,6 @@ export function OneTimeCheckoutComponent({
 					</BoxContents>
 				</Box>
 			</form>
-			<PatronsMessage countryGroupId={countryGroupId} mobileTheme={'light'} />
 			<ContributionCheckoutFinePrint mobileTheme={'light'} />
 			{isProcessingPayment && (
 				<LoadingOverlay>

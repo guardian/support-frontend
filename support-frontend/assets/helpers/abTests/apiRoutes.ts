@@ -11,6 +11,11 @@ const apiRoutes = {
 		scala: '/postcode-lookup',
 		express: '/api/postcode-lookup',
 	},
+	invitation: {
+		test: 'invitationApiLookup',
+		scala: '/invitation',
+		express: '/api/invitation',
+	},
 } as const;
 
 type ApiRouteKey = keyof typeof apiRoutes;

@@ -1,3 +1,4 @@
+import { BillingPeriod } from '@modules/product/billingPeriod';
 import type { CreateSubscriptionResponse } from '@modules/zuora/createSubscription/createSubscription';
 import type { PreviewCreateSubscriptionResponse } from '@modules/zuora/createSubscription/previewCreateSubscription';
 import { buildFromState } from '../acquisitionData/acquisitionDataRowBuilder';
@@ -128,11 +129,22 @@ test.each([
 	},
 );
 
+test('buildFromState maps a newspaper product to a print subscription', () => {
+	expect(buildAcquisitionOutput().acquisitionRow.product).toBe(
+		'PRINT_SUBSCRIPTION',
+	);
+});
+
 function buildAcquisitionOutput(consentFields: Record<string, unknown> = {}) {
 	const input = wrapperSchemaForState(createZuoraSubscriptionStateSchema).parse(
 		{
 			...paperJson,
-			state: { ...paperJson.state, ...consentFields },
+			state: {
+				...paperJson.state,
+				// Differs from the catalog product so the test fails if the legacy field is read
+				product: { currency: 'GBP', productType: 'GuardianAdLite' },
+				...consentFields,
+			},
 		},
 	);
 	const previewInvoices = {
@@ -157,5 +169,8 @@ function buildAcquisitionOutput(consentFields: Record<string, unknown> = {}) {
 		previewInvoices,
 	);
 
-	return { output, acquisitionRow: buildFromState(output.state) };
+	return {
+		output,
+		acquisitionRow: buildFromState(output.state, BillingPeriod.Monthly),
+	};
 }

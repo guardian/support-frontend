@@ -65,7 +65,6 @@ describe('getRenewalTermPolicyCopy', () => {
 	);
 
 	it.each([
-		['GuardianAdLite', 'Monthly'],
 		['SupporterPlus', 'Monthly'],
 		['SupporterPlus', 'Annual'],
 		['DigitalSubscription', 'Monthly'],
@@ -201,7 +200,6 @@ describe('getRenewalTermPolicyCopy', () => {
 			jest.useRealTimers();
 		});
 		it.each([
-			['GuardianAdLite', 'Monthly', sixMonths],
 			['SupporterPlus', 'Monthly', sixMonths],
 			['SupporterPlus', 'Annual', oneYear],
 			['DigitalSubscription', 'Monthly', sixMonths],

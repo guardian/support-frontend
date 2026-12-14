@@ -1,3 +1,4 @@
+import type { CurrencyCode } from '@modules/internationalisation/currency';
 import { currencyCodeSchema } from '@modules/internationalisation/schemas';
 import {
 	fulfilmentOptionsSchema,
@@ -66,3 +67,9 @@ export const productTypeSchema = z.discriminatedUnion('productType', [
 ]);
 export type ProductType = z.infer<typeof productTypeSchema>;
 export type ProductTypeName = ProductType['productType'];
+
+// Older in-flight executions only carry the currency inside the legacy product
+export const getCurrency = (state: {
+	currency?: CurrencyCode;
+	product: ProductType;
+}): CurrencyCode => state.currency ?? state.product.currency;

@@ -30,6 +30,14 @@ export function getPreContractLinkByProduct(
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
 ): string | undefined {
+	if (
+		ratePlanKey === 'OneYearStudent' ||
+		ratePlanKey === 'OneYearGift' ||
+		ratePlanKey === 'ThreeMonthGift'
+	) {
+		return undefined;
+	}
+
 	return isObserverProduct(productKey, ratePlanKey)
 		? observerLinks.PRE_CONTRACT
 		: preContractLinkByProduct[productKey];
@@ -64,7 +72,8 @@ export default function PreContractLink({
 				</>
 			) : (
 				<>
-					For more important information about your subscription click {link}.
+					For more <strong>important information</strong> about your
+					subscription click {link}.
 				</>
 			)}
 		</p>

@@ -25,6 +25,25 @@ const marginTop = css`
 	margin-top: ${space[1]}px;
 `;
 
+const getContributionTermsLink = (
+	countryGroupId: CountryGroupId,
+	isDigitalDmcc?: boolean,
+) => {
+	const dmccContributionTermsLink =
+		'https://www.theguardian.com/info/contribution-policy';
+	return isDigitalDmcc
+		? dmccContributionTermsLink
+		: contributionsTermsLinks[countryGroupId];
+};
+const getTextLink = (
+	countryGroupId: CountryGroupId,
+	isDigitalDmcc?: boolean,
+) => {
+	return textLink(
+		isDigitalDmcc ? 'Contribution Policy' : 'Terms and Conditions',
+		getContributionTermsLink(countryGroupId, isDigitalDmcc),
+	);
+};
 interface FooterTsAndCsProps {
 	productKey: ActiveProductKey;
 	countryGroupId: CountryGroupId;
@@ -35,8 +54,7 @@ export function FooterTsAndCs({
 	countryGroupId,
 	ratePlanKey,
 }: FooterTsAndCsProps) {
-	const { isPrintDmcc } = useDmccLayout(productKey, ratePlanKey);
-	const privacy = <a href={privacyLink}>Privacy Policy</a>;
+	const { isDigitalDmcc, isPrintDmcc } = useDmccLayout(productKey, ratePlanKey);
 	const getProductNameSummary = (): string => {
 		switch (productKey) {
 			case 'GuardianAdLite':
@@ -47,6 +65,8 @@ export function FooterTsAndCs({
 	};
 	const getProductTerms = (): JSX.Element => {
 		switch (productKey) {
+			case 'Contribution':
+				return getTextLink(countryGroupId, isDigitalDmcc);
 			case 'GuardianAdLite':
 				return textLink('Terms', guardianAdLiteTermsLink);
 			case 'DigitalSubscription':
@@ -56,15 +76,12 @@ export function FooterTsAndCs({
 			case 'HomeDelivery':
 			case 'NationalDelivery':
 			case 'SubscriptionCard':
-				return textLink('Terms & Conditions', paperTermsLink);
+				return textLink('Terms and Conditions', paperTermsLink);
 			case 'GuardianWeeklyDomestic':
 			case 'GuardianWeeklyRestOfWorld':
-				return textLink('Terms & Conditions', guardianWeeklyTermsLink);
+				return textLink('Terms and Conditions', guardianWeeklyTermsLink);
 			default:
-				return textLink(
-					'Terms and Conditions',
-					contributionsTermsLinks[countryGroupId],
-				);
+				return getTextLink(countryGroupId);
 		}
 	};
 
@@ -81,14 +98,14 @@ export function FooterTsAndCs({
 	const personalData = (
 		<p css={marginTop}>
 			To find out what personal data we collect and how we use it, please visit
-			our {privacy}.
+			our {textLink('Privacy Policy', privacyLink)}.
 		</p>
 	);
 	const personalDataDmccPrint = (
 		<p css={marginTop}>
 			We will share your contact and subscription details with our fulfilment
 			partners. To find out what personal data we collect and how we use it,
-			please visit our {privacy}.
+			please visit our {textLink('Privacy Policy', privacyLink)}.
 		</p>
 	);
 

@@ -90,8 +90,16 @@ object StripePaymentIntentRequest {
       similarProductsConsent: Option[Boolean],
   ) extends StripeRequest
 
+  // Payment details are deliberately absent: they are derived from the retrieved Payment Intent, never the client.
+  // This case class represents the data as it arrives from the PayPal redirect, before we've derived paymentData.
   case class CompleteStripePaypalPayment(
       paymentIntentId: String,
+      acquisitionData: AcquisitionData,
+      publicKey: StripePublicKey,
+      similarProductsConsent: Option[Boolean],
+  )
+
+  case class VerifiedStripePaypalPayment(
       paymentData: StripePaymentData,
       acquisitionData: AcquisitionData,
       publicKey: StripePublicKey,

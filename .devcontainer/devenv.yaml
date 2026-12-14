@@ -25,6 +25,7 @@ forwardPorts:
   - '9210' # Play
   - '9001' # Storybook
   - '9500' # Playwright report
+  - '9000' # Payment API
 
 # Optional: Extra switches for container generation (passed to `docker create`)
 runArgs:
@@ -60,7 +61,7 @@ postCreateCommand:
 containerEnv:
   - name: AWS_PROFILE
     value: membership
-# Uncomment this if you need to make authenticated requests to GitHub from within the container. 
+# Uncomment this if you need to make authenticated requests to GitHub from within the container.
 # This makes the GITHUB_TOKEN environment variable from the host available within the container.
 #   - name: GITHUB_TOKEN
 #     value: '${localEnv:GITHUB_TOKEN}'

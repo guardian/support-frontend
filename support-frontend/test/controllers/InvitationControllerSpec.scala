@@ -33,39 +33,51 @@ class InvitationControllerSpec extends AnyWordSpec with Matchers {
 
   "resultFromGetInvitation" should {
     "return the upstream status when it is not 200" in {
-      val result = InvitationController.resultFromGetInvitation(404, """{"message":"not found"}""", nowMillis = 0)
+      val result = InvitationController.resultFromGetInvitation(404, """{"message":"not found"}""", nowSeconds = 0)
       result.header.status mustBe 404
     }
 
     "return 200 when the invitation has not expired" in {
-      val result = InvitationController.resultFromGetInvitation(200, invitationBody(2000), nowMillis = 1500)
+      val result = InvitationController.resultFromGetInvitation(200, invitationBody(2000), nowSeconds = 1500)
       result.header.status mustBe 200
     }
 
     "return 410 with reason expired when the invitation has expired" in {
-      val result = InvitationController.resultFromGetInvitation(200, invitationBody(1000), nowMillis = 2000)
+      val result = InvitationController.resultFromGetInvitation(200, invitationBody(1000), nowSeconds = 2000)
       result.header.status mustBe 410
       jsonBody(result) mustBe Json.obj("reason" -> "expired")
     }
 
     "return 410 with reason expired when expiryDate equals now" in {
-      val result = InvitationController.resultFromGetInvitation(200, invitationBody(1000), nowMillis = 1000)
+      val result = InvitationController.resultFromGetInvitation(200, invitationBody(1000), nowSeconds = 1000)
       result.header.status mustBe 410
       jsonBody(result) mustBe Json.obj("reason" -> "expired")
+    }
+
+    "use the current time in epoch seconds by default" in {
+      val nowSeconds = System.currentTimeMillis() / 1000
+      InvitationController
+        .resultFromGetInvitation(200, invitationBody(nowSeconds + 60))
+        .header
+        .status mustBe 200
+      InvitationController
+        .resultFromGetInvitation(200, invitationBody(nowSeconds - 60))
+        .header
+        .status mustBe 410
     }
 
     "return 410 with reason alreadyAccepted when upstream reports the invitation is gone" in {
       val result = InvitationController.resultFromGetInvitation(
         410,
         """"Invitation has already been accepted"""",
-        nowMillis = 0,
+        nowSeconds = 0,
       )
       result.header.status mustBe 410
       jsonBody(result) mustBe Json.obj("reason" -> "alreadyAccepted")
     }
 
     "return 500 when a 200 response is missing expiryDate" in {
-      val result = InvitationController.resultFromGetInvitation(200, """{"invitationCode":"abc"}""", nowMillis = 0)
+      val result = InvitationController.resultFromGetInvitation(200, """{"invitationCode":"abc"}""", nowSeconds = 0)
       result.header.status mustBe 500
     }
   }

@@ -697,14 +697,7 @@ DmccaSubcardSunday.args = {
 			text: benefit.copy,
 		})),
 	],
-	tsAndCs: (
-		<OrderSummaryTsAndCs
-			productKey={'SubscriptionCard'}
-			ratePlanKey={'Sunday'}
-			countryGroupId={GBPCountries}
-			thresholdAmount={15}
-		/>
-	),
+	tsAndCs: null,
 	tsAndCsDmcc: (
 		<OrderSummaryTsAndCsDmcca
 			productKey={'SubscriptionCard'}
@@ -742,14 +735,7 @@ DmccaHomedeliveryEveryday.args = {
 			text: benefit.copy,
 		})),
 	],
-	tsAndCs: (
-		<OrderSummaryTsAndCs
-			productKey={'HomeDelivery'}
-			ratePlanKey={'EverydayPlus'}
-			countryGroupId={GBPCountries}
-			thresholdAmount={15}
-		/>
-	),
+	tsAndCs: null,
 	tsAndCsDmcc: (
 		<OrderSummaryTsAndCsDmcca
 			productKey={'HomeDelivery'}

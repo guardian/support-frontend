@@ -67,7 +67,7 @@ export function ObserverPolicy({
 			</p>
 			<p>
 				You can cancel for a full refund within 14 days of signing up or within
-				14 days of your first newspaper, whichever is later. Follow to{' '}
+				14 days of your first newspaper, whichever is later. Follow{' '}
 				{textLink('this link', observerLinks.TERMS)} to find out more about your
 				cancellation rights.
 			</p>

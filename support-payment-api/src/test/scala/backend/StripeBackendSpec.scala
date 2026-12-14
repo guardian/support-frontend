@@ -108,9 +108,9 @@ class StripeBackendFixture(implicit ec: ExecutionContext) extends MockitoSugar {
     EitherT.right(Future.successful(IdentityUserDetails("1", Current)))
   val identityResponseError: EitherT[Future, IdentityClient.ContextualError, IdentityUserDetails] =
     EitherT.left(Future.successful(identityError))
-  val validateRefundHookSuccess: EitherT[Future, StripeApiError, Unit] =
-    EitherT.right(Future.successful(()))
-  val validateRefundHookFailure: EitherT[Future, StripeApiError, Unit] =
+  val validateRefundHookSuccess: EitherT[Future, StripeApiError, String] =
+    EitherT.right(Future.successful("verified_charge_id"))
+  val validateRefundHookFailure: EitherT[Future, StripeApiError, String] =
     EitherT.left(Future.successful(stripeApiError))
   val databaseResponseError: EitherT[Future, ContributionsStoreService.Error, Unit] =
     EitherT.left(Future.successful(dbError))
@@ -439,6 +439,14 @@ class StripeBackendSpec
         stripeBackend.processRefundHook(stripeHook).futureRight mustBe ()
       }
 
+      "flag the charge returned by the verified event, not the one in the webhook body" in new StripeBackendFixture {
+        when(mockStripeService.validateRefundHook(stripeHook)).thenReturn(validateRefundHookSuccess)
+        when(mockDatabaseService.flagContributionAsRefunded("verified_charge_id")).thenReturn(databaseResponse)
+        stripeBackend.processRefundHook(stripeHook).futureRight mustBe ()
+        verify(mockDatabaseService).flagContributionAsRefunded("verified_charge_id")
+        verify(mockDatabaseService, never()).flagContributionAsRefunded(stripeHook.data.`object`.id)
+      }
+
     }
 
     "tracking the contribution" should {
@@ -528,7 +536,7 @@ class StripeBackendSpec
 
       "reject PayPal completion for an unsucceeded Stripe PaymentIntent" in new StripeBackendFixture {
         val request =
-          CompleteStripePaypalPayment("pi_checkout", stripePaymentData, acquisitionData, stripePublicKey, None)
+          CompleteStripePaypalPayment("pi_checkout", acquisitionData, stripePublicKey, None)
         when(mockStripeService.getPaymentIntent(request.paymentIntentId, stripePublicKey))
           .thenReturn(paymentServiceIntentResponse)
         when(paymentIntentMock.getStatus).thenReturn("requires_payment_method")
@@ -643,6 +651,68 @@ class StripeBackendSpec
         stripeBackend.confirmPaymentIntent(confirmPaymentIntent, clientBrowserInfo).futureLeft mustBe
           StripeApiError.fromString(s"Unexpected status on Stripe Payment Intent: canceled", None)
 
+      }
+    }
+
+    "a request is made to complete a Stripe PayPal payment" should {
+      val completeRequest = StripePaymentIntentRequest.CompleteStripePaypalPayment(
+        "id",
+        AcquisitionData(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None),
+        StripePublicKey("pk_test_FOOBAR"),
+        similarProductsConsent = Some(false),
+      )
+
+      "return an error, and do no post-payment work, if the Payment Intent has not succeeded" in new StripeBackendFixture {
+        populatePaymentIntentMock()
+        when(paymentIntentMock.getStatus).thenReturn("requires_payment_method")
+        when(mockStripeService.getPaymentIntent("id", completeRequest.publicKey))
+          .thenReturn(paymentServiceIntentResponse)
+
+        stripeBackend.completeStripePaypalPayment(completeRequest, clientBrowserInfo).futureLeft mustBe
+          StripeApiError.fromString("Unexpected status on Stripe Payment Intent: requires_payment_method", None)
+
+        verifyNoInteractions(mockIdentityService)
+        verifyNoInteractions(mockEmailService)
+        verifyNoInteractions(mockDatabaseService)
+      }
+
+      "use the email on the retrieved Payment Intent" in new StripeBackendFixture {
+        populateChargeMock()
+        populatePaymentIntentMock()
+        when(paymentIntentMock.getStatus).thenReturn("succeeded")
+        when(paymentIntentMock.getReceiptEmail).thenReturn("intent-owner@example.com")
+        when(mockStripeService.getPaymentIntent("id", completeRequest.publicKey))
+          .thenReturn(paymentServiceIntentResponse)
+        when(mockDatabaseService.insertContributionData(any())).thenReturn(databaseResponseError)
+        when(mockSupporterProductDataService.insertContributionData(any())(any()))
+          .thenReturn(supporterProductDataResponse)
+        when(mockAcquisitionsEventBusService.putAcquisitionEvent(any())).thenReturn(acquisitionsEventBusResponse)
+        when(mockIdentityService.getOrCreateIdentityIdFromEmail("intent-owner@example.com"))
+          .thenReturn(identityResponse)
+        when(mockEmailService.sendThankYouEmail(any())).thenReturn(emailServiceErrorResponse)
+
+        stripeBackend.completeStripePaypalPayment(completeRequest, clientBrowserInfo).futureRight mustBe
+          StripePaymentIntentsApiResponse.Success(Some(Current), Some("id"))
+
+        verify(mockIdentityService).getOrCreateIdentityIdFromEmail("intent-owner@example.com")
+      }
+
+      "return a successful response if the Payment Intent has no email" in new StripeBackendFixture {
+        populatePaymentIntentMock()
+        when(paymentIntentMock.getStatus).thenReturn("succeeded")
+        when(paymentIntentMock.getReceiptEmail).thenReturn(null)
+        when(mockStripeService.getPaymentIntent("id", completeRequest.publicKey))
+          .thenReturn(paymentServiceIntentResponse)
+
+        stripeBackend.completeStripePaypalPayment(completeRequest, clientBrowserInfo).futureRight mustBe
+          StripePaymentIntentsApiResponse.Success(None)
+
+        verifyNoInteractions(mockIdentityService)
+        verify(mockCloudWatchService, times(1)).recordPaymentSuccess(PaymentProvider.Stripe)
+        verify(mockCloudWatchService, times(1)).recordPostPaymentTasksError(
+          PaymentProvider.Stripe,
+          "Failed to get payment data from intent id: Payment Intent is missing required details",
+        )
       }
     }
   }

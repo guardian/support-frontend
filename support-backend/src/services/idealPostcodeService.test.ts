@@ -49,5 +49,30 @@ describe('IdealPostcodeService', () => {
 
 			expect(result).toEqual([]);
 		});
+
+		it('returns an empty array if a 200 is received with an object result', async () => {
+			const postcode = 'N1 7GU';
+			fetchMock.get(`${BASE_URL}${encodeURIComponent(postcode)}`, {
+				result: { postcode: 'N1 7GU' },
+			});
+
+			const service = new IdealPostcodeService('test_api_key');
+			const result = await service.find(postcode);
+
+			expect(result).toEqual([]);
+		});
+
+		it('throws if the result is neither an address list nor an object', async () => {
+			const postcode = 'N1 6GU';
+			fetchMock.get(`${BASE_URL}${encodeURIComponent(postcode)}`, {
+				result: 'unexpected',
+			});
+
+			const service = new IdealPostcodeService('test_api_key');
+
+			await expect(service.find(postcode)).rejects.toThrow(
+				'Invalid postcode response',
+			);
+		});
 	});
 });

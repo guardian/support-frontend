@@ -168,6 +168,7 @@ object Fixtures {
           $requestIdJson,
           $userJson,
           "product": ${contribution(amount = amount, billingPeriod = billingPeriod)},
+          "currency": "GBP",
           "analyticsInfo": {
             "paymentProvider": "Stripe",
             "isGiftPurchase": false

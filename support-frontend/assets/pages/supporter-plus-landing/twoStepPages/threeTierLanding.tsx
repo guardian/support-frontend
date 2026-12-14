@@ -27,6 +27,7 @@ import type { ContributionType } from 'helpers/contributions';
 import { Country } from 'helpers/internationalisation/classes/country';
 import { glyph } from 'helpers/internationalisation/currency';
 import { getSourceConfig } from 'helpers/landingPage/sourceConfig';
+import type { TierProductKey } from 'helpers/productCatalog';
 import { contributionTypeToBillingPeriod } from 'helpers/productPrice/billingPeriods';
 import {
 	clearSourceContext,
@@ -40,7 +41,6 @@ import {
 	getSanitisedHtml,
 	replaceDatePlaceholder,
 } from '../../../helpers/utilities/utilities';
-import type { TierProductKey } from '../../[countryGroupId]/helpers/getDigitalRatePlanKey';
 import { getDigitalRatePlanKey } from '../../[countryGroupId]/helpers/getDigitalRatePlanKey';
 import { getSupportRegionIdConfig } from '../../supportRegionConfig';
 import Countdown from '../components/countdown';
@@ -225,19 +225,15 @@ export function ThreeTierLanding({
 	const { enableDeepDiscount } = useFeatureSwitches();
 
 	const getTierCard = (productKey: TierProductKey) => {
-		const ratePlanKey = getDigitalRatePlanKey(
+		const tierProductAndRatePlan = getDigitalRatePlanKey(
 			supportRegionId,
 			productKey,
 			contributionType,
 		);
-		const promotion = getTierCardPromotion({
-			productKey,
-			ratePlanKey,
-		});
+		const promotion = getTierCardPromotion(tierProductAndRatePlan);
 		return getTierCardContent({
 			supportRegionId,
-			productKey,
-			ratePlanKey,
+			tierProductAndRatePlan,
 			landingPageVariant,
 			urlSelectedAmount,
 			enableDeepDiscount,
@@ -256,8 +252,8 @@ export function ThreeTierLanding({
 
 	const showTaxDisclaimer = tierCards.some(
 		(tierCard) =>
-			tierCard.ratePlan === 'AnnualTaxExclusive' ||
-			tierCard.ratePlan === 'MonthlyTaxExclusive',
+			tierCard.tierProductAndRatePlan.ratePlanKey === 'AnnualTaxExclusive' ||
+			tierCard.tierProductAndRatePlan.ratePlanKey === 'MonthlyTaxExclusive',
 	);
 
 	const showWeeklyPrice =

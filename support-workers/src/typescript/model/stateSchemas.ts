@@ -1,7 +1,8 @@
-import { productPurchaseSchema } from '@modules/product-catalog/productPurchaseSchema';
+import { currencyCodeSchema } from '@modules/internationalisation/schemas';
 import { appliedPromotionSchema } from '@modules/promotions/v1/schema';
 import { optionalDropNulls } from '@modules/schemaUtils';
 import { boolean, z } from 'zod';
+import { activeProductPurchaseSchema } from './activeProduct';
 import { addressSchema } from './address';
 import type { CheckoutFailureState } from './checkoutFailureState';
 import { cmpConsentSnapshotSchema } from './cmpConsentSnapshot';
@@ -103,7 +104,9 @@ export const baseStateSchema = z.object({
 	user: userSchema,
 	giftRecipient: optionalDropNulls(giftRecipientSchema),
 	product: productTypeSchema,
-	productInformation: productPurchaseSchema,
+	// Optional until executions started before this field existed have drained
+	currency: optionalDropNulls(currencyCodeSchema),
+	productInformation: activeProductPurchaseSchema,
 	analyticsInfo: analyticsInfoSchema,
 	firstDeliveryDate: optionalDropNulls(dateOrDateStringSchema),
 	appliedPromotion: optionalDropNulls(appliedPromotionSchema),

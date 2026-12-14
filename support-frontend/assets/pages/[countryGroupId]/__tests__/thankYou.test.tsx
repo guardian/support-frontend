@@ -7,7 +7,8 @@ import { useFeatureSwitches } from 'contexts/FeatureSwitchesContext';
 import type * as ProductCatalogFixture from 'fixtures/productCatalogFixture';
 import type { LandingPageVariant } from 'helpers/globalsAndSwitches/landingPageSettings';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
-import { productCatalog } from 'helpers/productCatalog';
+import type * as ProductCatalog from 'helpers/productCatalog';
+import { activeRatePlanKeys, productCatalog } from 'helpers/productCatalog';
 import { successfulContributionConversion } from 'helpers/tracking/googleTagManager';
 import { trackMParticleConversion } from 'helpers/tracking/mparticleConversions';
 import type * as MParticleConversions from 'helpers/tracking/mparticleConversions';
@@ -42,6 +43,9 @@ jest.mock('helpers/productCatalog', () => {
 		throw new Error('SupporterPlus is missing from the catalog fixture');
 	}
 	return {
+		activeRatePlanKeys: jest.requireActual<typeof ProductCatalog>(
+			'helpers/productCatalog',
+		).activeRatePlanKeys,
 		isProductKey: (productKey: string) => productKey in productCatalogFixture,
 		productCatalog: {
 			...productCatalogFixture,
@@ -100,8 +104,8 @@ const appConfig = {
 const landingPageSettings = {} as LandingPageVariant;
 const webConfig = { apiKey: 'public-web-key', isDevelopmentMode: true };
 
-// The recurring plans in the catalog fixture for products served by this route.
-// Discount is a price adjustment, and one-time contributions use the no-product URL.
+// The active recurring plans for products served by this route.
+// One-time contributions use the no-product URL.
 const recurringProducts = [
 	'Contribution',
 	'DigitalSubscription',
@@ -118,9 +122,14 @@ const catalogConversions = recurringProducts.flatMap((productType) => {
 	if (!product) {
 		throw new Error(`${productType} is missing from the catalog fixture`);
 	}
-	return Object.entries(product.ratePlans)
-		.filter(([ratePlan]) => ratePlan !== 'Discount')
-		.map(([ratePlan, details]) => ({
+	return activeRatePlanKeys[productType].map((ratePlan) => {
+		const details = product.ratePlans[ratePlan];
+		if (!details) {
+			throw new Error(
+				`${productType}/${ratePlan} is missing from the catalog fixture`,
+			);
+		}
+		return {
 			productType,
 			ratePlan,
 			value: productType === 'Contribution' ? 7 : details.pricing.GBP,
@@ -134,7 +143,8 @@ const catalogConversions = recurringProducts.flatMap((productType) => {
 					: details.billingPeriod === 'Quarter'
 					? 'Quarterly'
 					: 'Monthly',
-		}));
+		};
+	});
 });
 
 const successfulOrder = {
@@ -164,7 +174,7 @@ describe('ThankYou conversion tracking', () => {
 		jest
 			.mocked(trackMParticleConversion)
 			.mockImplementation((_config, _createPurchase, onRouteSelected) => {
-				onRouteSelected('mparticle');
+				onRouteSelected('mparticle', 'mparticle-selected');
 				return () => undefined;
 			});
 		window.history.replaceState(
@@ -196,6 +206,7 @@ describe('ThankYou conversion tracking', () => {
 				'SupporterPlus',
 				'gtm',
 				'server-transaction-123',
+				'feature-switch-disabled',
 			);
 		});
 		expect(jest.mocked(OnboardingComponent)).toHaveBeenCalledTimes(1);
@@ -219,6 +230,7 @@ describe('ThankYou conversion tracking', () => {
 				'SupporterPlus',
 				'gtm',
 				'server-transaction-123',
+				'feature-switch-disabled',
 			);
 		});
 		expect(jest.mocked(ThankYouComponent)).toHaveBeenCalledTimes(1);
@@ -340,6 +352,7 @@ describe('ThankYou conversion tracking', () => {
 						'SupporterPlus',
 						native ? 'mparticle' : 'gtm',
 						'A-S001',
+						native ? 'mparticle-selected' : 'feature-switch-disabled',
 					],
 				]);
 				const updatedOrder = {
@@ -493,6 +506,7 @@ describe('ThankYou conversion tracking', () => {
 			'SupporterPlus',
 			'gtm',
 			resolveId,
+			'transaction-id-missing',
 		);
 		expect(resolveId).not.toHaveBeenCalled();
 		expect(trackMParticleConversion).not.toHaveBeenCalled();
@@ -502,7 +516,7 @@ describe('ThankYou conversion tracking', () => {
 		jest
 			.mocked(trackMParticleConversion)
 			.mockImplementationOnce((_config, _createPurchase, onRouteSelected) => {
-				onRouteSelected('gtm');
+				onRouteSelected('gtm', 'consent-requirements-not-met');
 				return () => undefined;
 			});
 		jest.mocked(useFeatureSwitches).mockReturnValue({
@@ -526,6 +540,7 @@ describe('ThankYou conversion tracking', () => {
 			'SupporterPlus',
 			'gtm',
 			'server-transaction-123',
+			'consent-requirements-not-met',
 		);
 	});
 
@@ -536,7 +551,7 @@ describe('ThankYou conversion tracking', () => {
 			jest
 				.mocked(trackMParticleConversion)
 				.mockImplementationOnce((_config, _createPurchase, onRouteSelected) => {
-					onRouteSelected('mparticle');
+					onRouteSelected('mparticle', 'mparticle-selected');
 					return cancel;
 				});
 			jest.mocked(useFeatureSwitches).mockReturnValue({
@@ -559,6 +574,7 @@ describe('ThankYou conversion tracking', () => {
 				'SupporterPlus',
 				'mparticle',
 				'server-transaction-123',
+				'mparticle-selected',
 			);
 			const conversionCall = jest.mocked(trackMParticleConversion).mock
 				.calls[0];
@@ -634,6 +650,7 @@ describe('ThankYou conversion tracking', () => {
 				productType,
 				'mparticle',
 				'server-transaction-123',
+				'mparticle-selected',
 			);
 		},
 	);
@@ -749,6 +766,7 @@ describe('ThankYou conversion tracking', () => {
 			'SupporterPlus',
 			'gtm',
 			'server-transaction-123',
+			'feature-switch-disabled',
 		);
 	});
 
@@ -767,6 +785,7 @@ describe('ThankYou conversion tracking', () => {
 			'SupporterPlus',
 			'gtm',
 			'server-transaction-123',
+			'configuration-missing',
 		);
 		expect(trackMParticleConversion).not.toHaveBeenCalled();
 	});
