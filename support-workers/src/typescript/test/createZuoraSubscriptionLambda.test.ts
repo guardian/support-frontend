@@ -129,11 +129,22 @@ test.each([
 	},
 );
 
+test('buildFromState maps a newspaper product to a print subscription', () => {
+	expect(buildAcquisitionOutput().acquisitionRow.product).toBe(
+		'PRINT_SUBSCRIPTION',
+	);
+});
+
 function buildAcquisitionOutput(consentFields: Record<string, unknown> = {}) {
 	const input = wrapperSchemaForState(createZuoraSubscriptionStateSchema).parse(
 		{
 			...paperJson,
-			state: { ...paperJson.state, ...consentFields },
+			state: {
+				...paperJson.state,
+				// Differs from the catalog product so the test fails if the legacy field is read
+				product: { currency: 'GBP', productType: 'GuardianAdLite' },
+				...consentFields,
+			},
 		},
 	);
 	const previewInvoices = {

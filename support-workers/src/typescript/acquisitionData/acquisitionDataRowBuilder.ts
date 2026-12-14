@@ -1,12 +1,13 @@
 import type { CountryCode } from '@modules/internationalisation/country';
 import type { RecurringBillingPeriod } from '@modules/product/billingPeriod';
+import { getProductFamily } from '@modules/product-catalog/productCatalog';
 import type { ProductPurchase } from '@modules/product-catalog/productPurchaseSchema';
 import { ReaderType } from '@modules/zuora/createSubscription/readerType';
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
+import type { ActiveProductPurchase } from '../model/activeProduct';
 import type { CmpConsentSnapshot } from '../model/cmpConsentSnapshot';
 import type { PaymentMethod } from '../model/paymentMethod';
-import type { ProductType } from '../model/productType';
 import { getCurrency } from '../model/productType';
 import type {
 	SendAcquisitionEventState,
@@ -117,7 +118,7 @@ export function buildFromState(
 ): AcquisitionDataRow {
 	const { sendThankYouEmailState, acquisitionData } = state;
 	const { product, amount } = productTypeAndAmount(
-		sendThankYouEmailState.product,
+		sendThankYouEmailState.productInformation,
 	);
 	const details = getAcquisitionTypeDetails(sendThankYouEmailState);
 	const printOptions = printOptionsFromProduct(
@@ -204,26 +205,32 @@ function getAbTests(data: AcquisitionData): AbTest[] {
 	return [...data.supportAbTests, ...ref];
 }
 
-function productTypeAndAmount(product: ProductType): {
+function productTypeAndAmount(productPurchase: ActiveProductPurchase): {
 	product: AcquisitionProduct;
 	amount?: number;
 } {
-	switch (product.productType) {
-		case 'Contribution':
-			return { product: 'RECURRING_CONTRIBUTION', amount: product.amount };
+	if (productPurchase.product === 'Contribution') {
+		return {
+			product: 'RECURRING_CONTRIBUTION',
+			amount: productPurchase.amount,
+		};
+	}
+	const family = getProductFamily(productPurchase.product);
+	switch (family) {
 		case 'SupporterPlus':
 			return { product: 'SUPPORTER_PLUS' };
 		case 'TierThree':
 			return { product: 'TIER_THREE' };
-		case 'DigitalPack':
+		case 'DigitalSubscription':
 			return { product: 'DIGITAL_SUBSCRIPTION' };
-		case 'Paper':
+		case 'Newspaper':
 		case 'GuardianWeekly':
 			return { product: 'PRINT_SUBSCRIPTION' };
 		case 'GuardianAdLite':
 			return { product: 'GUARDIAN_AD_LITE' };
 		case 'Patron':
 			return { product: 'PATRON' };
+		// No default: adding an active product family forces a decision here
 	}
 }
 
