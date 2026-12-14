@@ -60,9 +60,7 @@ export const getProductLabel = (
 				channel: Channel.Observer,
 			};
 		case 'WeekendPlus':
-		case 'Weekend':
 		case 'EverydayPlus':
-		case 'Everyday':
 			return {
 				text: 'The Guardian + the Observer',
 				channel: Channel.ObserverAndGuardian,
