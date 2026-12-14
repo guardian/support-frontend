@@ -294,6 +294,7 @@ function getPromotionalCancellation({
 				case 'Sunday':
 					return undefined;
 			}
+		case 'GuardianAdLite':
 		case 'Contribution':
 		case 'OneTimeContribution':
 		case 'Patron':
