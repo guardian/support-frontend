@@ -272,7 +272,6 @@ function getPromotionalCancellation({
 				case 'ThreeMonthGift':
 				case 'OneYearGift':
 					return guardianWeeklyGift();
-					return undefined;
 			}
 		case 'SubscriptionCard':
 			switch (ratePlanKey) {
