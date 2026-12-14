@@ -35,6 +35,15 @@ const getContributionTermsLink = (
 		? dmccContributionTermsLink
 		: contributionsTermsLinks[countryGroupId];
 };
+const getTextLink = (
+	countryGroupId: CountryGroupId,
+	isDigitalDmcc?: boolean,
+) => {
+	return textLink(
+		isDigitalDmcc ? 'Contribution Policy' : 'Terms and Conditions',
+		getContributionTermsLink(countryGroupId, isDigitalDmcc),
+	);
+};
 
 interface FooterTsAndCsProps {
 	productKey: ActiveProductKey;
@@ -59,10 +68,7 @@ export function FooterTsAndCs({
 	const getProductTerms = (): JSX.Element => {
 		switch (productKey) {
 			case 'Contribution':
-				return textLink(
-					isDigitalDmcc ? 'Contribution Policy' : 'Terms and Conditions',
-					getContributionTermsLink(countryGroupId, isDigitalDmcc),
-				);
+				return getTextLink(countryGroupId, isDigitalDmcc);
 			case 'GuardianAdLite':
 				return textLink('Terms', guardianAdLiteTermsLink);
 			case 'DigitalSubscription':
@@ -77,10 +83,7 @@ export function FooterTsAndCs({
 			case 'GuardianWeeklyRestOfWorld':
 				return textLink('Terms and Conditions', guardianWeeklyTermsLink);
 			default:
-				return textLink(
-					'Terms and Conditions',
-					getContributionTermsLink(countryGroupId),
-				);
+				return getTextLink(countryGroupId);
 		}
 	};
 
