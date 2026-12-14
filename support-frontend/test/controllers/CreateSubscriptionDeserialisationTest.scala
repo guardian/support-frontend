@@ -81,8 +81,8 @@ class CreateSubscriptionDeserialisationTest extends AnyFlatSpec with Matchers wi
     val directDebitLog = CreateSubscriptionController.redactForLogging(directDebitRequest).noSpaces
     val stripeLog = CreateSubscriptionController.redactForLogging(stripeRequest).noSpaces
 
-    List("55779911", "200000", "ACNAME", "\"RT\"", "email@gu.com", "FN", "LN", "L1", "N1 9GU", "CITY").foreach {
-      sensitive => directDebitLog should not include sensitive
+    List("55779911", "200000", "ACNAME", "\"RT\"", "FN", "LN", "L1", "N1 9GU", "CITY").foreach { sensitive =>
+      directDebitLog should not include sensitive
     }
     stripeLog should not include "pm_SECRETTOKEN"
 
@@ -90,7 +90,8 @@ class CreateSubscriptionDeserialisationTest extends AnyFlatSpec with Matchers wi
     stripeLog should include("\"paymentFields\":{\"paymentType\":\"Stripe\"}")
     directDebitLog should include("\"billingAddress\":{\"country\":\"GB\"}")
     directDebitLog should include("\"productType\":\"GuardianWeekly\"")
-    directDebitLog should include("\"email\":\"[redacted]\"")
+    directDebitLog should include("\"email\":\"email@gu.com\"")
+    directDebitLog should include("\"firstName\":\"[redacted]\"")
   }
 
 }
