@@ -41,7 +41,8 @@ const GUARDIAN_APP_BENEFITS = [
 	},
 	{
 		title: 'Puzzles',
-		description: 'Play our daily word, logic and quiz games.',
+		description:
+			'Track your progress in the puzzle archive calendars and play the archive ad-free.',
 	},
 	{
 		title: 'Settings',
@@ -50,7 +51,7 @@ const GUARDIAN_APP_BENEFITS = [
 	},
 	{
 		title: 'Ad-free reading',
-		description: 'Enjoy an uninterrupted experience.',
+		description: 'For an uninterrupted experience.',
 	},
 ];
 
@@ -144,7 +145,7 @@ export function OnboardingAppsDiscovery({
 					</h1>
 					<p css={descriptions}>
 						{isGuardianApp
-							? 'News, sport, podcasts, puzzles and more.'
+							? 'Get what you want, when you want it — news, sport, podcasts, puzzles and more.'
 							: 'Rated 4 out of 5 stars by our Feast community.'}
 					</p>
 
