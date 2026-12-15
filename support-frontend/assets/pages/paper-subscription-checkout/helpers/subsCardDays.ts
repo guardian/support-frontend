@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import { formatMachineDate } from 'helpers/utilities/dateConversions';
 import type { ActivePaperProductOptions } from '../../../helpers/productCatalogToProductOption';
 import type { DayOfWeekIndex } from './homeDeliveryDays';
@@ -81,6 +82,7 @@ const additionalDays = [
 		SaturdayPlus: 14,
 	},
 ] as const;
+
 const monthText = [
 	'January',
 	'February',
@@ -97,14 +99,14 @@ const monthText = [
 ];
 const milsInADay = 1000 * 60 * 60 * 24;
 
-const getFormattedStartDate = (startDate: Date): string => {
+const getFormattedStartDatePrev = (startDate: Date): string => {
 	const machineDateArray = formatMachineDate(startDate).split('-');
 	return `${machineDateArray[2]} ${monthText[startDate.getMonth()]} ${
 		machineDateArray[0]
 	}`;
 };
 
-const getPaymentStartDate = (
+const getPaymentStartDatePrev = (
 	date: number,
 	productOption: ActivePaperProductOptions,
 ): Date => {
@@ -114,4 +116,16 @@ const getPaymentStartDate = (
 	return new Date(date + delayInMils);
 };
 
-export { getFormattedStartDate, getPaymentStartDate };
+export const getFormattedStartDate = (startDate: Date): string => {
+	return dayjs(startDate).format('D MMMM YYYY');
+};
+export const getPaymentStartDate = (
+	date: number,
+	productOption: ActivePaperProductOptions,
+): Date => {
+	const dateJs = dayjs(date);
+	const dayOffset = additionalDays[dateJs.day()][productOption];
+	return dateJs.add(dayOffset, 'day').toDate();
+};
+
+export { getFormattedStartDatePrev, getPaymentStartDatePrev };
