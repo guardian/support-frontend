@@ -4,7 +4,7 @@ import actions.CustomActionBuilders
 import admin.settings.{AllSettings, AllSettingsProvider, SettingsSurrogateKeySyntax}
 import assets.{AssetsResolver, RefPath}
 import com.gu.i18n.CountryGroup
-import com.gu.support.catalog.{DigitalPack, GuardianWeekly, Paper}
+import com.gu.support.workers.ProductFamily
 import com.gu.support.config.Stage
 import com.gu.support.config.Stages.PROD
 import com.gu.support.encoding.CustomCodecs._
@@ -54,9 +54,9 @@ class SubscriptionsController(
       (if (countryGroup == CountryGroup.UK) CatalogRatePlan.paperProductKeys else Set.empty)
 
     val promoCodes = (
-      defaultPromotionService.getPromoCodes(GuardianWeekly) ++
-        defaultPromotionService.getPromoCodes(DigitalPack) ++
-        defaultPromotionService.getPromoCodes(Paper)
+      defaultPromotionService.getPromoCodes(ProductFamily.GuardianWeekly) ++
+        defaultPromotionService.getPromoCodes(ProductFamily.DigitalSubscription) ++
+        defaultPromotionService.getPromoCodes(ProductFamily.Newspaper)
     ).distinct
 
     val promotions = cachedPromotionsServiceProvider.forUser(isTestUser = false).getActive(promoCodes)

@@ -1,7 +1,5 @@
 package com.gu.support.workers
 
-import com.gu.support.catalog.{Collection, FulfilmentOptions, HomeDelivery, NationalDelivery}
-
 /** The product catalog keys which can currently be bought through the checkout. */
 sealed abstract class ProductKey(
     val key: String,
@@ -39,10 +37,4 @@ object ProductKey {
 
   def fromString(key: String): Option[ProductKey] = all.find(_.key == key)
 
-  def paperFulfilmentOptions(productKey: ProductKey): Option[FulfilmentOptions] = productKey match {
-    case HomeDeliveryNewspaper => Some(HomeDelivery)
-    case NationalDeliveryNewspaper => Some(NationalDelivery)
-    case SubscriptionCard => Some(Collection)
-    case _ => None
-  }
 }

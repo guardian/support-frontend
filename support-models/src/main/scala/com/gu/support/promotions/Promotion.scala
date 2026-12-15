@@ -1,7 +1,6 @@
 package com.gu.support.promotions
 
 import com.gu.i18n.CountryGroup
-import com.gu.support.catalog.GuardianWeekly
 import com.gu.support.encoding.JsonHelpers._
 import io.circe.generic.semiauto.{deriveDecoder, deriveEncoder}
 import io.circe.{ACursor, Decoder, Encoder, Json}

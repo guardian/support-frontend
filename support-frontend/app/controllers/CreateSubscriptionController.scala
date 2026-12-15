@@ -7,7 +7,6 @@ import cats.data.EitherT
 import cats.implicits._
 import com.gu.i18n.Currency
 import com.gu.monitoring.SafeLogging
-import com.gu.support.catalog.{Collection, HomeDelivery, NationalDelivery, Sunday}
 import com.gu.support.config.StripeConfigProvider
 import com.gu.support.paperround.PaperRoundServiceProvider
 import com.gu.support.workers.CheckoutFailureReasons.CheckoutFailureReason
