@@ -9,6 +9,7 @@ import {
 } from '@guardian/source/foundations';
 import { Button, Stack } from '@guardian/source/react-components';
 import GridImage from 'components/gridImage/gridImage';
+import GridPicture from 'components/gridPicture/gridPicture';
 import { OnboardingSteps } from 'components/onboarding/onboardingSteps';
 import type {
 	HandleStepNavigationFunction,
@@ -78,6 +79,11 @@ const benefitCardImage = css`
 	}
 `;
 
+// Lets the <img> inside <picture> behave as a direct child of the hero container.
+const pictureContents = css`
+	display: contents;
+`;
+
 const archivesLink = css`
 	color: ${palette.brand[500]};
 	text-decoration: underline;
@@ -98,12 +104,6 @@ export function OnboardingDigitalPlusDiscovery({
 	const archivesHeroGridId = windowWidthIsGreaterThan('tablet')
 		? 'onboardingArchivesAppHero'
 		: 'onboardingArchivesAppHeroMobile';
-	const guardianAppCardGridId = windowWidthIsGreaterThan('tablet')
-		? 'onboardingGuardianAppCard'
-		: 'onboardingGuardianAppCardMobile';
-	const feastCardGridId = windowWidthIsGreaterThan('tablet')
-		? 'onboardingFeastCard'
-		: 'onboardingFeastCardMobile';
 
 	return (
 		<Stack
@@ -133,12 +133,28 @@ export function OnboardingDigitalPlusDiscovery({
 						]}
 					>
 						<div css={[heroContainer, benefitCardImage, guardianAppCard]}>
-							<GridImage
-								gridId={guardianAppCardGridId}
-								srcSizes={[1000]}
-								sizes="100vw"
-								imgType="png"
+							<GridPicture
+								sources={[
+									{
+										gridId: 'onboardingGuardianAppCardMobile',
+										srcSizes: [1000],
+										sizes: '100vw',
+										imgType: 'png',
+										media: '(max-width: 739px)',
+									},
+									{
+										gridId: 'onboardingGuardianAppCard',
+										srcSizes: [1000],
+										sizes: '100vw',
+										imgType: 'png',
+										media: '(min-width: 740px)',
+									},
+								]}
+								fallback="onboardingGuardianAppCard"
+								fallbackSize={1000}
+								fallbackImgType="png"
 								altText="Guardian app"
+								cssOverrides={pictureContents}
 							/>
 						</div>
 						<div css={benefitCardContent}>
@@ -158,12 +174,28 @@ export function OnboardingDigitalPlusDiscovery({
 
 					<div css={[benefitCard]}>
 						<div css={[heroContainer, benefitCardImage, feastCard]}>
-							<GridImage
-								gridId={feastCardGridId}
-								srcSizes={[1000]}
-								sizes="100vw"
-								imgType="png"
+							<GridPicture
+								sources={[
+									{
+										gridId: 'onboardingFeastCardMobile',
+										srcSizes: [1000],
+										sizes: '100vw',
+										imgType: 'png',
+										media: '(max-width: 739px)',
+									},
+									{
+										gridId: 'onboardingFeastCard',
+										srcSizes: [1000],
+										sizes: '100vw',
+										imgType: 'png',
+										media: '(min-width: 740px)',
+									},
+								]}
+								fallback="onboardingFeastCard"
+								fallbackSize={1000}
+								fallbackImgType="png"
 								altText="Guardian Feast app"
+								cssOverrides={pictureContents}
 							/>
 						</div>
 						<div css={benefitCardContent}>
