@@ -28,7 +28,7 @@ class SupportWorkersUtilsTest extends AnyFlatSpec with Matchers {
 
     val name = SupportWorkersUtils.buildExecutionName(state = state)
 
-    name should be("TestUser-DigitalSubscription-GBP-PayPalCompletePayments")
+    name should be("TestUser-DigitalSubscription-Monthly-GBP-PayPalCompletePayments")
   }
 
   it should "not include the TestUser prefix when it's a not test user" in {
@@ -40,7 +40,7 @@ class SupportWorkersUtilsTest extends AnyFlatSpec with Matchers {
 
     val name = SupportWorkersUtils.buildExecutionName(state = state)
 
-    name should be("DigitalSubscription-GBP-PayPalCompletePayments")
+    name should be("DigitalSubscription-Monthly-GBP-PayPalCompletePayments")
   }
 }
 
