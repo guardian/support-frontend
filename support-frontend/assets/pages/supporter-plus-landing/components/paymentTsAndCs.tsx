@@ -312,7 +312,7 @@ export function PaymentTsAndCs({
 					able to access your benefits straight away. Unless you cancel, each{' '}
 					{billingPeriod.toLocaleLowerCase()} payment will be taken on this date
 					using your chosen payment method. You can cancel your subscription at
-					any time by going to
+					any time by going to{' '}
 					{textLink('Manage My Account', manageAccountLink)}. If you cancel
 					within 14 days of signing up, your subscription will end immediately
 					and you'll automatically receive a full refund. Cancellation of your
