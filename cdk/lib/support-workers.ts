@@ -37,6 +37,7 @@ const ProductTypes = {
 	GuardianWeekly: 'GuardianWeekly',
 	SupporterPlus: 'SupporterPlus',
 	GuardianAdLite: 'GuardianAdLite',
+	DigitalPack: 'DigitalPack',
 } as const;
 
 type ProductType = keyof typeof ProductTypes;

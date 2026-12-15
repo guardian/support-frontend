@@ -1150,7 +1150,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
         "EvaluationPeriods": 144,
         "Metrics": [
           {
-            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0)])",
+            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
             "Id": "expr_1",
             "Label": "AllRecurringApplePayPayments",
             "ReturnData": true,
@@ -1271,6 +1271,32 @@ exports[`The support-workers stack matches the snapshot 1`] = `
                   {
                     "Name": "ProductType",
                     "Value": "GuardianAdLite",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m5",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "StripeApplePay",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "DigitalPack",
                   },
                   {
                     "Name": "Stage",
@@ -1592,7 +1618,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
         "EvaluationPeriods": 120,
         "Metrics": [
           {
-            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0)])",
+            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
             "Id": "expr_1",
             "Label": "AllRecurringDirectDebitPayments",
             "ReturnData": true,
@@ -1727,6 +1753,32 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             },
             "ReturnData": false,
           },
+          {
+            "Id": "m5",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "DirectDebit",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "DigitalPack",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
         ],
         "OKActions": [
           {
@@ -1800,7 +1852,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
         "EvaluationPeriods": 240,
         "Metrics": [
           {
-            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0)])",
+            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
             "Id": "expr_1",
             "Label": "AllRecurringGooglePayPayments",
             "ReturnData": true,
@@ -1921,6 +1973,32 @@ exports[`The support-workers stack matches the snapshot 1`] = `
                   {
                     "Name": "ProductType",
                     "Value": "GuardianAdLite",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m5",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "StripePaymentRequestButton",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "DigitalPack",
                   },
                   {
                     "Name": "Stage",
@@ -2486,7 +2564,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
         "EvaluationPeriods": 48,
         "Metrics": [
           {
-            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0)])",
+            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
             "Id": "expr_1",
             "Label": "AllRecurringPayPalCompletePaymentsPayments",
             "ReturnData": true,
@@ -2621,6 +2699,32 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             },
             "ReturnData": false,
           },
+          {
+            "Id": "m5",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "PayPalCompletePayments",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "DigitalPack",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
         ],
         "OKActions": [
           {
@@ -2694,7 +2798,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
         "EvaluationPeriods": 24,
         "Metrics": [
           {
-            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0)])",
+            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
             "Id": "expr_1",
             "Label": "AllRecurringStripeCardPayments",
             "ReturnData": true,
@@ -2815,6 +2919,32 @@ exports[`The support-workers stack matches the snapshot 1`] = `
                   {
                     "Name": "ProductType",
                     "Value": "GuardianAdLite",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m5",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "Stripe",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "DigitalPack",
                   },
                   {
                     "Name": "Stage",
