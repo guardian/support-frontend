@@ -164,8 +164,8 @@ export function OnboardingDigitalPlusDiscovery({
 						<div css={benefitCardContent}>
 							<h2 css={benefitCardHeading}>Discover the Guardian Feast app</h2>
 							<p css={descriptions}>
-								Level up your cooking with more than 6,000 recipes and smart,
-								exclusive cooking features.
+								Eat the world with more than 8,000 recipes and smart, exclusive
+								cooking features to make cooking a breeze.
 							</p>
 							<OnboardingAppBadgesDownload
 								onboardingStep={OnboardingSteps.FeastApp}
