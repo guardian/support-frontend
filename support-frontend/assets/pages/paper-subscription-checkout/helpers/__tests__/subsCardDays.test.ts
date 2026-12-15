@@ -45,19 +45,19 @@ describe('checkPaymentStartDateDayJs', () => {
 	])('returns matching dates for %s)', (productOption) => {
 		for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
 			const startDate = dayjs(today).add(dayOffset, 'day').valueOf();
-			const paymentStartDateJs = getFormattedStartDate(
+			const paymentStartDate = getFormattedStartDate(
 				getPaymentStartDate(
 					startDate,
 					productOption as ActivePaperProductOptions,
 				),
 			);
-			const paymentStartDate = getFormattedStartDatePrev(
+			const paymentStartDatePrev = getFormattedStartDatePrev(
 				getPaymentStartDatePrev(
 					startDate,
 					productOption as ActivePaperProductOptions,
 				),
 			);
-			expect(paymentStartDateJs).toBe(paymentStartDate);
+			expect(paymentStartDate).toBe(paymentStartDatePrev);
 		}
 	});
 });
