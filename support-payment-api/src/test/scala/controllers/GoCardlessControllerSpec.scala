@@ -27,6 +27,12 @@ import services.CloudWatchService
 import util.RequestBasedProvider
 
 import scala.concurrent.{ExecutionContext, Future}
+import scala.jdk.CollectionConverters._
+import ch.qos.logback.classic.{Level, Logger => LogbackLogger}
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
+import org.scalatest.concurrent.Eventually
+import org.slf4j.LoggerFactory
 
 class GoCardlessControllerFixture(implicit ec: ExecutionContext, context: ApplicationLoader.Context)
     extends BuiltInComponentsFromContext(context)
@@ -81,7 +87,7 @@ class GoCardlessControllerFixture(implicit ec: ExecutionContext, context: Applic
   override def httpFilters: Seq[EssentialFilter] = Seq.empty
 }
 
-class GoCardlessControllerSpec extends AnyWordSpec with Status with Matchers {
+class GoCardlessControllerSpec extends AnyWordSpec with Status with Matchers with Eventually {
 
   implicit val actorSystem: ActorSystem = ActorSystem("rest-server")
   implicit val materializer: Materializer = ActorMaterializer()
@@ -202,6 +208,50 @@ class GoCardlessControllerSpec extends AnyWordSpec with Status with Matchers {
           Helpers.call(fixtureForExplodedResponse.goCardlessController.checkBankAccount, checkAccountRequest)
 
         status(goCardlessControllerResult).mustBe(500)
+      }
+
+    }
+
+    "a request is made to validate some bank details" should {
+
+      val fixtureForLogging = new GoCardlessControllerFixture()(executionContext, context) {
+        when(mockGoCardlessRequestBasedProvider.getInstanceFor(any())(any()))
+          .thenReturn(mockGoCardlessBackend)
+        when(mockGoCardlessBackend.checkBankAccount(any()))
+          .thenReturn(goCardlessValidResponse)
+      }
+
+      "not log the account number or sort code" in {
+        // Root logging is OFF in logback-test.xml, so enable INFO on just the logger used by withLogging
+        val actionLogger = LoggerFactory.getLogger(classOf[ActionOps.Extension[_]]).asInstanceOf[LogbackLogger]
+        val originalLevel = actionLogger.getLevel
+        val originalAdditive = actionLogger.isAdditive
+        val appender = new ListAppender[ILoggingEvent]()
+        appender.start()
+        actionLogger.addAppender(appender)
+        actionLogger.setLevel(Level.INFO)
+        actionLogger.setAdditive(false)
+
+        try {
+          val checkAccountRequest = FakeRequest("POST", "/direct-debit/check-account")
+            .withJsonBody(parse("""{"accountNumber": "55779911", "sortCode": "200000"}"""))
+
+          val goCardlessControllerResult: Future[play.api.mvc.Result] =
+            Helpers.call(fixtureForLogging.goCardlessController.checkBankAccount, checkAccountRequest)
+
+          status(goCardlessControllerResult).mustBe(200)
+
+          // Logging happens on other threads; AppenderBase synchronises appends on the appender itself
+          def messages = appender.synchronized(appender.list.asScala.toList).map(_.getFormattedMessage)
+          eventually(messages.exists(_.contains("checkBankAccount completed")).mustBe(true))
+
+          messages.exists(_.contains("checkBankAccount started")).mustBe(true)
+          all(messages) must (not include "55779911" and not include "200000")
+        } finally {
+          actionLogger.detachAppender(appender)
+          actionLogger.setLevel(originalLevel)
+          actionLogger.setAdditive(originalAdditive)
+        }
       }
 
     }
