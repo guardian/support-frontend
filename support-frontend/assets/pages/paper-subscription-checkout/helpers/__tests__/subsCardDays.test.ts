@@ -9,33 +9,32 @@ import {
 } from '@modules/product/productOptions';
 import dayjs from 'dayjs';
 import type { ActivePaperProductOptions } from 'helpers/productCatalogToProductOption';
+import { getFormattedStartDate, getPaymentStartDate } from '../subsCardDays';
 import {
-	getFormattedStartDate,
 	getFormattedStartDatePrev,
-	getPaymentStartDate,
 	getPaymentStartDatePrev,
-} from '../subsCardDays';
+} from '../subsCardDaysPrev';
 
 const today = 1596727469480;
 describe('getPaymentStartDate', () => {
 	it('returns the correct payment start date', () => {
 		const day = getFormattedStartDatePrev(
-			getPaymentStartDatePrev(today, EverydayPlus),
+			getPaymentStartDate(today, EverydayPlus),
 		);
 		expect(day).toBe('17 August 2020');
 
 		const day2 = getFormattedStartDatePrev(
-			getPaymentStartDatePrev(today, WeekendPlus),
+			getPaymentStartDate(today, WeekendPlus),
 		);
 		expect(day2).toBe('22 August 2020');
 
 		const day3 = getFormattedStartDatePrev(
-			getPaymentStartDatePrev(today, SaturdayPlus),
+			getPaymentStartDate(today, SaturdayPlus),
 		);
 		expect(day3).toBe('22 August 2020');
 	});
 });
-describe('checkPaymentStartDateDayJs', () => {
+describe('matchPaymentStartDateDay', () => {
 	it.each([
 		[EverydayPlus],
 		[SaturdayPlus],
