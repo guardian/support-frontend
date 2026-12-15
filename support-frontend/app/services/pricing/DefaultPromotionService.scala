@@ -9,6 +9,7 @@ import com.gu.aws.AwsCloudWatchMetricPut.{client => cloudwatchClient}
 import com.gu.aws.AwsCloudWatchMetricSetup.defaultPromotionsLoadingFailure
 import com.gu.aws.AwsS3Client.S3Location
 import com.gu.support.catalog.ProductFamily
+import com.gu.support.catalog.ProductFamily.{DigitalSubscription, GuardianWeekly, Newspaper, SupporterPlus, TierThree}
 import com.gu.support.config.Stages.CODE
 import com.typesafe.scalalogging.LazyLogging
 import io.circe.generic.semiauto.deriveDecoder
@@ -77,11 +78,11 @@ class DefaultPromotionServiceS3(
 
   def getPromoCodes(productFamily: ProductFamily): List[String] =
     productFamily match {
-      case ProductFamily.GuardianWeekly => defaultPromoCodes.get().guardianWeekly
-      case ProductFamily.Newspaper => defaultPromoCodes.get().paper
-      case ProductFamily.DigitalSubscription => defaultPromoCodes.get().digital
-      case ProductFamily.SupporterPlus => defaultPromoCodes.get().supporterPlus
-      case ProductFamily.TierThree => defaultPromoCodes.get().tierThree
+      case GuardianWeekly => defaultPromoCodes.get().guardianWeekly
+      case Newspaper => defaultPromoCodes.get().paper
+      case DigitalSubscription => defaultPromoCodes.get().digital
+      case SupporterPlus => defaultPromoCodes.get().supporterPlus
+      case TierThree => defaultPromoCodes.get().tierThree
       case _ => Nil
     }
 

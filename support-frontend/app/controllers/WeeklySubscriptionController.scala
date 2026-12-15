@@ -4,7 +4,7 @@ import actions.CustomActionBuilders
 import admin.settings.{AllSettings, AllSettingsProvider, SettingsSurrogateKeySyntax}
 import assets.{AssetsResolver, RefPath, StyleContent}
 import com.gu.i18n.CountryGroup
-import com.gu.support.catalog.ProductFamily
+import com.gu.support.catalog.ProductFamily.GuardianWeekly
 import com.gu.support.config.Stage
 import com.gu.support.config.Stages.PROD
 import com.gu.support.encoding.CustomCodecs._
@@ -54,7 +54,7 @@ class WeeklySubscriptionController(
       request.queryString
         .getOrElse("promoCode", Nil)
         .toList
-    val defaultPromos = defaultPromotionService.getPromoCodes(ProductFamily.GuardianWeekly)
+    val defaultPromos = defaultPromotionService.getPromoCodes(GuardianWeekly)
     val promotions = getPromotions(queryPromos ++ defaultPromos, countryGroupId, orderIsAGift)
     val productCatalog = cachedProductCatalogServiceProvider.fromStage(stage, isTestUser = false).get()
 
