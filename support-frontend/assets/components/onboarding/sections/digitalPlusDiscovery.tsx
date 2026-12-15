@@ -98,6 +98,12 @@ export function OnboardingDigitalPlusDiscovery({
 	const archivesHeroGridId = windowWidthIsGreaterThan('tablet')
 		? 'onboardingArchivesAppHero'
 		: 'onboardingArchivesAppHeroMobile';
+	const guardianAppCardGridId = windowWidthIsGreaterThan('tablet')
+		? 'onboardingGuardianAppCard'
+		: 'onboardingGuardianAppCardMobile';
+	const feastCardGridId = windowWidthIsGreaterThan('tablet')
+		? 'onboardingFeastCard'
+		: 'onboardingFeastCardMobile';
 
 	return (
 		<Stack
@@ -127,9 +133,8 @@ export function OnboardingDigitalPlusDiscovery({
 						]}
 					>
 						<div css={[heroContainer, benefitCardImage, guardianAppCard]}>
-							{/* TODO: replace with the Guardian app image once uploaded to the Grid */}
 							<GridImage
-								gridId="onboardingEditionsAppHeroMobile"
+								gridId={guardianAppCardGridId}
 								srcSizes={[1000]}
 								sizes="100vw"
 								imgType="png"
@@ -154,7 +159,7 @@ export function OnboardingDigitalPlusDiscovery({
 					<div css={[benefitCard]}>
 						<div css={[heroContainer, benefitCardImage, feastCard]}>
 							<GridImage
-								gridId="onboardingFeastShortFormat"
+								gridId={feastCardGridId}
 								srcSizes={[1000]}
 								sizes="100vw"
 								imgType="png"
