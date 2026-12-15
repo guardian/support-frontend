@@ -90,7 +90,7 @@ class CreateSubscriptionDeserialisationTest extends AnyFlatSpec with Matchers wi
     stripeLog should include("\"paymentFields\":{\"paymentType\":\"Stripe\"}")
     directDebitLog should include("\"billingAddress\":{\"country\":\"GB\"}")
     directDebitLog should include("\"giftRecipient\":\"[redacted]\"")
-    directDebitLog should include("\"productType\":\"GuardianWeekly\"")
+    directDebitLog should include("\"product\":\"GuardianWeeklyDomestic\"")
     directDebitLog should include("\"email\":\"email@gu.com\"")
     directDebitLog should include("\"firstName\":\"FN\"")
     directDebitLog should include("\"lastName\":\"LN\"")
