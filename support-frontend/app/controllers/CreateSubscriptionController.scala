@@ -65,6 +65,10 @@ object CreateSubscriptionController {
     "supportAbTests",
     "similarProductsConsent",
     "email",
+    "deliveryAddress",
+    "telephoneNumber",
+    "firstName",
+    "lastName",
   )
   private val redacted = Json.fromString("[redacted]")
 

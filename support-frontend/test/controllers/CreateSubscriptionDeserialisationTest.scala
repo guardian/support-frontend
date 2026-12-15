@@ -69,7 +69,7 @@ class CreateSubscriptionDeserialisationTest extends AnyFlatSpec with Matchers wi
       .map(_.personalisedAdvertising) shouldBe Some(false)
   }
 
-  "redactForLogging" should "strip payment and personal details but keep debugging context" in {
+  "redactForLogging" should "strip payment details but keep customer and debugging context" in {
     val directDebitRequest = decode[CreateSupportWorkersRequest](testData.head).value
     val stripeRequest = decode[CreateSupportWorkersRequest](
       testData.head.replace(
@@ -81,7 +81,7 @@ class CreateSubscriptionDeserialisationTest extends AnyFlatSpec with Matchers wi
     val directDebitLog = CreateSubscriptionController.redactForLogging(directDebitRequest).noSpaces
     val stripeLog = CreateSubscriptionController.redactForLogging(stripeRequest).noSpaces
 
-    List("55779911", "200000", "ACNAME", "\"RT\"", "FN", "LN", "L1", "N1 9GU", "CITY").foreach { sensitive =>
+    List("55779911", "200000", "ACNAME", "\"RT\"").foreach { sensitive =>
       directDebitLog should not include sensitive
     }
     stripeLog should not include "pm_SECRETTOKEN"
@@ -89,9 +89,13 @@ class CreateSubscriptionDeserialisationTest extends AnyFlatSpec with Matchers wi
     directDebitLog should include("\"paymentFields\":{\"paymentType\":\"DirectDebit\"}")
     stripeLog should include("\"paymentFields\":{\"paymentType\":\"Stripe\"}")
     directDebitLog should include("\"billingAddress\":{\"country\":\"GB\"}")
+    directDebitLog should include("\"giftRecipient\":\"[redacted]\"")
     directDebitLog should include("\"productType\":\"GuardianWeekly\"")
     directDebitLog should include("\"email\":\"email@gu.com\"")
-    directDebitLog should include("\"firstName\":\"[redacted]\"")
+    directDebitLog should include("\"firstName\":\"FN\"")
+    directDebitLog should include("\"lastName\":\"LN\"")
+    directDebitLog should include("\"lineOne\":\"L1\"")
+    directDebitLog should include("\"postCode\":\"N1 9GU\"")
   }
 
 }
