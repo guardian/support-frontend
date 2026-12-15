@@ -5,7 +5,7 @@ import admin.settings.{AllSettings, AllSettingsProvider, SettingsSurrogateKeySyn
 import assets.{AssetsResolver, RefPath, StyleContent}
 import com.gu.i18n.Country.UK
 import com.gu.i18n.CountryGroup
-import com.gu.support.workers.ProductFamily
+import com.gu.support.catalog.ProductFamily
 import com.gu.support.config.Stage
 import com.gu.support.config.Stages.PROD
 import com.gu.support.encoding.CustomCodecs._

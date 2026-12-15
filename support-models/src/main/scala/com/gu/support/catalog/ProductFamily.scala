@@ -1,4 +1,4 @@
-package com.gu.support.workers
+package com.gu.support.catalog
 
 /** Mirrors the product families in the TypeScript product catalog's `productFamilyMapping`. */
 sealed trait ProductFamily

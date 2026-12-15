@@ -8,7 +8,7 @@ import org.apache.pekko.actor.ActorSystem
 import com.gu.aws.AwsCloudWatchMetricPut.{client => cloudwatchClient}
 import com.gu.aws.AwsCloudWatchMetricSetup.defaultPromotionsLoadingFailure
 import com.gu.aws.AwsS3Client.S3Location
-import com.gu.support.workers.ProductFamily
+import com.gu.support.catalog.ProductFamily
 import com.gu.support.config.Stages.CODE
 import com.typesafe.scalalogging.LazyLogging
 import io.circe.generic.semiauto.deriveDecoder
