@@ -2,7 +2,6 @@ package com.gu.support.promotions
 
 import com.gu.i18n.Country
 import com.gu.i18n.CountryGroup.{UK, US}
-import com.gu.support.catalog.GuardianWeekly
 import com.gu.support.config.{PromotionsConfigProvider, Stages}
 import com.gu.support.promotions.PromotionServiceSpec._
 import com.gu.support.promotions.ServicesFixtures.{freeTrialPromoCode, _}
