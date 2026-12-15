@@ -7,7 +7,6 @@ import com.gu.monitoring.SafeLogging
 import com.gu.support.config.Stage
 import com.gu.support.config.Stages.CODE
 import models.identity.responses.IdentityErrorResponse._
-import org.apache.pekko.stream.scaladsl.Flow
 import org.apache.pekko.util.ByteString
 import play.api.libs.streams.Accumulator
 import play.api.mvc._
@@ -112,11 +111,7 @@ class CustomActionBuilders(
     def apply(requestHeader: RequestHeader): Accumulator[ByteString, Result] = {
       lazy val isTestUser = testUsersService.isTestUser(requestHeader)
       val accumulator = chainedAction.apply(requestHeader)
-      val loggedAccumulator = accumulator.through(Flow.fromFunction { (byteString: ByteString) =>
-        logger.info("incoming POST: " + byteString.utf8String)
-        byteString
-      })
-      loggedAccumulator
+      accumulator
         .map { result =>
           maybePushAlarmMetric(result, isTestUser)
           result
