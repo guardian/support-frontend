@@ -386,8 +386,6 @@ export class SupportWorkers extends GuStack {
 			productName: string;
 			evaluationPeriods: number;
 		}> = [
-			// TODO: these thresholds are placeholders, update them with appropriate
-			// values for all payment providers combined
 			{
 				productType: ProductTypes.Contribution,
 				productName: 'recurring contribution',
