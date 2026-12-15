@@ -19,7 +19,6 @@ import { getPaymentMethods } from '@modules/zuora/paymentMethod';
 import { ZuoraClient } from '@modules/zuora/zuoraClient';
 import dayjs from 'dayjs';
 import type { PaymentMethod, PaymentMethodType } from '../model/paymentMethod';
-import { getCurrency } from '../model/productType';
 import type {
 	SendAcquisitionEventState,
 	SendThankYouEmailState,
@@ -86,7 +85,7 @@ async function getFieldsFromState(
 	return {
 		today: dayjs(),
 		user: sendThankYouEmailState.user,
-		currency: getCurrency(sendThankYouEmailState),
+		currency: sendThankYouEmailState.currency,
 		billingPeriod: getRecurringBillingPeriod(
 			productCatalog,
 			sendThankYouEmailState.productInformation,

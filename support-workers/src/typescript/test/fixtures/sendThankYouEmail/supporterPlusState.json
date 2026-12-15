@@ -118,7 +118,8 @@
 			},
 			"accountNumber": "A01089211",
 			"subscriptionNumber": "A-S05555555",
-			"productType": "SupporterPlus"
+			"productType": "SupporterPlus",
+			"currency": "GBP"
 		},
 		"requestId": "c1cd21ae-bd89-4e78-0000-000000000a1f",
 		"analyticsInfo": {
@@ -135,7 +136,9 @@
 				"hostname": "support.code.dev-theguardian.com",
 				"userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0",
 				"ipAddress": "10.248.135.81",
-				"labels": ["generic-checkout"]
+				"labels": [
+					"generic-checkout"
+				]
 			},
 			"supportAbTests": [
 				{

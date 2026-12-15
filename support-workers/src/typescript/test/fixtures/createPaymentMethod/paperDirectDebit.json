@@ -35,6 +35,7 @@
     "deliveryAgent": null,
     "productType": "Paper"
   },
+  "currency": "GBP",
   "productInformation": {
     "product": "SubscriptionCard",
     "ratePlan": "EverydayPlus",

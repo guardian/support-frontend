@@ -68,7 +68,8 @@
         "Id": "003UD00000r97HIYAY",
         "AccountId": "001UD00000QMLC4YAP"
       },
-      "similarProductsConsent": true
+      "similarProductsConsent": true,
+      "currency": "GBP"
     },
     "requestId": "9cad7d7a-2ac9-a8cf-0000-000000000dd1",
     "user": {
@@ -104,6 +105,7 @@
       "fulfilmentOptions": "Domestic",
       "productType": "GuardianWeekly"
     },
+    "currency": "GBP",
     "productInformation": {
       "product": "GuardianWeeklyDomestic",
       "ratePlan": "Monthly",

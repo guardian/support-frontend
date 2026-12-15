@@ -28,7 +28,8 @@
         "Id": "003UD00000rUFEgYAO",
         "AccountId": "001UD00000QWOGkYAP"
       },
-      "similarProductsConsent": true
+      "similarProductsConsent": true,
+      "currency": "EUR"
     },
     "requestId": "0c30d065-9e11-130e-0000-000000012c31",
     "user": {
@@ -56,6 +57,7 @@
       "billingPeriod": "Annual",
       "productType": "DigitalPack"
     },
+    "currency": "EUR",
     "productInformation": {
       "product": "DigitalSubscription",
       "ratePlan": "Annual"
