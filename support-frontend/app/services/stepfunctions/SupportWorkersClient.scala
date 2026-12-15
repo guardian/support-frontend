@@ -141,14 +141,17 @@ class SupportWorkersClient(
       giftRecipient <- EitherT.fromEither[Future](
         request.body.giftRecipient.map(getGiftRecipient(_, request.body.product)).sequence,
       )
+      productInformation <- EitherT.fromOption[Future](
+        request.body.productInformation,
+        "productInformation is required",
+      )
       createPaymentMethodState = CreatePaymentMethodState(
         requestId = requestId,
         user = user,
         giftRecipient = giftRecipient,
-        product = request.body.product,
         // Fall back to the legacy product's currency for clients that don't send it yet
         currency = request.body.currency.getOrElse(request.body.product.currency),
-        productInformation = request.body.productInformation,
+        productInformation = productInformation,
         analyticsInfo = AnalyticsInfo(
           giftRecipient.isDefined,
           PaymentProvider.fromPaymentFields(request.body.paymentFields),
