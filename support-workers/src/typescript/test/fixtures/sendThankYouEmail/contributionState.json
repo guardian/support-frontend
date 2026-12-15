@@ -1,7 +1,6 @@
 {
   "state": {
     "sendThankYouEmailState": {
-      "productType": "Contribution",
       "user": {
         "id": "200498513",
         "primaryEmailAddress": "test@thegulocal.com",
@@ -20,12 +19,6 @@
         "telephoneNumber": null,
         "isTestUser": true,
         "deliveryInstructions": null
-      },
-      "product": {
-        "amount": 5,
-        "currency": "GBP",
-        "billingPeriod": "Monthly",
-        "productType": "Contribution"
       },
       "productInformation": {
         "product": "Contribution",

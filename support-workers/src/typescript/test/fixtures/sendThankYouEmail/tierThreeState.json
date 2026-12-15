@@ -1,7 +1,6 @@
 {
   "state": {
     "sendThankYouEmailState": {
-      "productType": "TierThree",
       "user": {
         "id": "200499853",
         "primaryEmailAddress": "test@thegulocal.com",
@@ -27,13 +26,6 @@
         "telephoneNumber": null,
         "isTestUser": true,
         "deliveryInstructions": null
-      },
-      "product": {
-        "currency": "EUR",
-        "billingPeriod": "Annual",
-        "fulfilmentOptions": "Domestic",
-        "productOptions": "NoProductOptions",
-        "productType": "TierThree"
       },
       "productInformation": {
         "product": "TierThree",

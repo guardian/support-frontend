@@ -1,13 +1,6 @@
 {
   "state": {
     "productSpecificState": {
-      "productType": "Contribution",
-      "product": {
-        "amount": 5,
-        "currency": "CAD",
-        "billingPeriod": "Monthly",
-        "productType": "Contribution"
-      },
       "productInformation": {
         "product": "Contribution",
         "ratePlan": "Monthly",
@@ -52,12 +45,6 @@
       "deliveryInstructions": null
     },
     "giftRecipient": null,
-    "product": {
-      "amount": 5,
-      "currency": "CAD",
-      "billingPeriod": "Monthly",
-      "productType": "Contribution"
-    },
     "productInformation": {
       "product": "Contribution",
       "ratePlan": "Monthly",

@@ -32,14 +32,6 @@
       "deliveryInstructions": null
     },
     "giftRecipient": null,
-    "product": {
-      "currency": "GBP",
-      "billingPeriod": "Monthly",
-      "fulfilmentOptions": "Collection",
-      "productOptions": "SixdayPlus",
-      "productType": "Paper",
-      "deliveryAgent": null
-    },
     "currency": "GBP",
     "productInformation": {
       "product": "SubscriptionCard",

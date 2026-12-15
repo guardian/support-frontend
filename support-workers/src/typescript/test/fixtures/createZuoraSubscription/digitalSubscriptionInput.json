@@ -25,11 +25,6 @@
       "deliveryInstructions": null
     },
     "giftRecipient": null,
-    "product": {
-      "currency": "EUR",
-      "billingPeriod": "Annual",
-      "productType": "DigitalPack"
-    },
     "currency": "EUR",
     "productInformation": {
       "product": "DigitalSubscription",
