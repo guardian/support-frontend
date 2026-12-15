@@ -76,6 +76,7 @@ excludeDependencies ++= Seq(
 )
 
 dependencyOverrides += "com.fasterxml.jackson.core" % "jackson-databind" % jacksonDatabindVersion
+dependencyOverrides += "com.google.guava" % "guava" % "33.7.2-jre"
 dependencyOverrides += "commons-io" % "commons-io" % "2.14.0" % Test
 dependencyOverrides += "commons-beanutils" % "commons-beanutils" % "1.11.0" % Test
 dependencyOverrides += "org.json" % "json" % "20260814"
