@@ -5,14 +5,12 @@ import {
 } from '@guardian/support-service-lambdas/modules/product-catalog/src/productCatalog';
 import type { ProductPurchase } from '@guardian/support-service-lambdas/modules/product-catalog/src/productPurchaseSchema';
 import { productPurchaseSchema } from '@guardian/support-service-lambdas/modules/product-catalog/src/productPurchaseSchema';
-import type {
-	GiftRecipientType,
-	ProductFields,
-} from '../../../../helpers/forms/paymentIntegrations/readerRevenueApis';
+import type { GiftRecipientType } from '../../../../helpers/forms/paymentIntegrations/readerRevenueApis';
 import type { FormAddress, FormPersonalFields } from './formDataExtractors';
 
 export const buildProductInformation = ({
-	productFields,
+	amount,
+	deliveryAgent,
 	productKey,
 	ratePlanKey,
 	personalData,
@@ -21,7 +19,8 @@ export const buildProductInformation = ({
 	deliveryInstructions,
 	giftRecipient,
 }: {
-	productFields: ProductFields;
+	amount: number | undefined;
+	deliveryAgent: number | undefined;
 	productKey: string;
 	ratePlanKey: string;
 	personalData: FormPersonalFields;
@@ -34,13 +33,10 @@ export const buildProductInformation = ({
 		product: productKey,
 		ratePlan: ratePlanKey,
 	};
-	if (
-		productFields.productType === 'Contribution' ||
-		productFields.productType === 'SupporterPlus'
-	) {
+	if (productKey === 'Contribution' || productKey === 'SupporterPlus') {
 		return productPurchaseSchema.parse({
 			...basicProductInformation,
-			amount: productFields.amount,
+			amount,
 		});
 	}
 
@@ -83,17 +79,14 @@ export const buildProductInformation = ({
 		};
 	}
 	if (productKey === 'NationalDelivery') {
-		if (
-			productFields.productType !== 'Paper' ||
-			productFields.deliveryAgent === undefined
-		) {
+		if (deliveryAgent === undefined) {
 			throw new Error(
-				'NationalDelivery requires a delivery agent, but it was not provided or the product type is not Paper',
+				'NationalDelivery requires a delivery agent, but it was not provided',
 			);
 		}
 		basicProductInformation = {
 			...basicProductInformation,
-			deliveryAgent: productFields.deliveryAgent,
+			deliveryAgent,
 		};
 	}
 

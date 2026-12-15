@@ -80,7 +80,6 @@ import { WeeklyGiftPersonalFields } from '../checkout/components/WeeklyGiftPerso
 import type { DeliveryAgentsResponse } from '../checkout/helpers/getDeliveryAgents';
 import { getDeliveryAgents } from '../checkout/helpers/getDeliveryAgents';
 import { getPaymentMethods } from '../checkout/helpers/getPaymentMethods';
-import { getProductFields } from '../checkout/helpers/getProductFields';
 import type { PaymentToken } from '../checkout/helpers/paypalCompletePayments';
 import type { CheckoutSession } from '../checkout/helpers/stripeCheckoutSession';
 import { useStateWithCheckoutSession } from '../checkout/hooks/useStateWithCheckoutSession';
@@ -221,20 +220,11 @@ export default function CheckoutForm({
 	const [chosenDeliveryAgent, setChosenDeliveryAgent] = useState<number>();
 	const [deliveryAgentError, setDeliveryAgentError] = useState<string>();
 
-	const productFields = getProductFields({
-		product: {
-			productKey,
-			productDescription,
-			ratePlanKey,
-			deliveryAgent: chosenDeliveryAgent,
-		},
-		financial: {
-			currencyKey,
-			finalAmount,
-			originalAmount,
-			contributionAmount,
-		},
-	});
+	// For Supporter Plus the amount is the base price plus any contribution
+	const productAmount =
+		productKey === 'SupporterPlus'
+			? originalAmount + (contributionAmount ?? 0)
+			: finalAmount;
 
 	const isWeeklyGift = isGuardianWeeklyGiftProduct(productKey, ratePlanKey);
 	const legendPrefix = isWeeklyGift
@@ -606,7 +596,9 @@ export default function CheckoutForm({
 				formData,
 				paymentMethod,
 				paymentFields,
-				productFields,
+				currencyKey,
+				amount: productAmount,
+				deliveryAgent: chosenDeliveryAgent,
 				hasDeliveryAddress,
 				abParticipations,
 				promotion,
@@ -649,7 +641,7 @@ export default function CheckoutForm({
 		abParticipations.abandonedBasket === 'variant',
 	);
 
-	const billingPeriod = productFields.billingPeriod;
+	const billingPeriod = ratePlanDescription.billingPeriod;
 	const billingStatePostcodeCountry: BillingStatePostcodeCountry = {
 		billingState: billingState,
 		setBillingState: setBillingState,
