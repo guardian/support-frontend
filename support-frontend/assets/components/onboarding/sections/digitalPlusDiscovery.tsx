@@ -43,6 +43,10 @@ const benefitCardContent = css`
 	}
 `;
 
+const guardianAppCard = css`
+	background-color: #e1eaf7;
+`;
+
 const feastCard = css`
 	background-color: #e1e5d5;
 `;
@@ -122,6 +126,32 @@ export function OnboardingDigitalPlusDiscovery({
 							`,
 						]}
 					>
+						<div css={[heroContainer, benefitCardImage, guardianAppCard]}>
+							{/* TODO: replace with the Guardian app image once uploaded to the Grid */}
+							<GridImage
+								gridId="onboardingEditionsAppHeroMobile"
+								srcSizes={[1000]}
+								sizes="100vw"
+								imgType="png"
+								altText="Guardian app"
+							/>
+						</div>
+						<div css={benefitCardContent}>
+							<h2 css={benefitCardHeading}>
+								Enjoy unlimited access to the Guardian app
+							</h2>
+							<p css={descriptions}>
+								Keep up to date with the news and sport headlines. Watch or
+								listen to our audiovisual journalism. Relax with our podcasts
+								and puzzles.
+							</p>
+							<OnboardingAppBadgesDownload
+								onboardingStep={OnboardingSteps.GuardianApp}
+							/>
+						</div>
+					</div>
+
+					<div css={[benefitCard]}>
 						<div css={[heroContainer, benefitCardImage, feastCard]}>
 							<GridImage
 								gridId="onboardingFeastShortFormat"
