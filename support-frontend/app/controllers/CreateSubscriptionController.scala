@@ -11,6 +11,7 @@ import com.gu.support.config.StripeConfigProvider
 import com.gu.support.paperround.PaperRoundServiceProvider
 import com.gu.support.workers.CheckoutFailureReasons.CheckoutFailureReason
 import com.gu.support.workers._
+import com.gu.support.workers.ProductKey.{GuardianAdLite, NationalDeliveryNewspaper}
 import config.Configuration.GuardianDomain
 import config.RecaptchaConfigProvider
 import controllers.CreateSubscriptionController._
@@ -333,7 +334,7 @@ class CreateSubscriptionController(
       userDetails: UserDetailsWithSignedInStatus,
   ): EitherT[Future, CreateSubscriptionError, Unit] = {
     request.body.productInformation.productKey match {
-      case Some(ProductKey.GuardianAdLite) => {
+      case Some(GuardianAdLite) => {
         for {
           benefits <- userBenefitsApiServiceProvider
             .forUser(testUsers.isTestUser(request))
@@ -467,7 +468,7 @@ class CreateSubscriptionController(
       switches: Switches,
   ): EitherT[Future, CreateSubscriptionError, Unit] = {
     val validationResult = request.body.productInformation.productKey match {
-      case Some(ProductKey.NationalDeliveryNewspaper) =>
+      case Some(NationalDeliveryNewspaper) =>
         request.body.deliveryAddress match {
           case Some(Address(_, _, _, _, Some(postcode), _)) =>
             PaperValidation.deliveryAgentChosenWhichCoversPostcode(

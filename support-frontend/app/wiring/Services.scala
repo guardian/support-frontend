@@ -11,6 +11,7 @@ import com.gu.okhttp.RequestRunners
 import com.gu.support.idealpostcodes.IdealPostcodesService
 import com.gu.support.paperround.PaperRoundServiceProvider
 import com.gu.support.workers.ProductKey
+import com.gu.support.workers.ProductKey.{DigitalSubscription, SupporterPlus}
 import play.api.BuiltInComponentsFromContext
 import play.api.libs.ws.WSClient
 import play.api.libs.ws.ahc.AhcWSComponents
@@ -178,7 +179,7 @@ trait Services {
   lazy val cachedSalesTaxService: CachedSalesTaxService = {
     // The (product, country) combinations to pre-fetch and keep cached. We currently only need tax
     // rates for Canada, so we limit the combinations to Canada and the tax-applicable products.
-    val taxApplicableProducts: Seq[ProductKey] = Seq(ProductKey.SupporterPlus, ProductKey.DigitalSubscription)
+    val taxApplicableProducts: Seq[ProductKey] = Seq(SupporterPlus, DigitalSubscription)
     val taxApplicableCountries: Seq[Country] = Seq(Country.Canada)
     val taxRateCombinations: Seq[(ProductKey, Country)] = for {
       product <- taxApplicableProducts
