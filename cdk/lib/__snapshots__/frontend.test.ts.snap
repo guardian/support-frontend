@@ -9,7 +9,6 @@ exports[`The Frontend stack matches the snapshot 1`] = `
       "GuGetS3ObjectsPolicy",
       "GuGetS3ObjectsPolicy",
       "GuGetS3ObjectsPolicy",
-      "GuGetS3ObjectsPolicy",
       "GuPutCloudwatchMetricsPolicy",
       "GuAllowPolicy",
       "GuAllowPolicy",
@@ -1380,30 +1379,6 @@ exports[`The Frontend stack matches the snapshot 1`] = `
           "Version": "2012-10-17",
         },
         "PolicyName": "parameter-store-read-policy",
-        "Roles": [
-          {
-            "Ref": "InstanceRoleFrontend9A970131",
-          },
-        ],
-      },
-      "Type": "AWS::IAM::Policy",
-    },
-    "PrivateBucket35D9C6C6": {
-      "Properties": {
-        "PolicyDocument": {
-          "Statement": [
-            {
-              "Action": "s3:GetObject",
-              "Effect": "Allow",
-              "Resource": [
-                "arn:aws:s3:::gu-zuora-catalog/PROD/Zuora-PROD/catalog.json",
-                "arn:aws:s3:::gu-zuora-catalog/PROD/Zuora-CODE/catalog.json",
-              ],
-            },
-          ],
-          "Version": "2012-10-17",
-        },
-        "PolicyName": "PrivateBucket35D9C6C6",
         "Roles": [
           {
             "Ref": "InstanceRoleFrontend9A970131",
