@@ -236,8 +236,8 @@ function OnboardingHeading({
 			},
 			[OnboardingInviteeSteps.DigitalPlus]: {
 				gridId: windowWidthIsGreaterThan('tablet')
-					? 'onboardingDigitalPlusDiscoveryHeroSecondary'
-					: 'onboardingDigitalPlusDiscoveryHeroMobileSecondary',
+					? 'onboardingDigitalPlusDiscoveryHero'
+					: 'onboardingDigitalPlusDiscoveryHeroMobile',
 				altText: 'Onboarding invitee digital plus hero',
 				aspectRatio: css`
 					aspect-ratio: 3 / 2;
