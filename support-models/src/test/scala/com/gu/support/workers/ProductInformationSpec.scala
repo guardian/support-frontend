@@ -21,4 +21,21 @@ class ProductInformationSpec extends AnyFlatSpec with Matchers {
     key shouldBe Some(ProductKey.Patron)
     key.map(_.checkoutCompleteCookieValue) shouldBe Some("Patron")
   }
+
+  "checkoutCompleteCookieValue" should "map every catalog key to its legacy product name" in {
+    val expected = Map(
+      "GuardianAdLite" -> "GuardianAdLite",
+      "SupporterPlus" -> "SupporterPlus",
+      "TierThree" -> "TierThree",
+      "DigitalSubscription" -> "DigitalPack",
+      "Contribution" -> "Contribution",
+      "Patron" -> "Patron",
+      "GuardianWeeklyDomestic" -> "GuardianWeekly",
+      "GuardianWeeklyRestOfWorld" -> "GuardianWeekly",
+      "HomeDelivery" -> "Paper",
+      "NationalDelivery" -> "Paper",
+      "SubscriptionCard" -> "Paper",
+    )
+    ProductKey.all.map(k => k.key -> k.checkoutCompleteCookieValue).toMap shouldBe expected
+  }
 }
