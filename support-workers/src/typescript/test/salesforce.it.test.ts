@@ -132,21 +132,12 @@ describe('CreateSalesforceContatctLambda', () => {
 			}),
 		);
 
-		expect(result.state.product.productType).toBe('Contribution');
-		// Need to check type here because Typescript can't infer it from the preceding check
-		if (result.state.productSpecificState.productType === 'Contribution') {
-			expect(
-				isSalesforceContact(
-					result.state.productSpecificState.salesForceContact.Id,
-				),
-			).toEqual(true);
-			console.log(result.state);
-			expect(
-				isSalesforceAccount(
-					result.state.productSpecificState.salesForceContact.AccountId,
-				),
-			).toEqual(true);
-		}
+		expect(isSalesforceContact(result.state.salesForceContact.Id)).toEqual(
+			true,
+		);
+		expect(
+			isSalesforceAccount(result.state.salesForceContact.AccountId),
+		).toEqual(true);
 
 		// A second invocation should re-use the same Salesforce contact
 		const anotherResult = await handler(
@@ -157,15 +148,9 @@ describe('CreateSalesforceContatctLambda', () => {
 			}),
 		);
 
-		expect(anotherResult.state.product.productType).toBe('Contribution');
-		// Need to check type here because Typescript can't infer it from the preceding check
-		if (
-			anotherResult.state.productSpecificState.productType === 'Contribution'
-		) {
-			expect(result.state.productSpecificState.salesForceContact.Id).toEqual(
-				anotherResult.state.productSpecificState.salesForceContact.Id,
-			);
-		}
+		expect(result.state.salesForceContact.Id).toEqual(
+			anotherResult.state.salesForceContact.Id,
+		);
 	});
 
 	test('should upsert a gift SalesforceContactRecord', async () => {
@@ -175,12 +160,7 @@ describe('CreateSalesforceContatctLambda', () => {
 			);
 		const result = await handler(inputState);
 
-		expect(result.state.product.productType).toBe('GuardianWeekly');
-		if (result.state.productSpecificState.productType === 'GuardianWeekly') {
-			expect(result.state.productSpecificState.giftRecipient).toBeDefined();
-			expect(result.state.productSpecificState.salesForceContact.Id).toEqual(
-				expect.any(String),
-			);
-		}
+		expect(result.state.giftRecipient).toBeDefined();
+		expect(result.state.salesForceContact.Id).toEqual(expect.any(String));
 	});
 });

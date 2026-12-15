@@ -1,76 +1,8 @@
 {
   "state": {
-    "productSpecificState": {
-      "productType": "Paper",
-      "user": {
-        "id": "200610906",
-        "primaryEmailAddress": "test.user+u237mfsh4lsp8itcbua@guardian.co.uk",
-        "title": null,
-        "firstName": "test3",
-        "lastName": "test3",
-        "billingAddress": {
-          "lineOne": "90 York Way",
-          "lineTwo": "",
-          "city": "London",
-          "state": null,
-          "postCode": "N1 9GU",
-          "country": "GB"
-        },
-        "deliveryAddress": {
-          "lineOne": "90 York Way",
-          "lineTwo": "",
-          "city": "London",
-          "state": null,
-          "postCode": "N1 9GU",
-          "country": "GB"
-        },
-        "telephoneNumber": null,
-        "isTestUser": true,
-        "deliveryInstructions": null
-      },
-      "product": {
-        "currency": "GBP",
-        "billingPeriod": "Monthly",
-        "fulfilmentOptions": "Collection",
-        "productOptions": "SixdayPlus",
-        "productType": "Paper",
-        "deliveryAgent": null
-      },
-      "productInformation": {
-        "product": "SubscriptionCard",
-        "ratePlan": "SixdayPlus",
-        "firstDeliveryDate": "2026-01-12",
-        "deliveryContact": {
-          "firstName": "test3",
-          "lastName": "test3",
-          "workEmail": "test.user+u237mfsh4lsp8itcbua@guardian.co.uk",
-          "country": "GB",
-          "state": null,
-          "city": "London",
-          "address1": "90 York Way",
-          "address2": "",
-          "postalCode": "N1 9GU"
-        }
-      },
-      "paymentMethod": {
-        "TokenId": "pm_0Sl5COItVxyc3Q6ndEOykOeX",
-        "SecondTokenId": "cus_TiWECwfrzXVqOM",
-        "CreditCardNumber": "4242",
-        "CreditCardExpirationMonth": 1,
-        "CreditCardExpirationYear": 2050,
-        "CreditCardType": "Visa",
-        "PaymentGateway": "Stripe PaymentIntents GNM Membership",
-        "Type": "CreditCardReferenceTransaction",
-        "StripePaymentType": "StripeCheckout"
-      },
-      "firstDeliveryDate": "2026-01-12",
-      "appliedPromotion": null,
-      "salesForceContact": {
-        "Id": "003UD00000tbDXPYA2",
-        "AccountId": "001UD00000RLuA2YAL"
-      },
-      "similarProductsConsent": true,
-      "currency": "GBP"
+    "salesForceContact": {
+      "Id": "003UD00000tbDXPYA2",
+      "AccountId": "001UD00000RLuA2YAL"
     },
     "requestId": "d299f1ef-ea8d-b6e2-0000-000000013029",
     "user": {

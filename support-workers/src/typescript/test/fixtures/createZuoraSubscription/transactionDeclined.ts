@@ -1,36 +1,8 @@
 export const transactionDeclined = (minimumPrice: number) => ({
 	state: {
-		productSpecificState: {
-			productType: 'SupporterPlus',
-			billingCountry: 'GB',
-			product: {
-				amount: 14,
-				currency: 'GBP',
-				billingPeriod: 'Monthly',
-				productType: 'SupporterPlus',
-			},
-			productInformation: {
-				product: 'SupporterPlus',
-				ratePlan: 'Monthly',
-				amount: minimumPrice,
-			},
-			paymentMethod: {
-				TokenId: 'pm_0S1SrNItVxyc3Q6ntB3yRwJ9',
-				SecondTokenId: 'cus_SxNccaDzSlgCsG',
-				CreditCardNumber: '4242',
-				CreditCardType: 'Visa',
-				CreditCardExpirationMonth: 2,
-				CreditCardExpirationYear: 2026,
-				PaymentGateway: 'Stripe PaymentIntents GNM Membership',
-				Type: 'CreditCardReferenceTransaction',
-				StripePaymentType: 'StripeCheckout',
-			},
-			appliedPromotion: null,
-			salesForceContact: {
-				Id: '0039E00001Lin87QAB',
-				AccountId: '0019E00001ct6lUQAQ',
-			},
-			similarProductsConsent: true,
+		salesForceContact: {
+			Id: '0039E00001Lin87QAB',
+			AccountId: '0019E00001ct6lUQAQ',
 		},
 		requestId: '32630b4c-d9ff-617d-0000-000000001789',
 		user: {
@@ -53,17 +25,11 @@ export const transactionDeclined = (minimumPrice: number) => ({
 			deliveryInstructions: null,
 		},
 		giftRecipient: null,
-		product: {
-			amount: 14,
-			currency: 'GBP',
-			billingPeriod: 'Monthly',
-			productType: 'SupporterPlus',
-		},
 		currency: 'GBP',
 		productInformation: {
 			product: 'SupporterPlus',
 			ratePlan: 'Monthly',
-			amount: 14,
+			amount: minimumPrice,
 		},
 		analyticsInfo: {
 			isGiftPurchase: false,
@@ -126,6 +92,10 @@ export const transactionDeclined = (minimumPrice: number) => ({
 		paymentMethod: {
 			TokenId: 'pm_0S1SrNItVxyc3Q6ntB3yRwJ9',
 			SecondTokenId: 'cus_SxNccaDzSlgCsG',
+			CreditCardNumber: '4242',
+			CreditCardType: 'Visa',
+			CreditCardExpirationMonth: 2,
+			CreditCardExpirationYear: 2026,
 			PaymentGateway: 'Stripe PaymentIntents GNM Membership',
 			Type: 'CreditCardReferenceTransaction',
 			StripePaymentType: 'StripeCheckout',
