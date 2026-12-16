@@ -101,7 +101,7 @@ export const activeRatePlanKeys = {
 	[P in ActiveProductKey]: ReadonlyArray<ProductRatePlanKey<P>>;
 };
 
-type ActiveRatePlanKeyFor<P extends ActiveProductKey> =
+export type ActiveRatePlanKeyFor<P extends ActiveProductKey> =
 	(typeof activeRatePlanKeys)[P][number];
 
 export type ActiveRatePlanKey = ActiveRatePlanKeyFor<ActiveProductKey>;
@@ -152,25 +152,35 @@ export type ProductBenefit = {
 	hideBullet?: boolean;
 };
 
-type RatePlanDetails = Record<
-	string,
-	{
-		billingPeriod: RecurringBillingPeriod;
-		displayName?: string;
-		label?: string;
-		hideSimilarProductsConsent?: boolean;
-		fixedTerm?: boolean;
-	}
->;
+type RatePlanDescription = {
+	billingPeriod: RecurringBillingPeriod;
+	displayName?: string;
+	label?: string;
+	hideSimilarProductsConsent?: boolean;
+	fixedTerm?: boolean;
+};
 
 export type ProductDescription = {
 	label: string;
-	ratePlans: RatePlanDetails;
+	ratePlans: Record<string, RatePlanDescription>;
 	benefits: ProductBenefit[];
 	landingPagePath: string;
 	labelPill?: string;
 	thankyouMessage?: string;
 	deliverableTo?: Record<string, string>;
+};
+
+// One-time rate plans are omitted because RatePlanDescription can't express a billingPeriod of OneTime
+type RatePlanDescriptionsFor<P extends ActiveProductKey> = Record<
+	Exclude<ActiveRatePlanKeyFor<P>, 'OneTime'>,
+	RatePlanDescription
+>;
+
+type ProductDescriptionFor<P extends ActiveProductKey> = Omit<
+	ProductDescription,
+	'ratePlans'
+> & {
+	ratePlans: RatePlanDescriptionsFor<P>;
 };
 
 export const showSimilarProductsConsentForRatePlan = (
@@ -277,47 +287,33 @@ const guardianAdLiteBenefits = [
 
 const paperThankyouMessage = `Look out for an email from us confirming your subscription. It has everything you need to know about how to manage it in the future. As well as future communications on how to make the most of your subscription and weekly newsletters written by the editors. `;
 const digitalThankyouMessage = `You'll receive a confirmation email containing everything you need to know about your subscription, including additional emails on how to make the most of your subscription.${' '}`;
-const nationalPaperPlusRatePlans: RatePlanDetails = {
-	Everyday: {
-		billingPeriod: BillingPeriod.Monthly,
-		displayName: 'Every day package',
-		label: 'every day',
-	},
-	EverydayPlus: {
-		billingPeriod: BillingPeriod.Monthly,
-		displayName: 'Every day package',
-		label: 'every day',
-	},
-	Sixday: {
-		billingPeriod: BillingPeriod.Monthly,
-		displayName: 'Six day package',
-		label: 'six day',
-	},
-	SixdayPlus: {
-		billingPeriod: BillingPeriod.Monthly,
-		displayName: 'Six day package',
-		label: 'six day',
-	},
-	Weekend: {
-		billingPeriod: BillingPeriod.Monthly,
-		displayName: 'Weekend package',
-		label: 'weekend',
-	},
-	WeekendPlus: {
-		billingPeriod: BillingPeriod.Monthly,
-		displayName: 'Weekend package',
-		label: 'weekend',
-	},
-};
+const nationalPaperPlusRatePlans: RatePlanDescriptionsFor<'NationalDelivery'> =
+	{
+		EverydayPlus: {
+			billingPeriod: BillingPeriod.Monthly,
+			displayName: 'Every day package',
+			label: 'every day',
+		},
+		SixdayPlus: {
+			billingPeriod: BillingPeriod.Monthly,
+			displayName: 'Six day package',
+			label: 'six day',
+		},
+		WeekendPlus: {
+			billingPeriod: BillingPeriod.Monthly,
+			displayName: 'Weekend package',
+			label: 'weekend',
+		},
+	};
 
 const isObserverSubDomain = isObserverSubdomain();
-const paperPlusRatePlans: RatePlanDetails = {
+const observerDisplayName = `The Observer${
+	isObserverSubDomain ? ', digital & print' : ''
+}`;
+const paperPlusRatePlans: RatePlanDescriptionsFor<
+	'HomeDelivery' | 'SubscriptionCard'
+> = {
 	...nationalPaperPlusRatePlans,
-	Saturday: {
-		billingPeriod: BillingPeriod.Monthly,
-		displayName: 'Saturday package',
-		label: 'saturday',
-	},
 	SaturdayPlus: {
 		billingPeriod: BillingPeriod.Monthly,
 		displayName: 'Saturday package',
@@ -325,23 +321,25 @@ const paperPlusRatePlans: RatePlanDetails = {
 	},
 	Sunday: {
 		billingPeriod: BillingPeriod.Monthly,
-		displayName: `The Observer${
-			isObserverSubDomain ? ', digital & print' : ''
-		}`,
-		label: 'Observer',
-
-		hideSimilarProductsConsent: true,
-	},
-	SundayPlus: {
-		billingPeriod: BillingPeriod.Monthly,
-		displayName: `The Observer${
-			isObserverSubDomain ? ', digital & print' : ''
-		}`,
+		displayName: observerDisplayName,
 		label: 'Observer',
 
 		hideSimilarProductsConsent: true,
 	},
 };
+
+/**
+ * Promotions can still target paper rate plans which are no longer sold, so
+ * aren't in productCatalogDescription.
+ */
+export const legacyPaperRatePlanDisplayNames: Partial<Record<string, string>> =
+	{
+		Everyday: 'Every day package',
+		Sixday: 'Six day package',
+		Weekend: 'Weekend package',
+		Saturday: 'Saturday package',
+		SundayPlus: observerDisplayName,
+	};
 
 const digitalPaperBenefitUK = {
 	copy: 'Daily digital Guardian newspaper',
@@ -386,10 +384,9 @@ const multipleAccountsBenefit = {
 	label: { copy: 'New' },
 };
 
-export const productCatalogDescription: Record<
-	ActiveProductKey,
-	ProductDescription
-> = {
+export const productCatalogDescription: {
+	[P in ActiveProductKey]: ProductDescriptionFor<P>;
+} = {
 	GuardianAdLite: {
 		label: 'Guardian Ad-Lite',
 		thankyouMessage: `Your subscription powers our journalism.`,
@@ -428,12 +425,6 @@ export const productCatalogDescription: Record<
 			AnnualTaxExclusive: {
 				billingPeriod: BillingPeriod.Annual,
 			},
-			ThreeMonthGift: {
-				billingPeriod: BillingPeriod.Monthly,
-			},
-			OneYearGift: {
-				billingPeriod: BillingPeriod.Annual,
-			},
 		},
 	},
 	SupporterPlus: {
@@ -465,9 +456,6 @@ export const productCatalogDescription: Record<
 		benefits: [guardianWeeklyBenefit],
 		deliverableTo: gwDeliverableCountries,
 		ratePlans: {
-			Monthly: {
-				billingPeriod: BillingPeriod.Monthly,
-			},
 			MonthlyPlus: {
 				billingPeriod: BillingPeriod.Monthly,
 			},
@@ -476,14 +464,8 @@ export const productCatalogDescription: Record<
 				hideSimilarProductsConsent: true,
 				fixedTerm: true,
 			},
-			Annual: {
-				billingPeriod: BillingPeriod.Annual,
-			},
 			AnnualPlus: {
 				billingPeriod: BillingPeriod.Annual,
-			},
-			Quarterly: {
-				billingPeriod: BillingPeriod.Quarterly,
 			},
 			QuarterlyPlus: {
 				billingPeriod: BillingPeriod.Quarterly,
@@ -501,9 +483,6 @@ export const productCatalogDescription: Record<
 		benefits: [guardianWeeklyBenefit],
 		deliverableTo: gwDeliverableCountries,
 		ratePlans: {
-			Monthly: {
-				billingPeriod: BillingPeriod.Monthly,
-			},
 			MonthlyPlus: {
 				billingPeriod: BillingPeriod.Monthly,
 			},
@@ -512,14 +491,8 @@ export const productCatalogDescription: Record<
 				hideSimilarProductsConsent: true,
 				fixedTerm: true,
 			},
-			Annual: {
-				billingPeriod: BillingPeriod.Annual,
-			},
 			AnnualPlus: {
 				billingPeriod: BillingPeriod.Annual,
-			},
-			Quarterly: {
-				billingPeriod: BillingPeriod.Quarterly,
 			},
 			QuarterlyPlus: {
 				billingPeriod: BillingPeriod.Quarterly,
@@ -728,6 +701,30 @@ export type TierProductAndRatePlanKey = Extract<
 	ActiveProductAndRatePlanKey,
 	{ productKey: TierProductKey }
 >;
+
+export type RecurringProductAndRatePlanKey = Exclude<
+	ActiveProductAndRatePlanKey,
+	{ productKey: 'OneTimeContribution' }
+>;
+
+type RecurringProductKey = RecurringProductAndRatePlanKey['productKey'];
+
+// Generic so TypeScript can relate productKey and ratePlanKey through P; the
+// public function keeps the pair type so that unrelated keys can't be passed in.
+const getRatePlanDescriptionFor = <P extends RecurringProductKey>(
+	productKey: P,
+	ratePlanKey: ActiveRatePlanKeyFor<P>,
+): RatePlanDescription => {
+	const ratePlans: RatePlanDescriptionsFor<P> =
+		productCatalogDescription[productKey].ratePlans;
+	return ratePlans[ratePlanKey];
+};
+
+export const getRatePlanDescription = ({
+	productKey,
+	ratePlanKey,
+}: RecurringProductAndRatePlanKey): RatePlanDescription =>
+	getRatePlanDescriptionFor(productKey, ratePlanKey);
 
 export const getRatePlanForProductAndRatePlanKey = (
 	productAndRatePlan: ActiveProductAndRatePlanKey,
