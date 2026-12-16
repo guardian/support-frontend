@@ -30,6 +30,7 @@ import { formatUserDate } from 'helpers/utilities/dateConversions';
 import { getProductFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
 import { useDmccLayout } from 'pages/[countryGroupId]/helpers/useDMCCLayout';
 import type { StudentDiscount } from 'pages/[countryGroupId]/student/helpers/discountDetails';
+import type { NewspaperProductKey } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
 import {
 	isGuardianWeeklyDigitalProduct,
 	isObserverProduct,
@@ -64,10 +65,7 @@ function getStudentPrice(
 const printShareTsAndCs =
 	'We will share your contact and subscription details with our fulfilment partners';
 function paperTsAndCs(
-	productKey: Extract<
-		ActiveProductKey,
-		'HomeDelivery' | 'NationalDelivery' | 'SubscriptionCard'
-	>,
+	productKey: NewspaperProductKey,
 	deliveryDate?: Date,
 ): JSX.Element {
 	const isCollection = productKey === 'SubscriptionCard';

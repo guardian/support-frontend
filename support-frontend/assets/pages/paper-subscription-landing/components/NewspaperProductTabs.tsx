@@ -25,19 +25,19 @@ import PaperLandingTsAndCs from './PaperLandingTsAndCs';
 type TabOptions = {
 	productKey: PaperLandingProductKey;
 	text: string;
-	content: () => ReactElement;
+	content: ReactElement;
 };
 
 const tabs: TabOptions[] = [
 	{
 		productKey: 'SubscriptionCard',
 		text: 'Collect in store',
-		content: () => <NewspaperTabHero productKey="SubscriptionCard" />,
+		content: <NewspaperTabHero productKey="SubscriptionCard" />,
 	},
 	{
 		productKey: 'HomeDelivery',
 		text: 'Home delivery',
-		content: () => <NewspaperTabHero productKey="HomeDelivery" />,
+		content: <NewspaperTabHero productKey="HomeDelivery" />,
 	},
 ];
 
@@ -83,22 +83,16 @@ function NewspaperProductTabs({
 		setPromoTerms([]);
 	};
 
-	const tabItems = tabs.map(
-		({
-			productKey: tabProductKey,
+	const tabItems = tabs.map(({ productKey, text, content }): TabProps => {
+		const tabHash = getPaperLandingTabHash(productKey);
+		return {
+			id: tabHash,
 			text,
-			content: ContentComponent,
-		}): TabProps => {
-			const tabHash = getPaperLandingTabHash(tabProductKey);
-			return {
-				id: tabHash,
-				text,
-				href: `#${tabHash}`,
-				selected: tabProductKey === selectedTab,
-				content: <ContentComponent />,
-			};
-		},
-	);
+			href: `#${tabHash}`,
+			selected: productKey === selectedTab,
+			content,
+		};
+	});
 
 	const renderProducts = () =>
 		productRatePlans.map((product) => <NewspaperRatePlanCard {...product} />);

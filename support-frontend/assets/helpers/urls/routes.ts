@@ -72,13 +72,9 @@ function postcodeLookupUrl(postcode: string): string {
 	})}`;
 }
 
-function paperSubsUrl(promoCode?: Option<string>): string {
+function paperSubsUrl(): string {
 	const baseURL = [getOrigin(), 'uk/subscribe/paper'].join('/');
-	const queryParams = [
-		...getAllQueryParams(),
-		...(promoCode ? [['promoCode', promoCode]] : []),
-	];
-	const queryParamsString = queryParams
+	const queryParamsString = getAllQueryParams()
 		.map((keyValuePair) => keyValuePair.join('='))
 		.join('&');
 
