@@ -487,17 +487,6 @@ function getRenewalTerm(
 					return digitalAnnual(fullPrice);
 			}
 		case 'GuardianWeeklyDomestic':
-			switch (ratePlanKey) {
-				case 'MonthlyPlus':
-					return printMonthly(productAndRatePlan, fullPrice);
-				case 'QuarterlyPlus':
-					return printQuarterly(productAndRatePlan, fullPrice);
-				case 'AnnualPlus':
-					return printAnnual(productAndRatePlan, fullPrice);
-				case 'ThreeMonthGift':
-				case 'OneYearGift':
-					return undefined;
-			}
 		case 'GuardianWeeklyRestOfWorld':
 			switch (ratePlanKey) {
 				case 'MonthlyPlus':
@@ -592,22 +581,6 @@ function getPromotionalRenewalTerm(
 					);
 			}
 		case 'GuardianWeeklyDomestic':
-			switch (ratePlanKey) {
-				case 'MonthlyPlus':
-					return promotionPrintMonthly(productAndRatePlan, amount, promotion);
-				case 'QuarterlyPlus':
-					return promotionPrintQuarterly(productAndRatePlan, amount, promotion);
-				case 'AnnualPlus':
-					return promotionPrintAnnual(
-						productAndRatePlan,
-						amount,
-						promotion,
-						contribution,
-					);
-				case 'ThreeMonthGift':
-				case 'OneYearGift':
-					return undefined;
-			}
 		case 'GuardianWeeklyRestOfWorld':
 			switch (ratePlanKey) {
 				case 'MonthlyPlus':
