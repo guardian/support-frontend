@@ -2,7 +2,7 @@ import { formatMachineDate } from 'helpers/utilities/dateFormatting';
 import {
 	canDeliverOnNextDeliveryDay,
 	daysTillNextDelivery,
-	getHomeDeliveryDays,
+	getHomeDeliveryDates,
 } from '../homeDeliveryDays';
 
 const DeliveryDays = {
@@ -81,32 +81,32 @@ describe('canDeliverOnNextDeliveryDay', () => {
 
 describe('getHomeDeliveryDays', () => {
 	it('delivers the Sunday paper on the next Sunday', () => {
-		const days = getHomeDeliveryDays(wednesday, 'Sunday');
+		const days = getHomeDeliveryDates(wednesday, 'Sunday');
 		expect(formatMachineDate(days[0]!)).toEqual('2019-03-03');
 	});
 
 	it('delivers first Sixday paper 6 days later if ordered on a Thursday', () => {
-		const days = getHomeDeliveryDays(thursday, 'Sixday');
+		const days = getHomeDeliveryDates(thursday, 'Sixday');
 		expect(formatMachineDate(days[0]!)).toEqual('2019-03-06');
 	});
 
 	it('delivers first Weekend paper 9 days later if ordered on a Thursday', () => {
-		const days = getHomeDeliveryDays(thursday, 'Weekend');
+		const days = getHomeDeliveryDates(thursday, 'Weekend');
 		expect(formatMachineDate(days[0]!)).toEqual('2019-03-09');
 	});
 
 	it('delivers first Sunday paper 10 days later if ordered on a Thursday', () => {
-		const days = getHomeDeliveryDays(thursday, 'Sunday');
+		const days = getHomeDeliveryDates(thursday, 'Sunday');
 		expect(formatMachineDate(days[0]!)).toEqual('2019-03-10');
 	});
 
 	it('delivers first Weekend paper 5 days later if ordered on a Monday', () => {
-		const days = getHomeDeliveryDays(monday, 'Weekend');
+		const days = getHomeDeliveryDates(monday, 'Weekend');
 		expect(formatMachineDate(days[0]!)).toEqual('2019-03-02');
 	});
 
 	it('delivers first Everyday paper 4 days later if ordered on a Saturday', () => {
-		const days = getHomeDeliveryDays(saturday, 'Everyday');
+		const days = getHomeDeliveryDates(saturday, 'Everyday');
 		expect(formatMachineDate(days[0]!)).toEqual('2019-03-06');
 	});
 });

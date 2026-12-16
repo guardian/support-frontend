@@ -6,7 +6,7 @@ import {
 	numberOfWeeksWeDeliverTo,
 } from 'helpers/subscriptionsForms/deliveryDays';
 
-export type DayOfWeekIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+type DayOfWeekIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 const everyDayAndSixDay = [3, 3, 3, 3, 6, 5, 4] as const;
 const weekendAndSaturday = [6, 5, 4, 3, 9, 8, 7] as const;
@@ -48,7 +48,7 @@ const canDeliverOnNextDeliveryDay = (
 	delayDays: number,
 ): boolean => daysTillNextDelivery(currentWeekDay, deliveryDay) >= delayDays;
 
-const getHomeDeliveryDays = (
+const getHomeDeliveryDates = (
 	today: number,
 	product: ProductOptions,
 ): Date[] => {
@@ -71,7 +71,7 @@ const getHomeDeliveryDays = (
 };
 
 export {
-	getHomeDeliveryDays,
+	getHomeDeliveryDates,
 	canDeliverOnNextDeliveryDay,
 	daysTillNextDelivery,
 };
