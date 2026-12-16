@@ -1,6 +1,10 @@
 import { parameteriseUrl } from 'helpers/urls/routes';
+import type { PaperLandingTabHash } from 'pages/paper-subscription-landing/helpers/paperLandingProductKey';
 
-const tests = [
+const tests: Array<{
+	input: { url: string; promoCode?: string; hash?: PaperLandingTabHash };
+	expectedResult: string;
+}> = [
 	{
 		input: { url: '/uk/subscribe/paper' },
 		expectedResult: '/uk/subscribe/paper',

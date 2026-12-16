@@ -6,6 +6,7 @@ import type { ProductOptions } from '@modules/product/productOptions';
 import { apiUrl } from 'helpers/abTests/apiRoutes';
 import type { ActiveProductKey } from 'helpers/productCatalog';
 import type { Option } from 'helpers/types/option';
+import type { PaperLandingTabHash } from 'pages/paper-subscription-landing/helpers/paperLandingProductKey';
 import {
 	addQueryParamsToURL,
 	getAllQueryParams,
@@ -154,7 +155,7 @@ function paperCheckoutUrl(
 function parameteriseUrl(
 	url: string,
 	promoCode?: Option<string>,
-	hash?: string,
+	hash?: PaperLandingTabHash,
 ) {
 	const params = {
 		promoCode,
