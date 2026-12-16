@@ -1,27 +1,21 @@
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
-import type {
-	ActiveProductKey,
-	ActiveRatePlanKey,
-} from 'helpers/productCatalog';
+import type { ActiveProductAndRatePlanKey } from 'helpers/productCatalog';
 import { getRenewalTermPolicy } from 'helpers/productPrice/renewalTermPolicies';
 
 interface RenewalTermPolicyProps {
-	productKey: ActiveProductKey;
-	ratePlanKey: ActiveRatePlanKey;
+	productAndRatePlan: ActiveProductAndRatePlanKey;
 	amount: number;
 	contribution?: number;
 	promotion?: PromoWithCatalogInformation;
 }
 export function RenewalTermPolicy({
-	productKey,
-	ratePlanKey,
+	productAndRatePlan,
 	amount,
 	contribution,
 	promotion,
 }: RenewalTermPolicyProps): JSX.Element | null {
 	const policy = getRenewalTermPolicy(
-		productKey,
-		ratePlanKey,
+		productAndRatePlan,
 		amount,
 		promotion,
 		contribution,
