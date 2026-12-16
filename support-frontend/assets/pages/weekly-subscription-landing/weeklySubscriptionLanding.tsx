@@ -12,11 +12,6 @@ import {
 	NZDCountries,
 	UnitedStates,
 } from '@modules/internationalisation/countryGroup';
-import {
-	Domestic,
-	type PrintFulfilmentOptions,
-	RestOfWorld,
-} from '@modules/product/fulfilmentOptions';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import { ClientSideErrorHandler } from 'components/ClientSideError';
 import CentredContainer from 'components/containers/centredContainer';
@@ -113,9 +108,12 @@ export function WeeklyLandingPage({
 		getLandingPageCopy(promotions, promoCode),
 	);
 
-	const fulfilmentOption: PrintFulfilmentOptions =
-		countryGroupId === 'International' ? RestOfWorld : Domestic;
-	const planData = getPlanData('NoProductOptions', fulfilmentOption);
+	const planData = getPlanData(
+		'NoProductOptions',
+		countryGroupId === 'International'
+			? 'GuardianWeeklyRestOfWorld'
+			: 'GuardianWeeklyDomestic',
+	);
 
 	return (
 		<PromoTermsProvider>

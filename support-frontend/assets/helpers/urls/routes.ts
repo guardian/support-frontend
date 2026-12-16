@@ -2,12 +2,9 @@
 import type { CountryGroupId } from '@modules/internationalisation/countryGroup';
 import { countryGroups } from '@modules/internationalisation/countryGroup';
 import type { BillingPeriod } from '@modules/product/billingPeriod';
-import type {
-	FulfilmentOptions,
-	PaperFulfilmentOptions,
-} from '@modules/product/fulfilmentOptions';
 import type { ProductOptions } from '@modules/product/productOptions';
 import { apiUrl } from 'helpers/abTests/apiRoutes';
+import type { ActiveProductKey } from 'helpers/productCatalog';
 import type { Option } from 'helpers/types/option';
 import {
 	addQueryParamsToURL,
@@ -74,10 +71,7 @@ function postcodeLookupUrl(postcode: string): string {
 	})}`;
 }
 
-function paperSubsUrl(
-	paperFulfulmentOption?: PaperFulfilmentOptions,
-	promoCode?: Option<string>,
-): string {
+function paperSubsUrl(promoCode?: Option<string>): string {
 	const baseURL = [getOrigin(), 'uk/subscribe/paper'].join('/');
 	const queryParams = [
 		...getAllQueryParams(),
@@ -87,10 +81,8 @@ function paperSubsUrl(
 		.map((keyValuePair) => keyValuePair.join('='))
 		.join('&');
 
-	const hash = paperFulfulmentOption ? `#${paperFulfulmentOption}` : '';
-
 	if (queryParamsString) {
-		return `${baseURL}?${queryParamsString}${hash}`;
+		return `${baseURL}?${queryParamsString}`;
 	}
 
 	return baseURL;
@@ -136,7 +128,7 @@ const promotionTermsUrl = (promoCode: string) =>
 	`${getOrigin()}/p/${promoCode}/terms`;
 
 function paperCheckoutUrl(
-	fulfilmentOption: FulfilmentOptions,
+	productKey: ActiveProductKey,
 	productOptions: ProductOptions,
 	promoCode?: Option<string>,
 	abTestName?: string,
@@ -147,18 +139,12 @@ function paperCheckoutUrl(
 		? {
 				[abTestName]: 'true',
 				promoCode,
-				product:
-					fulfilmentOption === 'Collection'
-						? 'SubscriptionCard'
-						: fulfilmentOption,
+				product: productKey,
 				ratePlan: productOptions,
 		  }
 		: {
 				promoCode,
-				product:
-					fulfilmentOption === 'Collection'
-						? 'SubscriptionCard'
-						: fulfilmentOption,
+				product: productKey,
 				ratePlan: productOptions,
 		  };
 
@@ -168,15 +154,13 @@ function paperCheckoutUrl(
 function parameteriseUrl(
 	url: string,
 	promoCode?: Option<string>,
-	fulfilmentOption?: PaperFulfilmentOptions,
+	hash?: string,
 ) {
 	const params = {
 		promoCode,
 	};
 	const urlWithParams = addQueryParamsToURL(url, params);
-	return fulfilmentOption
-		? `${urlWithParams}#${fulfilmentOption}`
-		: urlWithParams;
+	return hash ? `${urlWithParams}#${hash}` : urlWithParams;
 }
 
 // If the user cancels before completing the payment flow, send them back to the contribute page.

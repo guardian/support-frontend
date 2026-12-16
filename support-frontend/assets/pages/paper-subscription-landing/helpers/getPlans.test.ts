@@ -28,17 +28,17 @@ const makePromotion = (
 const getPlan = (
 	productOption: string,
 	{
-		fulfilmentOption = 'Collection',
+		productKey = 'SubscriptionCard',
 		promotions = [],
 		promoCode,
 	}: {
-		fulfilmentOption?: 'Collection' | 'HomeDelivery';
+		productKey?: 'SubscriptionCard' | 'HomeDelivery';
 		promotions?: PromoWithCatalogInformation[];
 		promoCode?: string;
 	} = {},
 ) => {
 	const plan = getPlans({
-		fulfilmentOption,
+		productKey,
 		productCatalog: productCatalogFixture,
 		promotions,
 		promoCode,
@@ -52,7 +52,7 @@ const getPlan = (
 describe('getPlans', () => {
 	it('returns the Plus products and Sunday', () => {
 		const plans = getPlans({
-			fulfilmentOption: 'Collection',
+			productKey: 'SubscriptionCard',
 			productCatalog: productCatalogFixture,
 			promotions: [],
 		});
@@ -73,14 +73,14 @@ describe('getPlans', () => {
 	});
 
 	it('uses the HomeDelivery prices for the HomeDelivery tab', () => {
-		const plan = getPlan('EverydayPlus', { fulfilmentOption: 'HomeDelivery' });
+		const plan = getPlan('EverydayPlus', { productKey: 'HomeDelivery' });
 
 		expect(plan.price).toBe('£88.99');
 		expect(plan.href).toContain('product=HomeDelivery');
 	});
 
 	it('does not show a saving when saving vs retail is negative', () => {
-		const plan = getPlan('SaturdayPlus', { fulfilmentOption: 'HomeDelivery' });
+		const plan = getPlan('SaturdayPlus', { productKey: 'HomeDelivery' });
 
 		expect(plan.savingsText).toBeNull();
 	});
@@ -128,7 +128,7 @@ describe('getPlans', () => {
 
 	it('does not apply a promotion for a different product', () => {
 		const plan = getPlan('EverydayPlus', {
-			fulfilmentOption: 'HomeDelivery',
+			productKey: 'HomeDelivery',
 			promotions: [
 				makePromotion('PAPER25', 'SubscriptionCard', 'EverydayPlus', 6),
 			],
@@ -145,7 +145,7 @@ describe('getPlans', () => {
 		delete productCatalog.SubscriptionCard?.ratePlans.SaturdayPlus;
 
 		const plans = getPlans({
-			fulfilmentOption: 'Collection',
+			productKey: 'SubscriptionCard',
 			productCatalog,
 			promotions: [],
 		});

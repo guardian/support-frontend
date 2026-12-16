@@ -27,10 +27,10 @@ Template.args = {} as Record<string, unknown>;
 
 export const Default = Template.bind({});
 Default.args = {
-	planData: getPlanData('NoProductOptions', 'Domestic'),
+	planData: getPlanData('NoProductOptions', 'GuardianWeeklyDomestic'),
 };
 
 export const RestOfWorld = Template.bind({});
 RestOfWorld.args = {
-	planData: getPlanData('NoProductOptions', 'RestOfWorld'),
+	planData: getPlanData('NoProductOptions', 'GuardianWeeklyRestOfWorld'),
 };

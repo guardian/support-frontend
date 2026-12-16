@@ -6,7 +6,6 @@ import {
 	textSans12,
 } from '@guardian/source/foundations';
 import type { CountryGroupId } from '@modules/internationalisation/countryGroup';
-import type { PaperFulfilmentOptions } from '@modules/product/fulfilmentOptions';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import {
 	guardianWeeklyTermsLink,
@@ -65,19 +64,21 @@ function getStudentPrice(
 const printShareTsAndCs =
 	'We will share your contact and subscription details with our fulfilment partners';
 function paperTsAndCs(
-	paperFulfilmentOption: PaperFulfilmentOptions,
+	productKey: Extract<
+		ActiveProductKey,
+		'HomeDelivery' | 'NationalDelivery' | 'SubscriptionCard'
+	>,
 	deliveryDate?: Date,
 ): JSX.Element {
+	const isCollection = productKey === 'SubscriptionCard';
 	const noDateTsAndCs = `Your first payment will be taken on the ${
-		paperFulfilmentOption === 'HomeDelivery'
+		!isCollection
 			? 'day you receive your first newspaper'
 			: 'expected delivery date of the subscription card'
 	}.`;
 	const deliveryTsAndCs = deliveryDate
 		? `Your first payment will be taken on ${formatUserDate(deliveryDate)}${
-				paperFulfilmentOption === 'HomeDelivery'
-					? ' when your first newspaper is delivered'
-					: ''
+				!isCollection ? ' when your first newspaper is delivered' : ''
 		  }.`
 		: noDateTsAndCs;
 
@@ -95,10 +96,7 @@ function paperTsAndCs(
 			</div>
 			<div>
 				{printShareTsAndCs}
-				{paperFulfilmentOption === 'Collection'
-					? ' to provide you with your subscription card'
-					: ''}
-				.
+				{isCollection ? ' to provide you with your subscription card' : ''}.
 			</div>
 		</>
 	);
@@ -356,9 +354,9 @@ export function PaymentTsAndCs({
 					: supporterPlusTsAndCs(countryGroupId, promotion)}
 			</div>
 		),
-		NationalDelivery: paperTsAndCs('HomeDelivery', deliveryDate),
+		NationalDelivery: paperTsAndCs('NationalDelivery', deliveryDate),
 		HomeDelivery: paperTsAndCs('HomeDelivery', deliveryDate),
-		SubscriptionCard: paperTsAndCs('Collection', deliveryDate),
+		SubscriptionCard: paperTsAndCs('SubscriptionCard', deliveryDate),
 		GuardianWeeklyDomestic: weeklyTsAndCs(
 			productKey,
 			ratePlanKey,

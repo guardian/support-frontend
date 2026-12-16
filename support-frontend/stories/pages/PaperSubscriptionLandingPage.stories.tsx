@@ -1,5 +1,3 @@
-import type { PaperFulfilmentOptions } from '@modules/product/fulfilmentOptions';
-import { Collection, HomeDelivery } from '@modules/product/fulfilmentOptions';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import type { StoryObj } from '@storybook/preact-vite';
 import { PromoTermsProvider } from 'contexts/PromoTermsContext';
@@ -68,16 +66,16 @@ const defaultArgs: PaperLandingPropTypes = {
 	productCatalog: productCatalogFixture,
 	promotions: [],
 	participations: {},
-	fulfilment: undefined,
+	productKey: undefined,
 };
 
-const homeDeliveryArgs = {
+const homeDeliveryArgs: PaperLandingPropTypes = {
 	...defaultArgs,
-	fulfilment: HomeDelivery as PaperFulfilmentOptions,
+	productKey: 'HomeDelivery',
 };
-const collectionArgs = {
+const collectionArgs: PaperLandingPropTypes = {
 	...defaultArgs,
-	fulfilment: Collection as PaperFulfilmentOptions,
+	productKey: 'SubscriptionCard',
 };
 
 export const NewspaperHomeDelivery: Story = {

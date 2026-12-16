@@ -1,4 +1,3 @@
-import type { PaperFulfilmentOptions } from '@modules/product/fulfilmentOptions';
 import { parameteriseUrl } from 'helpers/urls/routes';
 
 const tests = [
@@ -14,7 +13,7 @@ const tests = [
 		input: {
 			url: '/uk/subscribe/paper',
 			promoCode: 'NEWSPAPER10',
-			fulfilmentOption: 'HomeDelivery' as PaperFulfilmentOptions,
+			hash: 'HomeDelivery',
 		},
 		expectedResult: '/uk/subscribe/paper?promoCode=NEWSPAPER10#HomeDelivery',
 	},
@@ -22,7 +21,7 @@ const tests = [
 		input: {
 			url: '/uk/subscribe/paper',
 			promoCode: 'NEWSPAPER10',
-			fulfilmentOption: 'Collection' as PaperFulfilmentOptions,
+			hash: 'Collection',
 		},
 		expectedResult: '/uk/subscribe/paper?promoCode=NEWSPAPER10#Collection',
 	},
@@ -31,17 +30,15 @@ const tests = [
 describe('Parameterise Url', () => {
 	tests.forEach((testDetails) => {
 		const {
-			input: { url, promoCode, fulfilmentOption },
+			input: { url, promoCode, hash },
 			expectedResult,
 		} = testDetails;
 		const testName = `Url - ${url}${
 			promoCode ? ` promoCode:${promoCode}` : ''
-		}${fulfilmentOption ? ` fulfilmentOption:${fulfilmentOption}` : ''}`.trim();
+		}${hash ? ` hash:${hash}` : ''}`.trim();
 
 		it(testName, () => {
-			expect(parameteriseUrl(url, promoCode, fulfilmentOption)).toEqual(
-				expectedResult,
-			);
+			expect(parameteriseUrl(url, promoCode, hash)).toEqual(expectedResult);
 		});
 	});
 });

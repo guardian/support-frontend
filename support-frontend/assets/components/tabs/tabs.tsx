@@ -1,11 +1,10 @@
-import type { PaperFulfilmentOptions } from '@modules/product/fulfilmentOptions';
 import type { ReactNode } from 'react';
 import paperTabStyles from './paperTabsStyles';
 import legacyTabStyles from './tabsStyles';
 
 type TabElement = 'a' | 'button';
 export type TabProps = {
-	id: PaperFulfilmentOptions;
+	id: string;
 	text: string;
 	href?: string;
 	selected: boolean;
@@ -15,7 +14,7 @@ type PropTypes = {
 	tabsLabel: string;
 	tabElement: TabElement;
 	tabs: TabProps[];
-	onTabChange: (tabId: PaperFulfilmentOptions) => void;
+	onTabChange: (tabId: string) => void;
 	theme?: 'legacyTabs' | 'paperTabs';
 };
 
