@@ -94,10 +94,10 @@ const getSavingsText = (
 
 const getUnavailableOutsideLondon = (
 	productKey: PaperLandingProductKey,
-	productOption: PaperRatePlanKey,
+	ratePlanKey: PaperRatePlanKey,
 ) =>
 	productKey === 'HomeDelivery' &&
-	(productOption === 'Sunday' || productOption === 'SaturdayPlus');
+	(ratePlanKey === 'Sunday' || ratePlanKey === 'SaturdayPlus');
 
 // ---- Plans ----- //
 const copy: Record<
@@ -183,21 +183,21 @@ export const getPlans = ({
 	promotions: PromoWithCatalogInformation[];
 	promoCode?: string;
 }): Product[] => {
-	const ratePlansWithPrices = paperRatePlanKeys.flatMap((productOption) => {
-		const ratePlan = productCatalog[productKey]?.ratePlans[productOption];
+	const ratePlansWithPrices = paperRatePlanKeys.flatMap((ratePlanKey) => {
+		const ratePlan = productCatalog[productKey]?.ratePlans[ratePlanKey];
 		const price = ratePlan?.pricing.GBP;
 		if (!ratePlan || price === undefined) {
-			logException(`No price found for ${productKey} ${productOption}`);
+			logException(`No price found for ${productKey} ${ratePlanKey}`);
 			return [];
 		}
-		return [{ productOption, ratePlan, price }];
+		return [{ ratePlanKey, ratePlan, price }];
 	});
 
-	return ratePlansWithPrices.map(({ productOption, ratePlan, price }) => {
+	return ratePlansWithPrices.map(({ ratePlanKey, ratePlan, price }) => {
 		const promotion = getAppliedPromotion(
 			promotions,
 			productKey,
-			productOption,
+			ratePlanKey,
 			promoCode,
 		);
 		const discountedPrice = promotion?.discount
@@ -205,24 +205,24 @@ export const getPlans = ({
 			: undefined;
 		// The asterisk refers to the promo terms, which NewspaperRatePlanCard only
 		// shows for the Guardian (Plus) products, not the Observer (Sunday)
-		const showAsterisk = productOption.endsWith('Plus');
+		const showAsterisk = ratePlanKey.endsWith('Plus');
 
 		const trackingProperties: TrackingProperties = {
 			id: `subscribe_now_cta-${[
-				productOption,
+				ratePlanKey,
 				getPaperLandingTabHash(productKey),
 			].join()}`,
 			product: 'Paper',
 			componentType: 'ACQUISITIONS_BUTTON',
 		};
-		const showLabel = productOption === 'SixdayPlus';
+		const showLabel = ratePlanKey === 'SixdayPlus';
 
 		return {
-			title: getTitle(productOption),
+			title: getTitle(ratePlanKey),
 			price: showPrice(discountedPrice ?? price),
 			href: paperCheckoutUrl(
 				productKey,
-				productOption,
+				ratePlanKey,
 				promotion?.promoCode ?? null,
 			),
 			onClick: sendTrackingEventsOnClick(trackingProperties),
@@ -231,9 +231,9 @@ export const getPlans = ({
 			priceCopy: getPriceCopyString(
 				price,
 				promotion,
-				copy[productKey][productOption],
+				copy[productKey][ratePlanKey],
 			),
-			planData: getPaperPlanData(productKey, productOption),
+			planData: getPaperPlanData(productKey, ratePlanKey),
 			offerCopy:
 				promotion?.discount?.amount && discountedPrice !== undefined
 					? getOfferText(
@@ -245,11 +245,11 @@ export const getPlans = ({
 					: '',
 			savingsText: getSavingsText(price, ratePlan.savingVsRetail, promotion),
 			showLabel,
-			productLabel: getProductLabel(productOption),
+			productLabel: getProductLabel(ratePlanKey),
 			promotion,
 			unavailableOutsideLondon: getUnavailableOutsideLondon(
 				productKey,
-				productOption,
+				ratePlanKey,
 			),
 		};
 	});

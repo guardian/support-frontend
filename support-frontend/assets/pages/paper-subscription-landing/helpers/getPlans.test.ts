@@ -1,5 +1,6 @@
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import { productCatalogFixture } from 'fixtures/productCatalogFixture';
+import type { PaperRatePlanKey } from 'helpers/productCatalog';
 import { logException } from 'helpers/utilities/logger';
 import { getPlans } from './getPlans';
 
@@ -26,7 +27,7 @@ const makePromotion = (
 	} as PromoWithCatalogInformation);
 
 const getPlan = (
-	productOption: string,
+	ratePlanKey: PaperRatePlanKey,
 	{
 		productKey = 'SubscriptionCard',
 		promotions = [],
@@ -42,9 +43,9 @@ const getPlan = (
 		productCatalog: productCatalogFixture,
 		promotions,
 		promoCode,
-	}).find((plan) => plan.href.includes(`ratePlan=${productOption}`));
+	}).find((plan) => plan.href.includes(`ratePlan=${ratePlanKey}`));
 	if (!plan) {
-		throw new Error(`No plan found for ${productOption}`);
+		throw new Error(`No plan found for ${ratePlanKey}`);
 	}
 	return plan;
 };
