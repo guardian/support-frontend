@@ -18,7 +18,7 @@ import { email, firstName, lastName } from '../utils/users';
 		priceDescriptionFormat: /[£](\d|\.)+\/year/,
 		expectedCardHeading: ProductTierLabel.TierTwo,
 		expectedCheckoutText:
-			'If you cancel within the first 14 days, you will receive a full refund.',
+			'If you cancel within 14 days of sign-up, you will receive a full refund and your subscription will stop immediately.',
 		accessibleCtaText: 'Subscribe',
 	},
 	{
