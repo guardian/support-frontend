@@ -44,6 +44,7 @@ libraryDependencies ++= Seq(
   ws,
 )
 dependencyOverrides += "com.fasterxml.jackson.core" % "jackson-databind" % jacksonDatabindVersion
+dependencyOverrides += "com.google.guava" % "guava" % "33.7.2-jre"
 
 val bouncyCastleVersion = "1.85"
 dependencyOverrides ++= Seq(

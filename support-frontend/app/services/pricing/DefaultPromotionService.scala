@@ -8,7 +8,8 @@ import org.apache.pekko.actor.ActorSystem
 import com.gu.aws.AwsCloudWatchMetricPut.{client => cloudwatchClient}
 import com.gu.aws.AwsCloudWatchMetricSetup.defaultPromotionsLoadingFailure
 import com.gu.aws.AwsS3Client.S3Location
-import com.gu.support.catalog.{DigitalPack, GuardianWeekly, Paper, Product, SupporterPlus, TierThree}
+import com.gu.support.catalog.ProductFamily
+import com.gu.support.catalog.ProductFamily.{DigitalSubscription, GuardianWeekly, Newspaper, SupporterPlus, TierThree}
 import com.gu.support.config.Stages.CODE
 import com.typesafe.scalalogging.LazyLogging
 import io.circe.generic.semiauto.deriveDecoder
@@ -20,7 +21,7 @@ import scala.concurrent.duration.DurationInt
 import scala.util.{Failure, Success, Try}
 
 trait DefaultPromotionService {
-  def getPromoCodes(product: Product): List[String]
+  def getPromoCodes(productFamily: ProductFamily): List[String]
   def allPromoCodes: List[String]
 }
 
@@ -75,11 +76,11 @@ class DefaultPromotionServiceS3(
       }
     }
 
-  def getPromoCodes(product: Product): List[String] =
-    product match {
+  def getPromoCodes(productFamily: ProductFamily): List[String] =
+    productFamily match {
       case GuardianWeekly => defaultPromoCodes.get().guardianWeekly
-      case Paper => defaultPromoCodes.get().paper
-      case DigitalPack => defaultPromoCodes.get().digital
+      case Newspaper => defaultPromoCodes.get().paper
+      case DigitalSubscription => defaultPromoCodes.get().digital
       case SupporterPlus => defaultPromoCodes.get().supporterPlus
       case TierThree => defaultPromoCodes.get().tierThree
       case _ => Nil

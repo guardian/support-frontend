@@ -3,13 +3,13 @@ import { BillingPeriod } from '@modules/product/billingPeriod';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import { manageAccountLink, observerLinks } from 'helpers/legal';
 import { productLegal } from 'helpers/legalCopy';
-import type { ActiveProductKey } from 'helpers/productCatalog';
+import type { ActiveProductAndRatePlanKey } from 'helpers/productCatalog';
 import { getPromotionExpiryDate } from 'helpers/productPrice/renewalTermPolicies';
 import { textLink } from 'helpers/utilities/textLink';
 
 const paymentDetail = (amount: number) => `You'll pay £${amount} a month`;
 const promotionalPaymentDetail = (
-	productKey: ActiveProductKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 	amount: number,
 	promotion: PromoWithCatalogInformation,
 ) => {
@@ -22,8 +22,7 @@ const promotionalPaymentDetail = (
 	);
 
 	const endOfPromotionDate = getPromotionExpiryDate(
-		productKey,
-		'Sunday',
+		productAndRatePlan,
 		promotion.discount?.durationMonths ?? 0,
 	);
 
@@ -31,17 +30,17 @@ const promotionalPaymentDetail = (
 };
 
 export function ObserverPolicy({
-	productKey,
+	productAndRatePlan,
 	promotion,
 	amount,
 }: {
-	productKey: ActiveProductKey;
+	productAndRatePlan: ActiveProductAndRatePlanKey;
 	amount: number;
 	promotion?: PromoWithCatalogInformation;
 }): JSX.Element {
 	const isValidPromotion = promotion?.discount?.amount !== undefined;
 	const paymentDetails = isValidPromotion
-		? promotionalPaymentDetail(productKey, amount, promotion)
+		? promotionalPaymentDetail(productAndRatePlan, amount, promotion)
 		: paymentDetail(amount);
 
 	return (

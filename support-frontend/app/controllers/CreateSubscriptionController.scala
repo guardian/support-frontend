@@ -7,15 +7,15 @@ import cats.data.EitherT
 import cats.implicits._
 import com.gu.i18n.Currency
 import com.gu.monitoring.SafeLogging
-import com.gu.support.catalog.{Collection, HomeDelivery, NationalDelivery, Sunday}
 import com.gu.support.config.StripeConfigProvider
 import com.gu.support.paperround.PaperRoundServiceProvider
 import com.gu.support.workers.CheckoutFailureReasons.CheckoutFailureReason
 import com.gu.support.workers._
+import com.gu.support.workers.ProductKey.{GuardianAdLite, NationalDeliveryNewspaper}
 import config.Configuration.GuardianDomain
 import config.RecaptchaConfigProvider
 import controllers.CreateSubscriptionController._
-import io.circe.Encoder
+import io.circe.{Encoder, Json, JsonObject}
 import io.circe.generic.semiauto._
 import io.circe.syntax._
 import lib.PlayImplicits._
@@ -51,6 +51,41 @@ object CreateSubscriptionController {
   private sealed abstract class CreateSubscriptionError
   private case class ServerError(message: String) extends CreateSubscriptionError
   private case class RequestValidationError(message: String) extends CreateSubscriptionError
+
+  // An allowlist rather than a denylist, so that any PII field added to the request in future is redacted by default
+  private val fieldsSafeToLog = Set(
+    "product",
+    "productInformation",
+    "firstDeliveryDate",
+    "appliedPromotion",
+    "csrUsername",
+    "salesforceCaseId",
+    "ophanIds",
+    "referrerAcquisitionData",
+    "supportAbTests",
+    "similarProductsConsent",
+    "email",
+    "deliveryAddress",
+    "telephoneNumber",
+    "firstName",
+    "lastName",
+  )
+  private val redacted = Json.fromString("[redacted]")
+
+  def redactForLogging(body: CreateSupportWorkersRequest): Json =
+    body
+      .copy(debugInfo = None, cmpConsentSnapshot = None)
+      .asJson
+      .mapObject(_.toIterable.foldLeft(JsonObject.empty) {
+        case (acc, ("paymentFields", paymentFields)) =>
+          acc.add("paymentFields", paymentFields.mapObject(_.filterKeys(_ == "paymentType")))
+        case (acc, ("billingAddress", address)) =>
+          acc.add("billingAddress", address.mapObject(_.filterKeys(_ == "country")))
+        case (acc, (key, value)) if fieldsSafeToLog.contains(key) || value.isNull =>
+          acc.add(key, value)
+        case (acc, (key, _)) =>
+          acc.add(key, redacted)
+      })
 
 }
 
@@ -113,8 +148,7 @@ class CreateSubscriptionController(
         implicit val settings: AllSettings = settingsProvider.getAllSettings()
 
         logDetailedMessage("attempting to create")
-        val json = request.body.copy(debugInfo = None, cmpConsentSnapshot = None).asJson
-        logDetailedMessage(json.toString)
+        logDetailedMessage(redactForLogging(request.body).noSpaces)
 
         // Only Direct Debit requests include a recaptchaToken.
         // For Stripe payments, recaptcha validation is done earlier in the flow
@@ -132,7 +166,7 @@ class CreateSubscriptionController(
           result <- createSubscription
         } yield result
 
-        toHttpResponse(errorOrStatusResponse, request.body.product, request.body.email)
+        toHttpResponse(errorOrStatusResponse, request.body.productInformation, request.body.email)
 
       }
     }
@@ -194,8 +228,7 @@ class CreateSubscriptionController(
         implicit val settings: AllSettings = settingsProvider.getAllSettings()
 
         logDetailedMessage("attempting to initiate Stripe checkout session")
-        val json = request.body.copy(debugInfo = None, cmpConsentSnapshot = None).asJson
-        logDetailedMessage(json.toString)
+        logDetailedMessage(redactForLogging(request.body).noSpaces)
         val stripePublicKey = request.body.paymentFields match {
           case stripeHosted: StripeHostedPaymentFields => stripeHosted.stripePublicKey
           case _ =>
@@ -212,27 +245,27 @@ class CreateSubscriptionController(
           result <- createCheckoutSession(
             stripePublicKey = stripePublicKey,
             email = request.body.email,
-            currency = request.body.product.currency,
+            currency = request.body.currency,
             isTestUser = testUsers.isTestUser(request),
             referer = request.headers.get("referer"),
             requestBody = request.body,
           )
         } yield result
 
-        toHttpResponse(errorOrStatusResponse, request.body.product, request.body.email)
+        toHttpResponse(errorOrStatusResponse, request.body.productInformation, request.body.email)
       }
     }
 
   // Stripe hosted checkout is only supported for Sunday newspaper subscriptions paid via the Tortoise Media account
   private def validateStripeHostedCheckout(
       stripePublicKey: StripePublicKey,
-      product: Option[ProductInformation],
+      product: ProductInformation,
       isTestUser: Boolean,
   ): EitherT[Future, CreateSubscriptionError, Unit] = {
     val tortoiseMediaPublicKey = stripeConfigProvider.get(isTestUser).tortoiseMediaAccount.publicKey
 
     val isSundayNewspaperSub = product match {
-      case Some(ProductInformation("HomeDelivery" | "SubscriptionCard", "Sunday", _, _, _, _, _)) => true
+      case ProductInformation("HomeDelivery" | "SubscriptionCard", "Sunday", _, _, _, _, _) => true
       case _ => false
     }
 
@@ -300,8 +333,8 @@ class CreateSubscriptionController(
       request: Request[CreateSupportWorkersRequest],
       userDetails: UserDetailsWithSignedInStatus,
   ): EitherT[Future, CreateSubscriptionError, Unit] = {
-    request.body.product match {
-      case GuardianAdLite(_) => {
+    request.body.productInformation.productKey match {
+      case Some(GuardianAdLite) => {
         for {
           benefits <- userBenefitsApiServiceProvider
             .forUser(testUsers.isTestUser(request))
@@ -336,9 +369,7 @@ class CreateSubscriptionController(
 
     val inOnboardingExperiment =
       settings.switches.featureSwitches.enableThankYouOnboarding.exists(_.isOn) &&
-        AllSettings.thankYouOnboardingProducts.contains(
-          request.body.product.getClass,
-        )
+        request.body.productInformation.productKey.exists(AllSettings.thankYouOnboardingProducts.contains)
 
     for {
       _ <- validate(request, settings.switches)
@@ -397,7 +428,7 @@ class CreateSubscriptionController(
       case Some(idAndEmail) => (idAndEmail.primaryEmailAddress, "logged-in")
     }
     logger.error(
-      scrub"[CreateSubscriptionController] [${request.uuid}] [${userDesc._1}] [${userDesc._2}] [${request.body.product.describe}] $message",
+      scrub"[CreateSubscriptionController] [${request.uuid}] [${userDesc._1}] [${userDesc._2}] [${request.body.productInformation.describe}] $message",
     )
   }
 
@@ -410,7 +441,7 @@ class CreateSubscriptionController(
       case Some(idAndEmail) => (idAndEmail.primaryEmailAddress, "logged-in")
     }
     logger.info(
-      s"[CreateSubscriptionController] [${request.uuid}] [$user] [$desc] [${request.body.product.describe}] $message",
+      s"[CreateSubscriptionController] [${request.uuid}] [$user] [$desc] [${request.body.productInformation.describe}] $message",
     )
   }
 
@@ -436,13 +467,13 @@ class CreateSubscriptionController(
       request: Request[CreateSupportWorkersRequest],
       switches: Switches,
   ): EitherT[Future, CreateSubscriptionError, Unit] = {
-    val validationResult = request.body.product match {
-      case Paper(_, _, NationalDelivery, _, deliveryAgent) =>
+    val validationResult = request.body.productInformation.productKey match {
+      case Some(NationalDeliveryNewspaper) =>
         request.body.deliveryAddress match {
           case Some(Address(_, _, _, _, Some(postcode), _)) =>
             PaperValidation.deliveryAgentChosenWhichCoversPostcode(
               paperRoundServiceProvider.forUser(false),
-              deliveryAgent,
+              request.body.productInformation.deliveryAgentId,
               postcode,
             )
           case Some(Address(_, _, _, _, None, _)) => Future.successful(Invalid("No delivery postcode"))
@@ -454,7 +485,7 @@ class CreateSubscriptionController(
       validationResult.map(deliveryAgentValid => {
         val paymentMethodEnabledValidation = CheckoutValidationRules
           .checkRecurringPaymentMethodEnabled(
-            request.body.product,
+            request.body.currency,
             request.body.paymentFields,
             switches,
           )
@@ -474,7 +505,7 @@ class CreateSubscriptionController(
 
   private def toHttpResponse[A <: CreateResponse](
       result: EitherT[Future, CreateSubscriptionError, A],
-      product: ProductType,
+      product: ProductInformation,
       userEmail: String,
   )(implicit request: CreateRequest, writeable: Writeable[String], encoder: Encoder[A]): Future[Result] = {
     result.value.flatMap {
@@ -526,7 +557,7 @@ class CreateSubscriptionController(
     implicit val encoder: Encoder[CheckoutCompleteCookieBody] =
       deriveEncoder[CheckoutCompleteCookieBody]
   }
-  private def checkoutCompleteCookies(productType: ProductType, userEmail: String): Future[List[Cookie]] = {
+  private def checkoutCompleteCookies(productKey: ProductKey, userEmail: String): Future[List[Cookie]] = {
     identityService
       .getUserType(userEmail)
       .fold(
@@ -540,7 +571,7 @@ class CreateSubscriptionController(
           logger.info(s"USERTYPE: ${response.userType}")
           val cookieValue: String = CheckoutCompleteCookieBody(
             userType = response.userType,
-            product = productType.toString,
+            product = productKey.checkoutCompleteCookieValue,
           ).asJson.noSpaces
 
           List(
@@ -557,11 +588,15 @@ class CreateSubscriptionController(
       )
   }
 
-  private def cookies(product: ProductType, userEmail: String): Future[List[Cookie]] = {
-    val productCookiesCreator = SubscriptionProductCookiesCreator(guardianDomain)
-    val productCookies = productCookiesCreator.createCookiesForProduct(product, DateTime.now())
-    checkoutCompleteCookies(product, userEmail).map(_ ++ productCookies)
-  }
+  // Request validation rejects unknown products, so there is always a product key by the time we get here
+  private def cookies(product: ProductInformation, userEmail: String): Future[List[Cookie]] =
+    product.productKey match {
+      case Some(productKey) =>
+        val productCookies =
+          SubscriptionProductCookiesCreator(guardianDomain).createCookiesForProduct(productKey, DateTime.now())
+        checkoutCompleteCookies(productKey, userEmail).map(_ ++ productCookies)
+      case None => Future.successful(List.empty)
+    }
 
   private def buildSupportWorkersUser(
       userDetails: UserDetails,

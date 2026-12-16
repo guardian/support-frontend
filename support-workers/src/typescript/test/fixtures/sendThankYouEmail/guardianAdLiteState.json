@@ -1,7 +1,6 @@
 {
   "state": {
     "sendThankYouEmailState": {
-      "productType": "GuardianAdLite",
       "user": {
         "id": "200500775",
         "primaryEmailAddress": "test@thegulocal.com",
@@ -20,10 +19,6 @@
         "telephoneNumber": null,
         "isTestUser": true,
         "deliveryInstructions": null
-      },
-      "product": {
-        "currency": "GBP",
-        "productType": "GuardianAdLite"
       },
       "productInformation": {
         "product": "GuardianAdLite",
@@ -117,7 +112,8 @@
         ]
       },
       "accountNumber": "A01063053",
-      "subscriptionNumber": "A-S03333333"
+      "subscriptionNumber": "A-S03333333",
+      "currency": "GBP"
     },
     "requestId": "009eb789-4744-c520-0000-00000000004d",
     "analyticsInfo": {

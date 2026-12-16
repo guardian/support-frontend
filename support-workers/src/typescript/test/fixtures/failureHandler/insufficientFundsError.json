@@ -1,13 +1,6 @@
 {
   "state": {
     "productSpecificState": {
-      "productType": "Contribution",
-      "product": {
-        "amount": 5,
-        "currency": "USD",
-        "billingPeriod": "Monthly",
-        "productType": "Contribution"
-      },
       "productInformation": {
         "amount": 5,
         "product": "Contribution",
@@ -28,7 +21,8 @@
         "Id": "003000000000000000",
         "AccountId": "001000000000000000"
       },
-      "similarProductsConsent": true
+      "similarProductsConsent": true,
+      "currency": "USD"
     },
     "requestId": "00000000-0000-0000-0000-000000000000",
     "user": {
@@ -51,12 +45,6 @@
       "deliveryInstructions": null
     },
     "giftRecipient": null,
-    "product": {
-      "amount": 5,
-      "currency": "USD",
-      "billingPeriod": "Monthly",
-      "productType": "Contribution"
-    },
     "productInformation": {
       "amount": 5,
       "product": "Contribution",
@@ -131,7 +119,8 @@
       "PaymentGateway": "Stripe PaymentIntents GNM Membership",
       "Type": "CreditCardReferenceTransaction",
       "StripePaymentType": "StripeCheckout"
-    }
+    },
+    "currency": "USD"
   },
   "error": {
     "Error": "RetryNone",

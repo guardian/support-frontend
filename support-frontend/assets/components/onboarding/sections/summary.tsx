@@ -315,7 +315,7 @@ function OnboardingSummary({
 		>
 			<ContentBox>
 				<Stack space={2}>
-					<h1 css={headings}>Purchase confirmation</h1>
+					<h1 css={headings}>Purchase summary</h1>
 					<p css={descriptions}>
 						{`Thanks for your payment. We've sent a payment confirmation email to
                     `}

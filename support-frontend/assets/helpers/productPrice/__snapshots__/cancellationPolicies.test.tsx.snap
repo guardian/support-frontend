@@ -66,7 +66,7 @@ exports[`getCancellationPolicy promotional cancellation policy for product: Cont
 
 exports[`getCancellationPolicy promotional cancellation policy for product: DigitalSubscription ratePlan: Annual 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up or each renewal: see more detail here."`;
 
-exports[`getCancellationPolicy promotional cancellation policy for product: DigitalSubscription ratePlan: Monthly 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up: see more detail here."`;
+exports[`getCancellationPolicy promotional cancellation policy for product: DigitalSubscription ratePlan: Monthly 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up or your first higher payment: see more detail here."`;
 
 exports[`getCancellationPolicy promotional cancellation policy for product: GuardianAdLite ratePlan: Monthly 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up: see more detail here."`;
 
@@ -116,6 +116,6 @@ exports[`getCancellationPolicy promotional cancellation policy for product: Subs
 
 exports[`getCancellationPolicy promotional cancellation policy for product: SupporterPlus ratePlan: Annual 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up or each renewal: see more detail here."`;
 
-exports[`getCancellationPolicy promotional cancellation policy for product: SupporterPlus ratePlan: Monthly 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up: see more detail here."`;
+exports[`getCancellationPolicy promotional cancellation policy for product: SupporterPlus ratePlan: Monthly 1`] = `"Cooling-off rights: you can cancel with immediate effect within 14 days of sign-up or your first higher payment: see more detail here."`;
 
 exports[`getCancellationPolicy promotional cancellation policy for product: SupporterPlus ratePlan: OneYearStudent 1`] = `"This subscription does not auto-renew. If you cancel within 14 days of sign-up, you will receive a full refund and your subscription will stop immediately. To cancel, go to Manage My Account or see our Terms."`;

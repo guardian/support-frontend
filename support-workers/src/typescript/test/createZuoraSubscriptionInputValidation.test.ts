@@ -8,7 +8,7 @@ jest.mock('@modules/zuora/createSubscription/createSubscription');
 
 test('rejects a retired product with RetryNone before anything is billed', async () => {
 	const retiredProduct = {
-		...paperJson.state.productSpecificState.productInformation,
+		...paperJson.state.productInformation,
 		product: 'NewspaperVoucher',
 		ratePlan: 'Sunday',
 	};
@@ -17,10 +17,7 @@ test('rejects a retired product with RetryNone before anything is billed', async
 		...paperJson,
 		state: {
 			...paperJson.state,
-			productSpecificState: {
-				...paperJson.state.productSpecificState,
-				productInformation: retiredProduct,
-			},
+			productInformation: retiredProduct,
 		},
 	} as unknown as WrappedState<CreateZuoraSubscriptionState>;
 

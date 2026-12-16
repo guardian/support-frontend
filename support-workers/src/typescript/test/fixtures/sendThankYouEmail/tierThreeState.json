@@ -1,7 +1,6 @@
 {
   "state": {
     "sendThankYouEmailState": {
-      "productType": "TierThree",
       "user": {
         "id": "200499853",
         "primaryEmailAddress": "test@thegulocal.com",
@@ -27,13 +26,6 @@
         "telephoneNumber": null,
         "isTestUser": true,
         "deliveryInstructions": null
-      },
-      "product": {
-        "currency": "EUR",
-        "billingPeriod": "Annual",
-        "fulfilmentOptions": "Domestic",
-        "productOptions": "NoProductOptions",
-        "productType": "TierThree"
       },
       "productInformation": {
         "product": "TierThree",
@@ -75,7 +67,8 @@
       "promoCode": "TIER3_EU_ANNUAL",
       "accountNumber": "A01062862",
       "subscriptionNumber": "A-S06666666",
-      "firstDeliveryDate": "2025-12-05"
+      "firstDeliveryDate": "2025-12-05",
+      "currency": "EUR"
     },
     "requestId": "aa69f1ed-9129-ee4c-0000-00000000001f",
     "analyticsInfo": {

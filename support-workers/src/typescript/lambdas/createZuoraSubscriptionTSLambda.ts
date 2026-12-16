@@ -22,7 +22,6 @@ import { createZuoraSubscriptionStateSchema } from '../model/createZuoraSubscrip
 import type { PaymentMethod } from '../model/paymentMethod';
 import type { PaymentSchedule } from '../model/paymentSchedule';
 import { buildPaymentSchedule } from '../model/paymentSchedule';
-import { getCurrency } from '../model/productType';
 import type {
 	SendAcquisitionEventState,
 	SendThankYouEmailState,
@@ -71,13 +70,10 @@ export const handler = async (
 			createZuoraSubscriptionStateSchema,
 			state,
 		);
-		const productSpecificState =
-			createZuoraSubscriptionState.productSpecificState;
-
 		const user = createZuoraSubscriptionState.user;
-		const currency: CurrencyCode = getCurrency(createZuoraSubscriptionState);
+		const currency: CurrencyCode = createZuoraSubscriptionState.currency;
 		const zuoraPaymentMethod = getZuoraPaymentMethod(
-			productSpecificState.paymentMethod,
+			createZuoraSubscriptionState.paymentMethod,
 		);
 
 		const billToContact: Contact = buildContact(
@@ -87,12 +83,8 @@ export const handler = async (
 			user.billingAddress,
 		);
 
-		const salesforceContact = productSpecificState.salesForceContact;
-
-		const productInformation = getIfDefined(
-			productSpecificState.productInformation,
-			'productInformation is required',
-		);
+		const salesforceContact = createZuoraSubscriptionState.salesForceContact;
+		const productInformation = createZuoraSubscriptionState.productInformation;
 
 		const inputFields: CreateSubscriptionInputFields<ZuoraPaymentMethod> = {
 			accountName: salesforceContact.AccountId, // We store the Salesforce Account id in the name field
@@ -101,7 +93,7 @@ export const handler = async (
 			salesforceContactId: salesforceContact.Id,
 			identityId: createZuoraSubscriptionState.user.id,
 			currency: currency,
-			paymentGateway: productSpecificState.paymentMethod.PaymentGateway,
+			paymentGateway: createZuoraSubscriptionState.paymentMethod.PaymentGateway,
 			paymentMethod: zuoraPaymentMethod,
 			billToContact: billToContact,
 			productPurchase: productInformation,
@@ -253,24 +245,17 @@ export const buildSendThankYouEmailState = (
 	subscriptionNumber: string,
 ): SendThankYouEmailState => {
 	const firstDeliveryDate =
-		'firstDeliveryDate' in state.productSpecificState.productInformation
-			? state.productSpecificState.productInformation.firstDeliveryDate
+		'firstDeliveryDate' in state.productInformation
+			? state.productInformation.firstDeliveryDate
 			: undefined;
 
-	const { similarProductsConsent, giftRecipient, appliedPromotion } = {
-		similarProductsConsent: undefined,
-		giftRecipient: undefined,
-		appliedPromotion: undefined,
-		...state.productSpecificState,
-	};
+	const { similarProductsConsent, giftRecipient, appliedPromotion } = state;
 
 	return sendThankYouEmailStateSchema.parse({
-		productType: state.productSpecificState.productType,
 		user: state.user,
-		product: state.product,
-		currency: getCurrency(state),
-		productInformation: state.productSpecificState.productInformation,
-		paymentMethod: state.productSpecificState.paymentMethod,
+		currency: state.currency,
+		productInformation: state.productInformation,
+		paymentMethod: state.paymentMethod,
 		accountNumber: createZuoraSubscriptionResult.accountNumber,
 		subscriptionNumber: subscriptionNumber,
 		paymentSchedule: paymentSchedule,

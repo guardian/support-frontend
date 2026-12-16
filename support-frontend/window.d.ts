@@ -4,7 +4,6 @@ import type { ComponentType, React } from 'react';
 import type { Participations } from 'helpers/abTests/models';
 import type { Settings } from 'helpers/globalsAndSwitches/settings';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
-import type { ProductPrices } from 'helpers/productPrice/productPrices';
 import type { SendEventId } from 'helpers/tracking/quantumMetric';
 import type { User } from 'helpers/user/user';
 import type { TickerName } from './assets/helpers/globalsAndSwitches/landingPageSettings';
@@ -38,7 +37,6 @@ declare global {
 			email?: string;
 			gitCommitId?: string;
 			orderIsAGift: boolean;
-			productPrices?: ProductPrices;
 			serversideTests?: Participations | null;
 			settings: Settings;
 			testMode?: boolean;

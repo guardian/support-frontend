@@ -9,6 +9,7 @@ import {
 } from '@guardian/source/foundations';
 import { Button, Stack } from '@guardian/source/react-components';
 import GridImage from 'components/gridImage/gridImage';
+import GridPicture from 'components/gridPicture/gridPicture';
 import { OnboardingSteps } from 'components/onboarding/onboardingSteps';
 import type {
 	HandleStepNavigationFunction,
@@ -43,6 +44,10 @@ const benefitCardContent = css`
 	}
 `;
 
+const guardianAppCard = css`
+	background-color: #e1eaf7;
+`;
+
 const feastCard = css`
 	background-color: #e1e5d5;
 `;
@@ -72,6 +77,11 @@ const benefitCardImage = css`
 	${from.tablet} {
 		aspect-ratio: 25 / 9;
 	}
+`;
+
+// Lets the <img> inside <picture> behave as a direct child of the hero container.
+const pictureContents = css`
+	display: contents;
 `;
 
 const archivesLink = css`
@@ -122,20 +132,77 @@ export function OnboardingDigitalPlusDiscovery({
 							`,
 						]}
 					>
+						<div css={[heroContainer, benefitCardImage, guardianAppCard]}>
+							<GridPicture
+								sources={[
+									{
+										gridId: 'onboardingGuardianAppCardMobile',
+										srcSizes: [1000],
+										sizes: '100vw',
+										imgType: 'png',
+										media: '(max-width: 739px)',
+									},
+									{
+										gridId: 'onboardingGuardianAppCard',
+										srcSizes: [1000],
+										sizes: '100vw',
+										imgType: 'png',
+										media: '(min-width: 740px)',
+									},
+								]}
+								fallback="onboardingGuardianAppCard"
+								fallbackSize={1000}
+								fallbackImgType="png"
+								altText="Guardian app"
+								cssOverrides={pictureContents}
+							/>
+						</div>
+						<div css={benefitCardContent}>
+							<h2 css={benefitCardHeading}>
+								Enjoy unlimited access to the Guardian app
+							</h2>
+							<p css={descriptions}>
+								Keep up to date with the news and sport headlines. Watch or
+								listen to our audiovisual journalism. Relax with our podcasts
+								and puzzles.
+							</p>
+							<OnboardingAppBadgesDownload
+								onboardingStep={OnboardingSteps.GuardianApp}
+							/>
+						</div>
+					</div>
+
+					<div css={[benefitCard]}>
 						<div css={[heroContainer, benefitCardImage, feastCard]}>
-							<GridImage
-								gridId="onboardingFeastShortFormat"
-								srcSizes={[1000]}
-								sizes="100vw"
-								imgType="png"
+							<GridPicture
+								sources={[
+									{
+										gridId: 'onboardingFeastCardMobile',
+										srcSizes: [1000],
+										sizes: '100vw',
+										imgType: 'png',
+										media: '(max-width: 739px)',
+									},
+									{
+										gridId: 'onboardingFeastCard',
+										srcSizes: [1000],
+										sizes: '100vw',
+										imgType: 'png',
+										media: '(min-width: 740px)',
+									},
+								]}
+								fallback="onboardingFeastCard"
+								fallbackSize={1000}
+								fallbackImgType="png"
 								altText="Guardian Feast app"
+								cssOverrides={pictureContents}
 							/>
 						</div>
 						<div css={benefitCardContent}>
 							<h2 css={benefitCardHeading}>Discover the Guardian Feast app</h2>
 							<p css={descriptions}>
-								Level up your cooking with more than 6,000 recipes and smart,
-								exclusive cooking features.
+								Eat the world with more than 8,000 recipes and smart, exclusive
+								cooking features to make cooking a breeze.
 							</p>
 							<OnboardingAppBadgesDownload
 								onboardingStep={OnboardingSteps.FeastApp}

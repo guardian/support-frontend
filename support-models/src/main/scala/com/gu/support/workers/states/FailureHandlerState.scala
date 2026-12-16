@@ -10,7 +10,6 @@ import io.circe.generic.semiauto.{deriveDecoder, deriveEncoder}
 case class FailureHandlerStateImpl(
     requestId: UUID,
     user: User,
-    product: ProductType,
     analyticsInfo: AnalyticsInfo,
     firstDeliveryDate: Option[LocalDate],
 ) extends FailureHandlerState
@@ -22,7 +21,6 @@ trait FailureHandlerState extends MinimalFailureHandlerState {
 trait MinimalFailureHandlerState extends StepFunctionUserState {
   // only required fields needed here
   def requestId: UUID
-  def product: ProductType
   def analyticsInfo: AnalyticsInfo
 }
 

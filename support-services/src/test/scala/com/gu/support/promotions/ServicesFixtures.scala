@@ -1,10 +1,6 @@
 package com.gu.support.promotions
 
-import com.gu.support.catalog._
-import com.gu.support.config.TouchPointEnvironments
-import com.gu.support.config.TouchPointEnvironments.PROD
-import com.gu.support.workers.Annual
-import com.gu.support.zuora.api.ReaderType.{Direct, Gift}
+import com.gu.support.catalog.ProductRatePlanId
 import com.gu.support.zuora.api.{RatePlan, RatePlanData, Subscription, SubscriptionData}
 import org.joda.time.{DateTime, Days, LocalDate, Months}
 
@@ -20,9 +16,9 @@ object ServicesFixtures {
   val trackingPromoCode = "TRACKING_CODE"
   val tenAnnual = "10ANNUAL"
 
-  val validProductRatePlanIds = Product.allProducts.flatMap(_.ratePlans(PROD).map(_.id))
-  val validProductRatePlanId = validProductRatePlanIds.head
-  val secondValidProductRatePlanId = validProductRatePlanIds.tail.head
+  val validProductRatePlanId = "validProductRatePlanId"
+  val secondValidProductRatePlanId = "secondValidProductRatePlanId"
+  val validProductRatePlanIds = List(validProductRatePlanId, secondValidProductRatePlanId)
   val invalidProductRatePlanId = "67890"
 
   val freeTrialBenefit = Some(FreeTrialBenefit(Days.days(5)))
@@ -41,21 +37,9 @@ object ServicesFixtures {
     promotion(validProductRatePlanIds, renewalPromoCode, discountBenefit, renewal = true),
   )
   val guardianWeeklyAnnual = promotion(
-    GuardianWeekly
-      .getProductRatePlans(TouchPointEnvironments.PROD)
-      .filter(ratePlan => ratePlan.billingPeriod == Annual && ratePlan.readerType == Direct)
-      .map(_.id),
+    List("guardianWeeklyAnnualProductRatePlanId"),
     tenAnnual,
     Some(DiscountBenefit(10, Some(Months.TWELVE))),
-  )
-  val guardianWeeklyAnnualGift = guardianWeeklyAnnual.copy(
-    appliesTo = AppliesTo.ukOnly(
-      GuardianWeekly
-        .getProductRatePlans(TouchPointEnvironments.PROD)
-        .filter(ratePlan => ratePlan.billingPeriod == Annual && ratePlan.readerType == Gift)
-        .map(_.id)
-        .toSet,
-    ),
   )
   val guardianWeeklyWithCode = PromotionWithCode(tenAnnual, guardianWeeklyAnnual)
 

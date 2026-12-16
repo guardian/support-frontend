@@ -41,7 +41,8 @@ const GUARDIAN_APP_BENEFITS = [
 	},
 	{
 		title: 'Puzzles',
-		description: 'Play our daily word, logic and quiz games.',
+		description:
+			'Track your progress in the puzzle archive calendars and play the archive ad-free.',
 	},
 	{
 		title: 'Settings',
@@ -50,7 +51,7 @@ const GUARDIAN_APP_BENEFITS = [
 	},
 	{
 		title: 'Ad-free reading',
-		description: 'Enjoy an uninterrupted experience.',
+		description: 'For an uninterrupted experience.',
 	},
 ];
 
@@ -58,12 +59,11 @@ const FEAST_APP_BENEFITS = [
 	{
 		title: 'Home',
 		description:
-			'Get inspired with over 7,000 recipes from our world-class cooks - and app exclusive recipes, just for you.',
+			'Choose from over 8,000 recipes, including app-exclusives from our global cooks.',
 	},
 	{
 		title: 'Search',
-		description:
-			'Use suggested filters to help narrow down your recipe search.',
+		description: "Type your search and we'll suggest relevant recipes.",
 	},
 	{
 		title: 'My Feast',
@@ -76,7 +76,7 @@ const FEAST_APP_BENEFITS = [
 	},
 	{
 		title: 'Shopping list',
-		description: 'Add recipe ingredients and tick them off as you shop.',
+		description: 'Add recipe ingredients and cross them off as you shop.',
 	},
 ] as const;
 
@@ -140,12 +140,18 @@ export function OnboardingAppsDiscovery({
 							? hasAppDownloaded
 								? 'Discover the Guardian app'
 								: 'Download the Guardian app'
-							: 'Discover the Guardian Feast app'}
+							: 'Discover the Feast app'}
 					</h1>
 					<p css={descriptions}>
-						{isGuardianApp
-							? 'News, sport, podcasts, puzzles and more.'
-							: 'Rated 4 out of 5 stars by our Feast community.'}
+						{isGuardianApp ? (
+							'Get what you want, when you want it — news, sport, podcasts, puzzles and more.'
+						) : (
+							<>
+								Over 8,000 recipes and smart exclusive cooking features to make
+								cooking a breeze.{' '}
+								<b css={boldDescriptions}>Eat the world with Feast.</b>
+							</>
+						)}
 					</p>
 
 					{!hasAppDownloaded && (

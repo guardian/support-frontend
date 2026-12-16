@@ -4,10 +4,22 @@ import admin.settings.{On, RecurringPaymentMethodSwitches, Switches}
 import com.gu.i18n.Currency.GBP
 import com.gu.i18n.{Country, CountryGroup, Currency}
 import com.gu.monitoring.SafeLogging
-import com.gu.support.catalog._
 import com.gu.support.paperround.CoverageEndpoint.{CO, RequestBody}
 import com.gu.support.paperround.{AgentId, PaperRoundAPI}
 import com.gu.support.workers._
+import com.gu.support.workers.ProductKey.{
+  Contribution,
+  DigitalSubscription,
+  GuardianAdLite,
+  GuardianWeeklyDomestic,
+  GuardianWeeklyRestOfWorld,
+  HomeDeliveryNewspaper,
+  NationalDeliveryNewspaper,
+  Patron,
+  SubscriptionCard,
+  SupporterPlus,
+  TierThree,
+}
 import services.stepfunctions.CreateSupportWorkersRequest
 import utils.CheckoutValidationRules._
 
@@ -68,38 +80,39 @@ object CheckoutValidationRules {
       }
   }
   def checkRecurringPaymentMethodEnabled(
-      product: ProductType,
+      currency: Currency,
       paymentFields: PaymentFields,
       switches: Switches,
   ) = checkContributionPaymentMethodEnabled(
     switches.recurringPaymentMethods,
     paymentFields,
-    product.currency,
+    currency,
   )
 
   def validate(createSupportWorkersRequest: CreateSupportWorkersRequest): Result =
-    (currenciesAgree(createSupportWorkersRequest) and (createSupportWorkersRequest.product match {
-      case _: SupporterPlus => PaidProductValidation.passes(createSupportWorkersRequest)
-      case d: DigitalPack => DigitalPackValidation.passes(createSupportWorkersRequest, d)
-      case p: Paper => PaperValidation.passes(createSupportWorkersRequest, p.fulfilmentOptions)
-      case _: GuardianWeekly => GuardianWeeklyValidation.passes(createSupportWorkersRequest)
-      case _: TierThree =>
+    (createSupportWorkersRequest.productInformation.productKey match {
+      case Some(SupporterPlus) => PaidProductValidation.passes(createSupportWorkersRequest)
+      case Some(DigitalSubscription) => DigitalPackValidation.passes(createSupportWorkersRequest)
+      case Some(
+            paper @ (HomeDeliveryNewspaper | NationalDeliveryNewspaper | SubscriptionCard),
+          ) =>
+        PaperValidation.passes(createSupportWorkersRequest, paper)
+      case Some(GuardianWeeklyDomestic | GuardianWeeklyRestOfWorld) =>
+        GuardianWeeklyValidation.passes(createSupportWorkersRequest)
+      case Some(TierThree) =>
         GuardianWeeklyValidation.passes(
           createSupportWorkersRequest,
         ) // Tier three has the same fields as Guardian Weekly
-      case _: Contribution => PaidProductValidation.passes(createSupportWorkersRequest)
-      case _: GuardianAdLite => PaidProductValidation.passes(createSupportWorkersRequest)
-      case _: Patron => PaidProductValidation.passes(createSupportWorkersRequest)
-    })) match {
+      case Some(Contribution) => PaidProductValidation.passes(createSupportWorkersRequest)
+      case Some(GuardianAdLite) => PaidProductValidation.passes(createSupportWorkersRequest)
+      case Some(Patron) => PaidProductValidation.passes(createSupportWorkersRequest)
+      case None => Invalid(s"unsupported product ${createSupportWorkersRequest.productInformation.product}")
+    }) match {
       case Invalid(message) if PreservableErrorMessages.isMessagePreservable(message) => Invalid(message)
       case Invalid(message) =>
         Invalid(s"validation of the request body failed with $message - body was $createSupportWorkersRequest")
       case Valid => Valid
     }
-
-  // Billing uses the top-level currency while the rest of validation uses the legacy product's
-  private def currenciesAgree(request: CreateSupportWorkersRequest): Result =
-    request.currency.forall(_ == request.product.currency) otherwise "currency does not match product currency"
 
   implicit class WithMessage(isSuccess: Boolean) {
     def otherwise(message: String): Result =
@@ -280,10 +293,9 @@ object DigitalPackValidation {
 
   import AddressAndCurrencyValidationRules._
 
-  def passes(createSupportWorkersRequest: CreateSupportWorkersRequest, digitalPack: DigitalPack): Result = {
+  def passes(createSupportWorkersRequest: CreateSupportWorkersRequest): Result = {
     import createSupportWorkersRequest._
     import createSupportWorkersRequest.billingAddress._
-    import createSupportWorkersRequest.product._
 
     def isValidPaidSub(paymentFields: PaymentFields) =
       SimpleCheckoutFormValidation.passes(createSupportWorkersRequest) and
@@ -292,7 +304,7 @@ object DigitalPackValidation {
         // hasAddressLine1AndCity(billingAddress) and
         // hasPostcodeIfRequired(country, postCode) and
         // hasValidPostcodeLength(postCode, "Billing") and
-        currencyIsSupportedForCountry(country, createSupportWorkersRequest.product.currency) and
+        currencyIsSupportedForCountry(country, createSupportWorkersRequest.currency) and
         PaidProductValidation.noEmptyPaymentFields(paymentFields)
 
     isValidPaidSub(paymentFields)
@@ -323,7 +335,7 @@ object PaperValidation extends SafeLogging {
 
   import AddressAndCurrencyValidationRules._
 
-  def passes(createSupportWorkersRequest: CreateSupportWorkersRequest, fulfilmentOptions: FulfilmentOptions): Result = {
+  def passes(createSupportWorkersRequest: CreateSupportWorkersRequest, productKey: ProductKey): Result = {
 
     val maybeValid: Either[Result, Result] = for {
       address <- createSupportWorkersRequest.deliveryAddress.toRight(Invalid("missing delivery address"))
@@ -331,15 +343,13 @@ object PaperValidation extends SafeLogging {
     } yield {
 
       val hasDeliveryAddressInUKAndPaidInGbp =
-        deliveredToUkAndPaidInGbp(address.country, createSupportWorkersRequest.product.currency)
+        deliveredToUkAndPaidInGbp(address.country, createSupportWorkersRequest.currency)
       val deliveryAddressHasAddressLine1AndCity = hasAddressLine1AndCity(address)
-      val validPostcode = fulfilmentOptions match {
-        case NationalDelivery => Valid // checked separately
-        case HomeDelivery => postcodeIsWithinHomeDeliveryArea(postCode)
-        case Collection => Valid
-        case Domestic => Invalid("domestic is not valid for paper")
-        case RestOfWorld => Invalid("rest of world is not valid for paper")
-        case NoFulfilmentOptions => Invalid("no fulfilment options is not valid for paper")
+      val validPostcode = productKey match {
+        case NationalDeliveryNewspaper => Valid // checked separately
+        case HomeDeliveryNewspaper => postcodeIsWithinHomeDeliveryArea(postCode)
+        case SubscriptionCard => Valid
+        case other => Invalid(s"${other.key} is not valid for paper")
       }
 
       PaidProductValidation.passes(createSupportWorkersRequest) and

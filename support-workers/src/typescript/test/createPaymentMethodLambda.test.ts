@@ -43,28 +43,5 @@ describe('handler', () => {
 				expect(result.state.paymentMethod.PaymentGateway).toBe(expectedGateway);
 			},
 		);
-
-		it.each([
-			['Everyday', 'Sunday', guardianDirectDebitGateway],
-			['Sunday', 'Everyday', tortoiseMediaDirectDebitGateway],
-		])(
-			'uses the catalog rate plan, not the legacy option (catalog %s, legacy %s)',
-			async (catalogRatePlan, legacyOption, expectedGateway) => {
-				const payload: CreatePaymentMethodState =
-					createPaymentMethodStateSchema.parse(createPaymentDirectDebitPaper);
-				payload.product = {
-					...payload.product,
-					productOptions: legacyOption,
-				} as typeof payload.product;
-				payload.productInformation = {
-					...payload.productInformation,
-					ratePlan: catalogRatePlan,
-				} as typeof payload.productInformation;
-
-				const result = await handler(wrapPayload(payload));
-
-				expect(result.state.paymentMethod.PaymentGateway).toBe(expectedGateway);
-			},
-		);
 	});
 });
