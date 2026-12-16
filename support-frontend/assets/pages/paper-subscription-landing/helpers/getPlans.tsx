@@ -1,13 +1,13 @@
 import { getCurrencyByCode } from '@modules/internationalisation/currency';
 import { BillingPeriod } from '@modules/product/billingPeriod';
-import type { PaperProductOptions } from '@modules/product/productOptions';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import type { ReactNode } from 'react';
 import type { Product } from 'components/product/productOption';
 import { simpleFormatAmount } from 'helpers/forms/checkouts';
 import type { WindowProductCatalog } from 'helpers/globalsAndSwitches/window';
 import { extendedGlyph } from 'helpers/internationalisation/currency';
-import { ActivePaperProductTypes } from 'helpers/productCatalogToProductOption';
+import type { PaperRatePlanKey } from 'helpers/productCatalog';
+import { paperRatePlanKeys } from 'helpers/productCatalog';
 import { getAppliedPromotion } from 'helpers/productPrice/appliedPromotion';
 import { getDiscountedPrice } from 'helpers/productPrice/discountedPrice';
 import { getDiscountVsRetail } from 'helpers/productPrice/paperSavingsVsRetail';
@@ -19,7 +19,7 @@ import {
 } from 'helpers/productPrice/subscriptions';
 import { paperCheckoutUrl } from 'helpers/urls/routes';
 import { logException } from 'helpers/utilities/logger';
-import getPlanData from '../planData';
+import { getPaperPlanData } from '../planData';
 import {
 	getPaperLandingTabHash,
 	type PaperLandingProductKey,
@@ -94,7 +94,7 @@ const getSavingsText = (
 
 const getUnavailableOutsideLondon = (
 	productKey: PaperLandingProductKey,
-	productOption: PaperProductOptions,
+	productOption: PaperRatePlanKey,
 ) =>
 	productKey === 'HomeDelivery' &&
 	(productOption === 'Sunday' || productOption === 'SaturdayPlus');
@@ -102,7 +102,7 @@ const getUnavailableOutsideLondon = (
 // ---- Plans ----- //
 const copy: Record<
 	PaperLandingProductKey,
-	Record<PaperProductOptions, JSX.Element>
+	Record<PaperRatePlanKey, JSX.Element>
 > = {
 	HomeDelivery: {
 		Sunday: (
@@ -183,10 +183,7 @@ export const getPlans = ({
 	promotions: PromoWithCatalogInformation[];
 	promoCode?: string;
 }): Product[] => {
-	const ratePlansWithPrices = ActivePaperProductTypes.filter(
-		(productOption) =>
-			productOption.endsWith('Plus') || productOption === 'Sunday',
-	).flatMap((productOption) => {
+	const ratePlansWithPrices = paperRatePlanKeys.flatMap((productOption) => {
 		const ratePlan = productCatalog[productKey]?.ratePlans[productOption];
 		const price = ratePlan?.pricing.GBP;
 		if (!ratePlan || price === undefined) {
@@ -236,7 +233,7 @@ export const getPlans = ({
 				promotion,
 				copy[productKey][productOption],
 			),
-			planData: getPlanData(productOption, productKey),
+			planData: getPaperPlanData(productKey, productOption),
 			offerCopy:
 				promotion?.discount?.amount && discountedPrice !== undefined
 					? getOfferText(

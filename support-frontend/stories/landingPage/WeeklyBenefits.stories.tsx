@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { palette, space } from '@guardian/source/foundations';
-import getPlanData from 'pages/paper-subscription-landing/planData';
+import { getWeeklyPlanData } from 'pages/paper-subscription-landing/planData';
 import type { WeeklyBenefitsProps } from 'pages/weekly-subscription-landing/components/weeklyBenefits';
 import { WeeklyBenefits } from 'pages/weekly-subscription-landing/components/weeklyBenefits';
 
@@ -27,10 +27,5 @@ Template.args = {} as Record<string, unknown>;
 
 export const Default = Template.bind({});
 Default.args = {
-	planData: getPlanData('NoProductOptions', 'GuardianWeeklyDomestic'),
-};
-
-export const RestOfWorld = Template.bind({});
-RestOfWorld.args = {
-	planData: getPlanData('NoProductOptions', 'GuardianWeeklyRestOfWorld'),
+	planData: getWeeklyPlanData(),
 };

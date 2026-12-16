@@ -156,7 +156,9 @@ describe('url', () => {
 			jsdom.reconfigure({
 				url: `https://support.thegulocal.com/uk/subscribe/paper`,
 			});
-			expect(getPaperOrigin('Everyday')).toBe('https://support.thegulocal.com');
+			expect(getPaperOrigin('EverydayPlus')).toBe(
+				'https://support.thegulocal.com',
+			);
 		});
 	});
 

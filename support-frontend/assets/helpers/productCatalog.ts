@@ -106,6 +106,23 @@ type ActiveRatePlanKeyFor<P extends ActiveProductKey> =
 
 export type ActiveRatePlanKey = ActiveRatePlanKeyFor<ActiveProductKey>;
 
+// The other newspaper products offer a subset of the HomeDelivery rate plans
+export type PaperRatePlanKey = ActiveRatePlanKeyFor<'HomeDelivery'>;
+
+// In the order they are shown on the landing page
+export const paperRatePlanKeys = [
+	'SixdayPlus',
+	'SaturdayPlus',
+	'EverydayPlus',
+	'WeekendPlus',
+	'Sunday',
+] as const satisfies readonly PaperRatePlanKey[];
+
+export const isPaperRatePlanKey = (
+	ratePlanKey: string,
+): ratePlanKey is PaperRatePlanKey =>
+	(paperRatePlanKeys as readonly string[]).includes(ratePlanKey);
+
 export function isActiveRatePlanKey<P extends ActiveProductKey>(
 	productKey: P,
 	ratePlanKey: unknown,
