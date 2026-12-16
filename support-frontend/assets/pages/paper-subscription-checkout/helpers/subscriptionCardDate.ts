@@ -81,7 +81,7 @@ const additionalDays = [
 	},
 ] as const;
 
-export const getSubsriptionCardDate = (
+export const getSubscriptionCardDate = (
 	date: number,
 	productOption: ActivePaperProductOptions,
 ): Date => {

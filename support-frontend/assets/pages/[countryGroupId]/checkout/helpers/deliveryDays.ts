@@ -7,7 +7,7 @@ import {
 } from 'helpers/subscriptionsForms/deliveryDays';
 import { formatMachineDate } from 'helpers/utilities/dateFormatting';
 import { getHomeDeliveryDates } from 'pages/paper-subscription-checkout/helpers/homeDeliveryDays';
-import { getSubsriptionCardDate } from 'pages/paper-subscription-checkout/helpers/subscriptionCardDate';
+import { getSubscriptionCardDate } from 'pages/paper-subscription-checkout/helpers/subscriptionCardDate';
 
 const extraDelayCutoffWeekday = 3;
 const normalDelayWeeks = 1;
@@ -86,7 +86,7 @@ const getProductFirstDeliveryDate = (
 			if (paperProductOptions === undefined) {
 				return undefined;
 			}
-			return getSubsriptionCardDate(Date.now(), paperProductOptions);
+			return getSubscriptionCardDate(Date.now(), paperProductOptions);
 		}
 		default:
 			return undefined;
