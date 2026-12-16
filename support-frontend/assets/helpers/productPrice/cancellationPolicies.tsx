@@ -84,11 +84,16 @@ const guardianWeeklyGift = (): JSX.Element => (
 	</>
 );
 
-const promotionDigital = (
+const promotionDigitalMonthly = (
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
-): JSX.Element => digitalAnnual(productKey, ratePlanKey);
-
+): JSX.Element => (
+	<>
+		Cooling-off rights: you can cancel with immediate effect within 14 days of
+		sign-up or your first higher payment: see more detail{' '}
+		{getPreContractLink('here', productKey, ratePlanKey)}.
+	</>
+);
 const promotionGuardianWeeklyMonthlyQuarterly = (
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
@@ -225,9 +230,9 @@ function getPromotionalCancellation({
 		case 'SupporterPlus':
 			switch (ratePlanKey) {
 				case 'Monthly':
-					return promotionDigital(productKey, ratePlanKey);
+					return promotionDigitalMonthly(productKey, ratePlanKey);
 				case 'Annual':
-					return promotionDigital(productKey, ratePlanKey);
+					return digitalAnnual(productKey, ratePlanKey);
 				case 'OneYearStudent':
 					return studentAnnual();
 				case 'AnnualTaxExclusive':
@@ -237,9 +242,9 @@ function getPromotionalCancellation({
 		case 'DigitalSubscription':
 			switch (ratePlanKey) {
 				case 'Monthly':
-					return promotionDigital(productKey, ratePlanKey);
+					return promotionDigitalMonthly(productKey, ratePlanKey);
 				case 'Annual':
-					return promotionDigital(productKey, ratePlanKey);
+					return digitalAnnual(productKey, ratePlanKey);
 				case 'AnnualTaxExclusive':
 				case 'MonthlyTaxExclusive':
 					return undefined;
