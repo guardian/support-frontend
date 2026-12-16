@@ -10,7 +10,7 @@ import { ServiceProvider } from '../services/config';
 import type { SalesforceContactRecord } from '../services/salesforce';
 import { SalesforceService } from '../services/salesforce';
 import { getSalesforceConfig } from '../services/salesforceClient';
-import { stringifyWithCmpConsentRedacted } from '../util/logging';
+import { stringifyWithSensitiveDataRedacted } from '../util/logging';
 import { replaceDatesWithZuoraFormat } from '../util/zuoraDateReplacer';
 
 const stage = stageFromEnvironment();
@@ -23,7 +23,7 @@ export const handler = async (
 	state: WrappedState<CreateSalesforceContactState>,
 ) => {
 	try {
-		console.info(`Input is ${stringifyWithCmpConsentRedacted(state)}`);
+		console.info(`Input is ${stringifyWithSensitiveDataRedacted(state)}`);
 		const createSalesforceContactState = parseInputState(
 			createSalesforceContactStateSchema,
 			state,

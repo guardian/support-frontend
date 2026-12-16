@@ -29,7 +29,7 @@ import { ServiceProvider } from '../services/config';
 import type { DeliveryAgentDetails } from '../services/paperRound';
 import { getPaperRoundConfig, PaperRoundService } from '../services/paperRound';
 import { getRecurringBillingPeriod } from '../util/billingPeriod';
-import { stringifyWithCmpConsentRedacted } from '../util/logging';
+import { stringifyWithSensitiveDataRedacted } from '../util/logging';
 import { getIfDefined } from '../util/nullAndUndefined';
 
 const stage = stageFromEnvironment();
@@ -204,7 +204,7 @@ async function sendGuardianAdLiteEmail(
 export const handler = async (
 	state: WrappedState<SendAcquisitionEventState>,
 ) => {
-	console.info(`Input is ${stringifyWithCmpConsentRedacted(state)}`);
+	console.info(`Input is ${stringifyWithSensitiveDataRedacted(state)}`);
 	const sendThankYouEmailState = state.state.sendThankYouEmailState;
 	const productInformation = getIfDefined(
 		sendThankYouEmailState.productInformation,
