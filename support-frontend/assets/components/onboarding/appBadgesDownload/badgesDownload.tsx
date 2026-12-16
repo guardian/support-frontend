@@ -134,7 +134,7 @@ export function OnboardingAppBadgesDownload({
 					<div css={separator} />
 					<div css={qrContainer}>
 						{qrCode}
-						<p>Scan to get the app</p>
+						<p>Scan to download</p>
 					</div>
 				</>
 			) : null}
