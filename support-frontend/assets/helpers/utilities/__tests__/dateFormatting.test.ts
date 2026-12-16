@@ -1,7 +1,28 @@
-import { formatLongMonth, formatOrdinalDate } from '../dateFormatting';
-import { getDateStringPrev, getLongMonthPrev } from '../dateFormattingPrev';
+import {
+	formatLongMonth,
+	formatMachineDate,
+	formatOrdinalDate,
+	formatUserDate,
+} from '../dateFormatting';
 
-describe('getDateString', () => {
+/* 2019-02-27 05:00 GMT */
+const wednesday = 1551275752198;
+
+describe('formatMachineDate', () => {
+	it('formats date in YYYY-DD-MM format', () => {
+		expect(formatMachineDate(new Date(wednesday))).toEqual('2019-02-27');
+	});
+});
+
+describe('formatUserDate', () => {
+	it('formats date in a readable format', () => {
+		expect(formatUserDate(new Date(wednesday))).toEqual(
+			'Wednesday, February 27, 2019',
+		);
+	});
+});
+
+describe('formatLongMonth', () => {
 	it.each([
 		['2026-01-01', 'January'],
 		['2026-02-02', 'February'],
@@ -17,11 +38,10 @@ describe('getDateString', () => {
 		['2026-12-24', 'December'],
 	])('for date %s returns %s)', (testDate, formattedTestDate) => {
 		expect(formatLongMonth(new Date(testDate))).toBe(formattedTestDate);
-		expect(formatLongMonth(new Date(testDate))).toBe(
-			getLongMonthPrev(new Date(testDate)),
-		);
 	});
+});
 
+describe('formatOrdinalDate', () => {
 	it.each([
 		['2026-01-01', '1st January 2026'],
 		['2026-01-02', '2nd January 2026'],
@@ -39,8 +59,5 @@ describe('getDateString', () => {
 		['2026-01-31', '31st January 2026'],
 	])('for date %s returns %s)', (testDate, formattedTestDate) => {
 		expect(formatOrdinalDate(new Date(testDate))).toBe(formattedTestDate);
-		expect(formatOrdinalDate(new Date(testDate))).toBe(
-			getDateStringPrev(new Date(testDate)),
-		);
 	});
 });
