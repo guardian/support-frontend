@@ -25,11 +25,6 @@ exports[`The support-workers stack matches the snapshot 1`] = `
       "GuAlarm",
       "GuAlarm",
       "GuAlarm",
-      "GuAlarm",
-      "GuAlarm",
-      "GuAlarm",
-      "GuAlarm",
-      "GuAlarm",
     ],
     "gu:cdk:version": "TEST",
   },
@@ -1124,266 +1119,6 @@ exports[`The support-workers stack matches the snapshot 1`] = `
       },
       "Type": "AWS::IAM::Policy",
     },
-    "NoAdLiteAcquisitionInPeriodAlarm14B9FDD9": {
-      "DependsOn": [
-        "SupportWorkersPROD",
-        "SupportWorkersRoleDefaultPolicyCB757939",
-        "SupportWorkersRole33385BA0",
-      ],
-      "Properties": {
-        "ActionsEnabled": true,
-        "AlarmActions": [
-          {
-            "Fn::Join": [
-              "",
-              [
-                "arn:aws:sns:",
-                {
-                  "Ref": "AWS::Region",
-                },
-                ":",
-                {
-                  "Ref": "AWS::AccountId",
-                },
-                ":alarms-handler-topic-PROD",
-              ],
-            ],
-          },
-        ],
-        "AlarmName": "URGENT 9-5 - PROD support-workers No successful Ad-Lite checkouts in 12 hours.",
-        "ComparisonOperator": "LessThanOrEqualToThreshold",
-        "EvaluationPeriods": 144,
-        "Metrics": [
-          {
-            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0),FILL(m6,0)])",
-            "Id": "expr_1",
-            "Label": "AllGuardianAdLiteConversions",
-            "ReturnData": true,
-          },
-          {
-            "Id": "m0",
-            "MetricStat": {
-              "Metric": {
-                "Dimensions": [
-                  {
-                    "Name": "PaymentProvider",
-                    "Value": "Stripe",
-                  },
-                  {
-                    "Name": "ProductType",
-                    "Value": "GuardianAdLite",
-                  },
-                  {
-                    "Name": "Stage",
-                    "Value": "PROD",
-                  },
-                ],
-                "MetricName": "PaymentSuccess",
-                "Namespace": "support-frontend",
-              },
-              "Period": 300,
-              "Stat": "Sum",
-            },
-            "ReturnData": false,
-          },
-          {
-            "Id": "m1",
-            "MetricStat": {
-              "Metric": {
-                "Dimensions": [
-                  {
-                    "Name": "PaymentProvider",
-                    "Value": "DirectDebit",
-                  },
-                  {
-                    "Name": "ProductType",
-                    "Value": "GuardianAdLite",
-                  },
-                  {
-                    "Name": "Stage",
-                    "Value": "PROD",
-                  },
-                ],
-                "MetricName": "PaymentSuccess",
-                "Namespace": "support-frontend",
-              },
-              "Period": 300,
-              "Stat": "Sum",
-            },
-            "ReturnData": false,
-          },
-          {
-            "Id": "m2",
-            "MetricStat": {
-              "Metric": {
-                "Dimensions": [
-                  {
-                    "Name": "PaymentProvider",
-                    "Value": "PayPal",
-                  },
-                  {
-                    "Name": "ProductType",
-                    "Value": "GuardianAdLite",
-                  },
-                  {
-                    "Name": "Stage",
-                    "Value": "PROD",
-                  },
-                ],
-                "MetricName": "PaymentSuccess",
-                "Namespace": "support-frontend",
-              },
-              "Period": 300,
-              "Stat": "Sum",
-            },
-            "ReturnData": false,
-          },
-          {
-            "Id": "m3",
-            "MetricStat": {
-              "Metric": {
-                "Dimensions": [
-                  {
-                    "Name": "PaymentProvider",
-                    "Value": "PayPalCompletePayments",
-                  },
-                  {
-                    "Name": "ProductType",
-                    "Value": "GuardianAdLite",
-                  },
-                  {
-                    "Name": "Stage",
-                    "Value": "PROD",
-                  },
-                ],
-                "MetricName": "PaymentSuccess",
-                "Namespace": "support-frontend",
-              },
-              "Period": 300,
-              "Stat": "Sum",
-            },
-            "ReturnData": false,
-          },
-          {
-            "Id": "m4",
-            "MetricStat": {
-              "Metric": {
-                "Dimensions": [
-                  {
-                    "Name": "PaymentProvider",
-                    "Value": "StripeApplePay",
-                  },
-                  {
-                    "Name": "ProductType",
-                    "Value": "GuardianAdLite",
-                  },
-                  {
-                    "Name": "Stage",
-                    "Value": "PROD",
-                  },
-                ],
-                "MetricName": "PaymentSuccess",
-                "Namespace": "support-frontend",
-              },
-              "Period": 300,
-              "Stat": "Sum",
-            },
-            "ReturnData": false,
-          },
-          {
-            "Id": "m5",
-            "MetricStat": {
-              "Metric": {
-                "Dimensions": [
-                  {
-                    "Name": "PaymentProvider",
-                    "Value": "StripePaymentRequestButton",
-                  },
-                  {
-                    "Name": "ProductType",
-                    "Value": "GuardianAdLite",
-                  },
-                  {
-                    "Name": "Stage",
-                    "Value": "PROD",
-                  },
-                ],
-                "MetricName": "PaymentSuccess",
-                "Namespace": "support-frontend",
-              },
-              "Period": 300,
-              "Stat": "Sum",
-            },
-            "ReturnData": false,
-          },
-          {
-            "Id": "m6",
-            "MetricStat": {
-              "Metric": {
-                "Dimensions": [
-                  {
-                    "Name": "PaymentProvider",
-                    "Value": "StripeHostedCheckout",
-                  },
-                  {
-                    "Name": "ProductType",
-                    "Value": "GuardianAdLite",
-                  },
-                  {
-                    "Name": "Stage",
-                    "Value": "PROD",
-                  },
-                ],
-                "MetricName": "PaymentSuccess",
-                "Namespace": "support-frontend",
-              },
-              "Period": 300,
-              "Stat": "Sum",
-            },
-            "ReturnData": false,
-          },
-        ],
-        "OKActions": [
-          {
-            "Fn::Join": [
-              "",
-              [
-                "arn:aws:sns:",
-                {
-                  "Ref": "AWS::Region",
-                },
-                ":",
-                {
-                  "Ref": "AWS::AccountId",
-                },
-                ":alarms-handler-topic-PROD",
-              ],
-            ],
-          },
-        ],
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/support-frontend",
-          },
-          {
-            "Key": "Stack",
-            "Value": "support",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "Threshold": 0,
-        "TreatMissingData": "breaching",
-      },
-      "Type": "AWS::CloudWatch::Alarm",
-    },
     "NoApplePayRecurringAlarmBF134839": {
       "DependsOn": [
         "SupportWorkersPROD",
@@ -1410,9 +1145,9 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "AlarmName": "support-workers PROD No successful recurring Apple Pay payments in 8 hours.",
+        "AlarmName": "support-workers PROD No successful recurring Apple Pay payments in 12 hours.",
         "ComparisonOperator": "LessThanOrEqualToThreshold",
-        "EvaluationPeriods": 96,
+        "EvaluationPeriods": 144,
         "Metrics": [
           {
             "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
@@ -1535,7 +1270,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
                   },
                   {
                     "Name": "ProductType",
-                    "Value": "TierThree",
+                    "Value": "GuardianAdLite",
                   },
                   {
                     "Name": "Stage",
@@ -1561,7 +1296,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
                   },
                   {
                     "Name": "ProductType",
-                    "Value": "GuardianAdLite",
+                    "Value": "DigitalPack",
                   },
                   {
                     "Name": "Stage",
@@ -1618,7 +1353,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
-    "NoDirectDebitContributionsAlarm6BE82F22": {
+    "NoContributionAcquisitionInPeriodAlarm288278DB": {
       "DependsOn": [
         "SupportWorkersPROD",
         "SupportWorkersRoleDefaultPolicyCB757939",
@@ -1644,25 +1379,173 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "AlarmName": "support-workers PROD No successful recurring DirectDebit contributions recently.",
+        "AlarmName": "support-workers PROD No successful recurring contribution checkouts in 3 hours.",
         "ComparisonOperator": "LessThanOrEqualToThreshold",
-        "Dimensions": [
+        "EvaluationPeriods": 36,
+        "Metrics": [
           {
-            "Name": "PaymentProvider",
-            "Value": "DirectDebit",
+            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
+            "Id": "expr_1",
+            "Label": "AllContributionConversions",
+            "ReturnData": true,
           },
           {
-            "Name": "ProductType",
-            "Value": "Contribution",
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "Stripe",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "Contribution",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
           },
           {
-            "Name": "Stage",
-            "Value": "PROD",
+            "Id": "m1",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "DirectDebit",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "Contribution",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m2",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "PayPalCompletePayments",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "Contribution",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m3",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "StripeApplePay",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "Contribution",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m4",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "StripePaymentRequestButton",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "Contribution",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m5",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "StripeHostedCheckout",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "Contribution",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
           },
         ],
-        "EvaluationPeriods": 18,
-        "MetricName": "PaymentSuccess",
-        "Namespace": "support-frontend",
         "OKActions": [
           {
             "Fn::Join": [
@@ -1681,8 +1564,6 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "Period": 3600,
-        "Statistic": "Sum",
         "Tags": [
           {
             "Key": "gu:cdk:version",
@@ -1706,7 +1587,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
-    "NoDirectDebitSupporterPlusAlarmD591FC2E": {
+    "NoDirectDebitRecurringAlarm3D484117": {
       "DependsOn": [
         "SupportWorkersPROD",
         "SupportWorkersRoleDefaultPolicyCB757939",
@@ -1732,25 +1613,173 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "AlarmName": "support-workers PROD No successful DirectDebit supporter plus subscriptions recently.",
+        "AlarmName": "support-workers PROD No successful recurring Direct Debit payments in 10 hours.",
         "ComparisonOperator": "LessThanOrEqualToThreshold",
-        "Dimensions": [
+        "EvaluationPeriods": 120,
+        "Metrics": [
           {
-            "Name": "PaymentProvider",
-            "Value": "DirectDebit",
+            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
+            "Id": "expr_1",
+            "Label": "AllRecurringDirectDebitPayments",
+            "ReturnData": true,
           },
           {
-            "Name": "ProductType",
-            "Value": "SupporterPlus",
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "DirectDebit",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "Contribution",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
           },
           {
-            "Name": "Stage",
-            "Value": "PROD",
+            "Id": "m1",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "DirectDebit",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "Paper",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m2",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "DirectDebit",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "GuardianWeekly",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m3",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "DirectDebit",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "SupporterPlus",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m4",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "DirectDebit",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "GuardianAdLite",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m5",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "DirectDebit",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "DigitalPack",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
           },
         ],
-        "EvaluationPeriods": 18,
-        "MetricName": "PaymentSuccess",
-        "Namespace": "support-frontend",
         "OKActions": [
           {
             "Fn::Join": [
@@ -1769,8 +1798,6 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "Period": 3600,
-        "Statistic": "Sum",
         "Tags": [
           {
             "Key": "gu:cdk:version",
@@ -1820,9 +1847,9 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "AlarmName": "support-workers PROD No successful recurring Google Pay payments in 15 hours.",
+        "AlarmName": "support-workers PROD No successful recurring Google Pay payments in 20 hours.",
         "ComparisonOperator": "LessThanOrEqualToThreshold",
-        "EvaluationPeriods": 180,
+        "EvaluationPeriods": 240,
         "Metrics": [
           {
             "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
@@ -1945,7 +1972,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
                   },
                   {
                     "Name": "ProductType",
-                    "Value": "TierThree",
+                    "Value": "GuardianAdLite",
                   },
                   {
                     "Name": "Stage",
@@ -1968,6 +1995,240 @@ exports[`The support-workers stack matches the snapshot 1`] = `
                   {
                     "Name": "PaymentProvider",
                     "Value": "StripePaymentRequestButton",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "DigitalPack",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+        ],
+        "OKActions": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:sns:",
+                {
+                  "Ref": "AWS::Region",
+                },
+                ":",
+                {
+                  "Ref": "AWS::AccountId",
+                },
+                ":alarms-handler-topic-PROD",
+              ],
+            ],
+          },
+        ],
+        "Tags": [
+          {
+            "Key": "gu:cdk:version",
+            "Value": "TEST",
+          },
+          {
+            "Key": "gu:repo",
+            "Value": "guardian/support-frontend",
+          },
+          {
+            "Key": "Stack",
+            "Value": "support",
+          },
+          {
+            "Key": "Stage",
+            "Value": "PROD",
+          },
+        ],
+        "Threshold": 0,
+        "TreatMissingData": "breaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "NoGuardianAdLiteAcquisitionInPeriodAlarmFB6CF651": {
+      "DependsOn": [
+        "SupportWorkersPROD",
+        "SupportWorkersRoleDefaultPolicyCB757939",
+        "SupportWorkersRole33385BA0",
+      ],
+      "Properties": {
+        "ActionsEnabled": true,
+        "AlarmActions": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:aws:sns:",
+                {
+                  "Ref": "AWS::Region",
+                },
+                ":",
+                {
+                  "Ref": "AWS::AccountId",
+                },
+                ":alarms-handler-topic-PROD",
+              ],
+            ],
+          },
+        ],
+        "AlarmName": "support-workers PROD No successful Ad-Lite checkouts in 12 hours.",
+        "ComparisonOperator": "LessThanOrEqualToThreshold",
+        "EvaluationPeriods": 144,
+        "Metrics": [
+          {
+            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
+            "Id": "expr_1",
+            "Label": "AllGuardianAdLiteConversions",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "Stripe",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "GuardianAdLite",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m1",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "DirectDebit",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "GuardianAdLite",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m2",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "PayPalCompletePayments",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "GuardianAdLite",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m3",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "StripeApplePay",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "GuardianAdLite",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m4",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "StripePaymentRequestButton",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "GuardianAdLite",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m5",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "StripeHostedCheckout",
                   },
                   {
                     "Name": "ProductType",
@@ -2059,7 +2320,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
         "EvaluationPeriods": 288,
         "Metrics": [
           {
-            "Expression": "SUM([FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0)])",
+            "Expression": "SUM([FILL(m1,0),FILL(m2,0),FILL(m3,0)])",
             "Id": "expr_1",
             "Label": "AllPaperConversions",
             "ReturnData": true,
@@ -2118,32 +2379,6 @@ exports[`The support-workers stack matches the snapshot 1`] = `
           },
           {
             "Id": "m3",
-            "MetricStat": {
-              "Metric": {
-                "Dimensions": [
-                  {
-                    "Name": "PaymentProvider",
-                    "Value": "PayPal",
-                  },
-                  {
-                    "Name": "ProductType",
-                    "Value": "Paper",
-                  },
-                  {
-                    "Name": "Stage",
-                    "Value": "PROD",
-                  },
-                ],
-                "MetricName": "PaymentSuccess",
-                "Namespace": "support-frontend",
-              },
-              "Period": 300,
-              "Stat": "Sum",
-            },
-            "ReturnData": false,
-          },
-          {
-            "Id": "m4",
             "MetricStat": {
               "Metric": {
                 "Dimensions": [
@@ -2298,7 +2533,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
-    "NoPayPalCompletePaymentsContributionsAlarmB8EA2E8E": {
+    "NoPayPalCompletePaymentsRecurringAlarm08F3108B": {
       "DependsOn": [
         "SupportWorkersPROD",
         "SupportWorkersRoleDefaultPolicyCB757939",
@@ -2324,25 +2559,173 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "AlarmName": "support-workers PROD No successful recurring PayPalCompletePayments contributions recently.",
+        "AlarmName": "support-workers PROD No successful recurring PayPal Complete Payments payments in 4 hours.",
         "ComparisonOperator": "LessThanOrEqualToThreshold",
-        "Dimensions": [
+        "EvaluationPeriods": 48,
+        "Metrics": [
           {
-            "Name": "PaymentProvider",
-            "Value": "PayPalCompletePayments",
+            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
+            "Id": "expr_1",
+            "Label": "AllRecurringPayPalCompletePaymentsPayments",
+            "ReturnData": true,
           },
           {
-            "Name": "ProductType",
-            "Value": "Contribution",
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "PayPalCompletePayments",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "Contribution",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
           },
           {
-            "Name": "Stage",
-            "Value": "PROD",
+            "Id": "m1",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "PayPalCompletePayments",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "Paper",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m2",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "PayPalCompletePayments",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "GuardianWeekly",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m3",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "PayPalCompletePayments",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "SupporterPlus",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m4",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "PayPalCompletePayments",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "GuardianAdLite",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m5",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "PayPalCompletePayments",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "DigitalPack",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
           },
         ],
-        "EvaluationPeriods": 4,
-        "MetricName": "PaymentSuccess",
-        "Namespace": "support-frontend",
         "OKActions": [
           {
             "Fn::Join": [
@@ -2361,8 +2744,6 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "Period": 3600,
-        "Statistic": "Sum",
         "Tags": [
           {
             "Key": "gu:cdk:version",
@@ -2386,7 +2767,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
-    "NoPayPalCompletePaymentsSupporterPlusAlarmF51DC546": {
+    "NoStripeCardRecurringAlarm46471C7A": {
       "DependsOn": [
         "SupportWorkersPROD",
         "SupportWorkersRoleDefaultPolicyCB757939",
@@ -2412,377 +2793,173 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "AlarmName": "support-workers PROD No successful PayPalCompletePayments supporter plus subscriptions recently.",
+        "AlarmName": "support-workers PROD No successful recurring Stripe card payments in 2 hours.",
         "ComparisonOperator": "LessThanOrEqualToThreshold",
-        "Dimensions": [
-          {
-            "Name": "PaymentProvider",
-            "Value": "PayPalCompletePayments",
-          },
-          {
-            "Name": "ProductType",
-            "Value": "SupporterPlus",
-          },
-          {
-            "Name": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "EvaluationPeriods": 6,
-        "MetricName": "PaymentSuccess",
-        "Namespace": "support-frontend",
-        "OKActions": [
-          {
-            "Fn::Join": [
-              "",
-              [
-                "arn:aws:sns:",
-                {
-                  "Ref": "AWS::Region",
-                },
-                ":",
-                {
-                  "Ref": "AWS::AccountId",
-                },
-                ":alarms-handler-topic-PROD",
-              ],
-            ],
-          },
-        ],
-        "Period": 3600,
-        "Statistic": "Sum",
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/support-frontend",
-          },
-          {
-            "Key": "Stack",
-            "Value": "support",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "Threshold": 0,
-        "TreatMissingData": "breaching",
-      },
-      "Type": "AWS::CloudWatch::Alarm",
-    },
-    "NoStripeApplePayContributionsAlarm90DEE946": {
-      "DependsOn": [
-        "SupportWorkersPROD",
-        "SupportWorkersRoleDefaultPolicyCB757939",
-        "SupportWorkersRole33385BA0",
-      ],
-      "Properties": {
-        "ActionsEnabled": true,
-        "AlarmActions": [
-          {
-            "Fn::Join": [
-              "",
-              [
-                "arn:aws:sns:",
-                {
-                  "Ref": "AWS::Region",
-                },
-                ":",
-                {
-                  "Ref": "AWS::AccountId",
-                },
-                ":alarms-handler-topic-PROD",
-              ],
-            ],
-          },
-        ],
-        "AlarmName": "support-workers PROD No successful recurring StripeApplePay contributions recently.",
-        "ComparisonOperator": "LessThanOrEqualToThreshold",
-        "Dimensions": [
-          {
-            "Name": "PaymentProvider",
-            "Value": "StripeApplePay",
-          },
-          {
-            "Name": "ProductType",
-            "Value": "Contribution",
-          },
-          {
-            "Name": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "EvaluationPeriods": 8,
-        "MetricName": "PaymentSuccess",
-        "Namespace": "support-frontend",
-        "OKActions": [
-          {
-            "Fn::Join": [
-              "",
-              [
-                "arn:aws:sns:",
-                {
-                  "Ref": "AWS::Region",
-                },
-                ":",
-                {
-                  "Ref": "AWS::AccountId",
-                },
-                ":alarms-handler-topic-PROD",
-              ],
-            ],
-          },
-        ],
-        "Period": 3600,
-        "Statistic": "Sum",
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/support-frontend",
-          },
-          {
-            "Key": "Stack",
-            "Value": "support",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "Threshold": 0,
-        "TreatMissingData": "breaching",
-      },
-      "Type": "AWS::CloudWatch::Alarm",
-    },
-    "NoStripeApplePaySupporterPlusAlarm1C517FD9": {
-      "DependsOn": [
-        "SupportWorkersPROD",
-        "SupportWorkersRoleDefaultPolicyCB757939",
-        "SupportWorkersRole33385BA0",
-      ],
-      "Properties": {
-        "ActionsEnabled": true,
-        "AlarmActions": [
-          {
-            "Fn::Join": [
-              "",
-              [
-                "arn:aws:sns:",
-                {
-                  "Ref": "AWS::Region",
-                },
-                ":",
-                {
-                  "Ref": "AWS::AccountId",
-                },
-                ":alarms-handler-topic-PROD",
-              ],
-            ],
-          },
-        ],
-        "AlarmName": "support-workers PROD No successful StripeApplePay supporter plus subscriptions recently.",
-        "ComparisonOperator": "LessThanOrEqualToThreshold",
-        "Dimensions": [
-          {
-            "Name": "PaymentProvider",
-            "Value": "StripeApplePay",
-          },
-          {
-            "Name": "ProductType",
-            "Value": "SupporterPlus",
-          },
-          {
-            "Name": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "EvaluationPeriods": 12,
-        "MetricName": "PaymentSuccess",
-        "Namespace": "support-frontend",
-        "OKActions": [
-          {
-            "Fn::Join": [
-              "",
-              [
-                "arn:aws:sns:",
-                {
-                  "Ref": "AWS::Region",
-                },
-                ":",
-                {
-                  "Ref": "AWS::AccountId",
-                },
-                ":alarms-handler-topic-PROD",
-              ],
-            ],
-          },
-        ],
-        "Period": 3600,
-        "Statistic": "Sum",
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/support-frontend",
-          },
-          {
-            "Key": "Stack",
-            "Value": "support",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "Threshold": 0,
-        "TreatMissingData": "breaching",
-      },
-      "Type": "AWS::CloudWatch::Alarm",
-    },
-    "NoStripeContributionsAlarm26D25B46": {
-      "DependsOn": [
-        "SupportWorkersPROD",
-        "SupportWorkersRoleDefaultPolicyCB757939",
-        "SupportWorkersRole33385BA0",
-      ],
-      "Properties": {
-        "ActionsEnabled": true,
-        "AlarmActions": [
-          {
-            "Fn::Join": [
-              "",
-              [
-                "arn:aws:sns:",
-                {
-                  "Ref": "AWS::Region",
-                },
-                ":",
-                {
-                  "Ref": "AWS::AccountId",
-                },
-                ":alarms-handler-topic-PROD",
-              ],
-            ],
-          },
-        ],
-        "AlarmName": "support-workers PROD No successful recurring Stripe contributions recently.",
-        "ComparisonOperator": "LessThanOrEqualToThreshold",
-        "Dimensions": [
-          {
-            "Name": "PaymentProvider",
-            "Value": "Stripe",
-          },
-          {
-            "Name": "ProductType",
-            "Value": "Contribution",
-          },
-          {
-            "Name": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "EvaluationPeriods": 3,
-        "MetricName": "PaymentSuccess",
-        "Namespace": "support-frontend",
-        "OKActions": [
-          {
-            "Fn::Join": [
-              "",
-              [
-                "arn:aws:sns:",
-                {
-                  "Ref": "AWS::Region",
-                },
-                ":",
-                {
-                  "Ref": "AWS::AccountId",
-                },
-                ":alarms-handler-topic-PROD",
-              ],
-            ],
-          },
-        ],
-        "Period": 3600,
-        "Statistic": "Sum",
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/support-frontend",
-          },
-          {
-            "Key": "Stack",
-            "Value": "support",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "Threshold": 0,
-        "TreatMissingData": "breaching",
-      },
-      "Type": "AWS::CloudWatch::Alarm",
-    },
-    "NoStripePaymentRequestButtonContributionsAlarm1EC30DCF": {
-      "DependsOn": [
-        "SupportWorkersPROD",
-        "SupportWorkersRoleDefaultPolicyCB757939",
-        "SupportWorkersRole33385BA0",
-      ],
-      "Properties": {
-        "ActionsEnabled": true,
-        "AlarmActions": [
-          {
-            "Fn::Join": [
-              "",
-              [
-                "arn:aws:sns:",
-                {
-                  "Ref": "AWS::Region",
-                },
-                ":",
-                {
-                  "Ref": "AWS::AccountId",
-                },
-                ":alarms-handler-topic-PROD",
-              ],
-            ],
-          },
-        ],
-        "AlarmName": "support-workers PROD No successful recurring StripePaymentRequestButton contributions recently.",
-        "ComparisonOperator": "LessThanOrEqualToThreshold",
-        "Dimensions": [
-          {
-            "Name": "PaymentProvider",
-            "Value": "StripePaymentRequestButton",
-          },
-          {
-            "Name": "ProductType",
-            "Value": "Contribution",
-          },
-          {
-            "Name": "Stage",
-            "Value": "PROD",
-          },
-        ],
         "EvaluationPeriods": 24,
-        "MetricName": "PaymentSuccess",
-        "Namespace": "support-frontend",
+        "Metrics": [
+          {
+            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
+            "Id": "expr_1",
+            "Label": "AllRecurringStripeCardPayments",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "Stripe",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "Contribution",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m1",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "Stripe",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "Paper",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m2",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "Stripe",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "GuardianWeekly",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m3",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "Stripe",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "SupporterPlus",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m4",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "Stripe",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "GuardianAdLite",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m5",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "Stripe",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "DigitalPack",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+        ],
         "OKActions": [
           {
             "Fn::Join": [
@@ -2801,8 +2978,6 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "Period": 3600,
-        "Statistic": "Sum",
         "Tags": [
           {
             "Key": "gu:cdk:version",
@@ -2826,7 +3001,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
-    "NoStripePaymentRequestButtonSupporterPlusAlarm826B7E0B": {
+    "NoSupporterPlusAcquisitionInPeriodAlarm2E8FE85D": {
       "DependsOn": [
         "SupportWorkersPROD",
         "SupportWorkersRoleDefaultPolicyCB757939",
@@ -2852,25 +3027,173 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "AlarmName": "support-workers PROD No successful StripePaymentRequestButton supporter plus subscriptions recently.",
+        "AlarmName": "support-workers PROD No successful supporter plus checkouts in 3 hours.",
         "ComparisonOperator": "LessThanOrEqualToThreshold",
-        "Dimensions": [
+        "EvaluationPeriods": 36,
+        "Metrics": [
           {
-            "Name": "PaymentProvider",
-            "Value": "StripePaymentRequestButton",
+            "Expression": "SUM([FILL(m0,0),FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0),FILL(m5,0)])",
+            "Id": "expr_1",
+            "Label": "AllSupporterPlusConversions",
+            "ReturnData": true,
           },
           {
-            "Name": "ProductType",
-            "Value": "SupporterPlus",
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "Stripe",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "SupporterPlus",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
           },
           {
-            "Name": "Stage",
-            "Value": "PROD",
+            "Id": "m1",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "DirectDebit",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "SupporterPlus",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m2",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "PayPalCompletePayments",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "SupporterPlus",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m3",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "StripeApplePay",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "SupporterPlus",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m4",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "StripePaymentRequestButton",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "SupporterPlus",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m5",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "PaymentProvider",
+                    "Value": "StripeHostedCheckout",
+                  },
+                  {
+                    "Name": "ProductType",
+                    "Value": "SupporterPlus",
+                  },
+                  {
+                    "Name": "Stage",
+                    "Value": "PROD",
+                  },
+                ],
+                "MetricName": "PaymentSuccess",
+                "Namespace": "support-frontend",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
           },
         ],
-        "EvaluationPeriods": 24,
-        "MetricName": "PaymentSuccess",
-        "Namespace": "support-frontend",
         "OKActions": [
           {
             "Fn::Join": [
@@ -2889,96 +3212,6 @@ exports[`The support-workers stack matches the snapshot 1`] = `
             ],
           },
         ],
-        "Period": 3600,
-        "Statistic": "Sum",
-        "Tags": [
-          {
-            "Key": "gu:cdk:version",
-            "Value": "TEST",
-          },
-          {
-            "Key": "gu:repo",
-            "Value": "guardian/support-frontend",
-          },
-          {
-            "Key": "Stack",
-            "Value": "support",
-          },
-          {
-            "Key": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "Threshold": 0,
-        "TreatMissingData": "breaching",
-      },
-      "Type": "AWS::CloudWatch::Alarm",
-    },
-    "NoStripeSupporterPlusAlarm731126BB": {
-      "DependsOn": [
-        "SupportWorkersPROD",
-        "SupportWorkersRoleDefaultPolicyCB757939",
-        "SupportWorkersRole33385BA0",
-      ],
-      "Properties": {
-        "ActionsEnabled": true,
-        "AlarmActions": [
-          {
-            "Fn::Join": [
-              "",
-              [
-                "arn:aws:sns:",
-                {
-                  "Ref": "AWS::Region",
-                },
-                ":",
-                {
-                  "Ref": "AWS::AccountId",
-                },
-                ":alarms-handler-topic-PROD",
-              ],
-            ],
-          },
-        ],
-        "AlarmName": "support-workers PROD No successful Stripe supporter plus subscriptions recently.",
-        "ComparisonOperator": "LessThanOrEqualToThreshold",
-        "Dimensions": [
-          {
-            "Name": "PaymentProvider",
-            "Value": "Stripe",
-          },
-          {
-            "Name": "ProductType",
-            "Value": "SupporterPlus",
-          },
-          {
-            "Name": "Stage",
-            "Value": "PROD",
-          },
-        ],
-        "EvaluationPeriods": 3,
-        "MetricName": "PaymentSuccess",
-        "Namespace": "support-frontend",
-        "OKActions": [
-          {
-            "Fn::Join": [
-              "",
-              [
-                "arn:aws:sns:",
-                {
-                  "Ref": "AWS::Region",
-                },
-                ":",
-                {
-                  "Ref": "AWS::AccountId",
-                },
-                ":alarms-handler-topic-PROD",
-              ],
-            ],
-          },
-        ],
-        "Period": 3600,
-        "Statistic": "Sum",
         "Tags": [
           {
             "Key": "gu:cdk:version",
@@ -3033,7 +3266,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
         "EvaluationPeriods": 144,
         "Metrics": [
           {
-            "Expression": "SUM([FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0)])",
+            "Expression": "SUM([FILL(m1,0),FILL(m2,0),FILL(m3,0)])",
             "Id": "expr_1",
             "Label": "AllWeeklyConversions",
             "ReturnData": true,
@@ -3092,32 +3325,6 @@ exports[`The support-workers stack matches the snapshot 1`] = `
           },
           {
             "Id": "m3",
-            "MetricStat": {
-              "Metric": {
-                "Dimensions": [
-                  {
-                    "Name": "PaymentProvider",
-                    "Value": "PayPal",
-                  },
-                  {
-                    "Name": "ProductType",
-                    "Value": "GuardianWeekly",
-                  },
-                  {
-                    "Name": "Stage",
-                    "Value": "PROD",
-                  },
-                ],
-                "MetricName": "PaymentSuccess",
-                "Namespace": "support-frontend",
-              },
-              "Period": 300,
-              "Stat": "Sum",
-            },
-            "ReturnData": false,
-          },
-          {
-            "Id": "m4",
             "MetricStat": {
               "Metric": {
                 "Dimensions": [

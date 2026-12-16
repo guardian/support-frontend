@@ -36,8 +36,8 @@ const ProductTypes = {
 	Paper: 'Paper',
 	GuardianWeekly: 'GuardianWeekly',
 	SupporterPlus: 'SupporterPlus',
-	TierThree: 'TierThree',
 	GuardianAdLite: 'GuardianAdLite',
+	DigitalPack: 'DigitalPack',
 } as const;
 
 type ProductType = keyof typeof ProductTypes;
@@ -45,7 +45,6 @@ type ProductType = keyof typeof ProductTypes;
 const PaymentProviders = {
 	Stripe: 'Stripe',
 	DirectDebit: 'DirectDebit',
-	PayPal: 'PayPal',
 	PayPalCompletePayments: 'PayPalCompletePayments',
 	StripeApplePay: 'StripeApplePay',
 	StripePaymentRequestButton: 'StripePaymentRequestButton',
@@ -382,52 +381,57 @@ export class SupportWorkers extends GuStack {
       group by 1,2,3
       order by 1,2,3
     */
-		// Begin recurring contribution alarms (by payment method)
-		const contributionAlarmConfig: Array<{
-			paymentProvider: PaymentProvider;
+		// Product alarms for all payment providers combined
+		const productAlarmConfig: Array<{
+			productType: ProductType;
+			productName: string;
 			evaluationPeriods: number;
-			periodDuration: Duration;
 		}> = [
 			{
-				paymentProvider: PaymentProviders.PayPalCompletePayments,
-				evaluationPeriods: 4,
-				periodDuration: Duration.seconds(3600),
+				productType: ProductTypes.Contribution,
+				productName: 'recurring contribution',
+				evaluationPeriods: 36, // The number of 5 minute periods in 3 hours
 			},
 			{
-				paymentProvider: PaymentProviders.Stripe,
-				evaluationPeriods: 3,
-				periodDuration: Duration.seconds(3600),
+				productType: ProductTypes.SupporterPlus,
+				productName: 'supporter plus',
+				evaluationPeriods: 36, // The number of 5 minute periods in 3 hours
 			},
 			{
-				paymentProvider: PaymentProviders.DirectDebit,
-				evaluationPeriods: 18,
-				periodDuration: Duration.seconds(3600),
-			},
-			{
-				paymentProvider: PaymentProviders.StripeApplePay,
-				evaluationPeriods: 8,
-				periodDuration: Duration.seconds(3600),
-			},
-			{
-				paymentProvider: PaymentProviders.StripePaymentRequestButton,
-				evaluationPeriods: 24,
-				periodDuration: Duration.seconds(3600),
+				productType: ProductTypes.GuardianAdLite,
+				productName: 'Ad-Lite',
+				evaluationPeriods: 144, // The number of 5 minute periods in 12 hours
 			},
 		];
-
-		contributionAlarmConfig.forEach(
-			({ paymentProvider, evaluationPeriods, periodDuration }) => {
-				new GuAlarm(this, `No${paymentProvider}ContributionsAlarm`, {
+		productAlarmConfig.forEach(
+			({ productType, productName, evaluationPeriods }) => {
+				const metricDuration = Duration.minutes(5);
+				const alarmPeriod = Duration.minutes(
+					metricDuration.toMinutes() * evaluationPeriods,
+				);
+				const metrics = Object.fromEntries(
+					Object.values(PaymentProviders).map((paymentProvider, idx) => [
+						`m${idx}`,
+						this.buildPaymentSuccessMetric(paymentProvider, productType),
+					]),
+				);
+				const expression = `SUM([${Object.keys(metrics)
+					.map((m) => `FILL(${m},0)`)
+					.join(',')}])`;
+				new GuAlarm(this, `No${productType}AcquisitionInPeriodAlarm`, {
 					app,
 					actionsEnabled: isProd,
 					okAction: true,
 					snsTopicName: `alarms-handler-topic-${this.stage}`,
-					alarmName: `support-workers ${this.stage} No successful recurring ${paymentProvider} contributions recently.`,
-					metric: this.buildPaymentSuccessMetric(
-						paymentProvider,
-						ProductTypes.Contribution,
-						periodDuration,
-					),
+					alarmName: `support-workers ${
+						this.stage
+					} No successful ${productName} checkouts in ${alarmPeriod.toHumanString()}.`,
+					metric: new MathExpression({
+						period: metricDuration,
+						label: `All${productType}Conversions`,
+						expression,
+						usingMetrics: metrics,
+					}),
 					comparisonOperator:
 						ComparisonOperator.LESS_THAN_OR_EQUAL_TO_THRESHOLD,
 					evaluationPeriods,
@@ -436,53 +440,75 @@ export class SupportWorkers extends GuStack {
 				}).node.addDependency(stateMachine);
 			},
 		);
-		// End recurring contribution alarms (by payment method)
 
-		// Begin S+ alarms (by payment method)
-		const supporterPlusAlarmConfig: Array<{
+		// Payment provider alarms for all products combined
+		const paymentProviderAlarmConfig: Array<{
 			paymentProvider: PaymentProvider;
+			// Used in the construct id and metric label, so changing it will replace the alarm
+			idName: string;
+			displayName: string;
 			evaluationPeriods: number;
-			periodDuration: Duration;
 		}> = [
 			{
-				paymentProvider: PaymentProviders.PayPalCompletePayments,
-				evaluationPeriods: 6,
-				periodDuration: Duration.seconds(3600),
-			},
-			{
-				paymentProvider: PaymentProviders.Stripe,
-				evaluationPeriods: 3,
-				periodDuration: Duration.seconds(3600),
-			},
-			{
-				paymentProvider: PaymentProviders.DirectDebit,
-				evaluationPeriods: 18,
-				periodDuration: Duration.seconds(3600),
-			},
-			{
 				paymentProvider: PaymentProviders.StripeApplePay,
-				evaluationPeriods: 12,
-				periodDuration: Duration.seconds(3600),
+				idName: 'ApplePay',
+				displayName: 'Apple Pay',
+				evaluationPeriods: 144, // The number of 5 minute periods in 12 hours
 			},
 			{
 				paymentProvider: PaymentProviders.StripePaymentRequestButton,
-				evaluationPeriods: 24,
-				periodDuration: Duration.seconds(3600),
+				idName: 'GooglePay',
+				displayName: 'Google Pay',
+				evaluationPeriods: 240, // The number of 5 minute periods in 20 hours
+			},
+			{
+				paymentProvider: PaymentProviders.Stripe,
+				idName: 'StripeCard',
+				displayName: 'Stripe card',
+				evaluationPeriods: 24, // The number of 5 minute periods in 2 hours
+			},
+			{
+				paymentProvider: PaymentProviders.DirectDebit,
+				idName: 'DirectDebit',
+				displayName: 'Direct Debit',
+				evaluationPeriods: 120, // The number of 5 minute periods in 10 hours
+			},
+			{
+				paymentProvider: PaymentProviders.PayPalCompletePayments,
+				idName: 'PayPalCompletePayments',
+				displayName: 'PayPal Complete Payments',
+				evaluationPeriods: 48, // The number of 5 minute periods in 4 hours
 			},
 		];
-		supporterPlusAlarmConfig.forEach(
-			({ paymentProvider, evaluationPeriods, periodDuration }) => {
-				new GuAlarm(this, `No${paymentProvider}SupporterPlusAlarm`, {
+		paymentProviderAlarmConfig.forEach(
+			({ paymentProvider, idName, displayName, evaluationPeriods }) => {
+				const metricDuration = Duration.minutes(5);
+				const alarmPeriod = Duration.minutes(
+					metricDuration.toMinutes() * evaluationPeriods,
+				);
+				const metrics = Object.fromEntries(
+					Object.values(ProductTypes).map((product, idx) => [
+						`m${idx}`,
+						this.buildPaymentSuccessMetric(paymentProvider, product),
+					]),
+				);
+				const expression = `SUM([${Object.keys(metrics)
+					.map((m) => `FILL(${m},0)`)
+					.join(',')}])`;
+				new GuAlarm(this, `No${idName}RecurringAlarm`, {
 					app,
 					actionsEnabled: isProd,
 					okAction: true,
 					snsTopicName: `alarms-handler-topic-${this.stage}`,
-					alarmName: `support-workers ${this.stage} No successful ${paymentProvider} supporter plus subscriptions recently.`,
-					metric: this.buildPaymentSuccessMetric(
-						paymentProvider,
-						ProductTypes.SupporterPlus,
-						periodDuration,
-					),
+					alarmName: `support-workers ${
+						this.stage
+					} No successful recurring ${displayName} payments in ${alarmPeriod.toHumanString()}.`,
+					metric: new MathExpression({
+						period: metricDuration,
+						expression,
+						label: `AllRecurring${idName}Payments`,
+						usingMetrics: metrics,
+					}),
 					comparisonOperator:
 						ComparisonOperator.LESS_THAN_OR_EQUAL_TO_THRESHOLD,
 					evaluationPeriods,
@@ -491,85 +517,6 @@ export class SupportWorkers extends GuStack {
 				}).node.addDependency(stateMachine);
 			},
 		);
-		// End S+ alarms (by payment method)
-
-		// Begin Apple Pay alarm
-		const applePayMetricDuration = Duration.minutes(5);
-		const applePayEvaluationPeriods = 96; // The number of 5 minute periods in 8 hours
-		const applePayAlarmPeriod = Duration.minutes(
-			applePayMetricDuration.toMinutes() * applePayEvaluationPeriods,
-		);
-		const applePayMetrics = Object.fromEntries(
-			Object.values(ProductTypes).map((product, idx) => [
-				`m${idx}`,
-				this.buildPaymentSuccessMetric(
-					PaymentProviders.StripeApplePay,
-					product,
-				),
-			]),
-		);
-		const applePayExpression = `SUM([${Object.keys(applePayMetrics)
-			.map((m) => `FILL(${m},0)`)
-			.join(',')}])`;
-		new GuAlarm(this, 'NoApplePayRecurringAlarm', {
-			app,
-			actionsEnabled: isProd,
-			okAction: true,
-			snsTopicName: `alarms-handler-topic-${this.stage}`,
-			alarmName: `support-workers ${
-				this.stage
-			} No successful recurring Apple Pay payments in ${applePayAlarmPeriod.toHumanString()}.`,
-			metric: new MathExpression({
-				period: applePayMetricDuration,
-				expression: applePayExpression,
-				label: 'AllRecurringApplePayPayments',
-				usingMetrics: applePayMetrics,
-			}),
-			comparisonOperator: ComparisonOperator.LESS_THAN_OR_EQUAL_TO_THRESHOLD,
-			evaluationPeriods: applePayEvaluationPeriods,
-			treatMissingData: TreatMissingData.BREACHING,
-			threshold: 0,
-		}).node.addDependency(stateMachine);
-		// End Apple Pay alarm
-
-		// Begin Google Pay alarm
-		const googlePayMetricDuration = Duration.minutes(5);
-		const googlePayEvaluationPeriods = 180; // The number of 5 minute periods in 15 hours
-		const googlePayAlarmPeriod = Duration.minutes(
-			googlePayMetricDuration.toMinutes() * googlePayEvaluationPeriods,
-		);
-		const googlePayMetrics = Object.fromEntries(
-			Object.values(ProductTypes).map((product, idx) => [
-				`m${idx}`,
-				this.buildPaymentSuccessMetric(
-					PaymentProviders.StripePaymentRequestButton,
-					product,
-				),
-			]),
-		);
-		const googlePayExpression = `SUM([${Object.keys(googlePayMetrics)
-			.map((m) => `FILL(${m},0)`)
-			.join(',')}])`;
-		new GuAlarm(this, 'NoGooglePayRecurringAlarm', {
-			app,
-			actionsEnabled: isProd,
-			okAction: true,
-			snsTopicName: `alarms-handler-topic-${this.stage}`,
-			alarmName: `support-workers ${
-				this.stage
-			} No successful recurring Google Pay payments in ${googlePayAlarmPeriod.toHumanString()}.`,
-			metric: new MathExpression({
-				period: googlePayMetricDuration,
-				expression: googlePayExpression,
-				label: 'AllRecurringGooglePayPayments',
-				usingMetrics: googlePayMetrics,
-			}),
-			comparisonOperator: ComparisonOperator.LESS_THAN_OR_EQUAL_TO_THRESHOLD,
-			evaluationPeriods: googlePayEvaluationPeriods,
-			treatMissingData: TreatMissingData.BREACHING,
-			threshold: 0,
-		}).node.addDependency(stateMachine);
-		// End Google Pay alarm
 
 		// This alarm is for the PaymentSuccess metric where
 		// ProductType == Paper AND PaymentProvider in [Stripe, Gocardless, Paypal]
@@ -580,7 +527,7 @@ export class SupportWorkers extends GuStack {
 			snsTopicName: `alarms-handler-topic-${this.stage}`,
 			alarmName: `URGENT 9-5 - ${this.stage} support-workers No successful paper checkouts in 24h.`,
 			metric: new MathExpression({
-				expression: 'SUM([FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0)])',
+				expression: 'SUM([FILL(m1,0),FILL(m2,0),FILL(m3,0)])',
 				label: 'AllPaperConversions',
 				period: Duration.minutes(5),
 				usingMetrics: {
@@ -593,10 +540,6 @@ export class SupportWorkers extends GuStack {
 						ProductTypes.Paper,
 					),
 					m3: this.buildPaymentSuccessMetric(
-						PaymentProviders.PayPal,
-						ProductTypes.Paper,
-					),
-					m4: this.buildPaymentSuccessMetric(
 						PaymentProviders.PayPalCompletePayments,
 						ProductTypes.Paper,
 					),
@@ -650,7 +593,7 @@ export class SupportWorkers extends GuStack {
 			} support-workers No successful guardian weekly checkouts in ${weeklyAlarmPeriod.toHumanString()}.`,
 			metric: new MathExpression({
 				label: 'AllWeeklyConversions',
-				expression: 'SUM([FILL(m1,0),FILL(m2,0),FILL(m3,0),FILL(m4,0)])',
+				expression: 'SUM([FILL(m1,0),FILL(m2,0),FILL(m3,0)])',
 				period: weeklyMetricDuration,
 				usingMetrics: {
 					m1: this.buildPaymentSuccessMetric(
@@ -662,10 +605,6 @@ export class SupportWorkers extends GuStack {
 						ProductTypes.GuardianWeekly,
 					),
 					m3: this.buildPaymentSuccessMetric(
-						PaymentProviders.PayPal,
-						ProductTypes.GuardianWeekly,
-					),
-					m4: this.buildPaymentSuccessMetric(
 						PaymentProviders.PayPalCompletePayments,
 						ProductTypes.GuardianWeekly,
 					),
@@ -676,46 +615,7 @@ export class SupportWorkers extends GuStack {
 			treatMissingData: TreatMissingData.BREACHING,
 			threshold: 0,
 		}).node.addDependency(stateMachine);
-
-		// Begining of Ad-Lite
-		const adLiteMetricDuration = Duration.minutes(5);
-		const adLiteEvaluationPeriods = 144; // The number of 5 minute periods in 12 hours
-		const adLiteAlarmPeriod = Duration.minutes(
-			adLiteMetricDuration.toMinutes() * adLiteEvaluationPeriods,
-		);
-		const adLiteMetrics = Object.fromEntries(
-			Object.values(PaymentProviders).map((paymentProvider, idx) => [
-				`m${idx}`,
-				this.buildPaymentSuccessMetric(
-					paymentProvider,
-					ProductTypes.GuardianAdLite,
-				),
-			]),
-		);
-		const adLiteExpression = `SUM([${Object.keys(adLiteMetrics)
-			.map((m) => `FILL(${m},0)`)
-			.join(',')}])`;
-		new GuAlarm(this, `NoAdLiteAcquisitionInPeriodAlarm`, {
-			app,
-			actionsEnabled: isProd,
-			okAction: true,
-			snsTopicName: `alarms-handler-topic-${this.stage}`,
-			alarmName: `URGENT 9-5 - ${
-				this.stage
-			} support-workers No successful Ad-Lite checkouts in ${adLiteAlarmPeriod.toHumanString()}.`,
-			metric: new MathExpression({
-				period: adLiteMetricDuration,
-				label: 'AllGuardianAdLiteConversions',
-				expression: adLiteExpression,
-				usingMetrics: adLiteMetrics,
-			}),
-			comparisonOperator: ComparisonOperator.LESS_THAN_OR_EQUAL_TO_THRESHOLD,
-			evaluationPeriods: adLiteEvaluationPeriods,
-			treatMissingData: TreatMissingData.BREACHING,
-			threshold: 0,
-		}).node.addDependency(stateMachine);
 	}
-	// End of Ad-Lite
 
 	buildPaymentSuccessMetric = (
 		paymentProvider: PaymentProvider,
