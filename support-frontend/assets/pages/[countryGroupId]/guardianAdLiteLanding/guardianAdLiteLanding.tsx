@@ -5,7 +5,7 @@ import { toSafeReturnUrl } from 'helpers/landingPage/toSafeReturnUrl';
 import { getUser } from 'helpers/user/user';
 import { getSupportRegionIdConfig } from '../../supportRegionConfig';
 import {
-	defaultReturnAddress,
+	getReturnAddress,
 	setReturnAddress,
 } from '../checkout/helpers/sessionStorage';
 import { AccordionFAQ } from '../components/accordionFAQ';
@@ -29,19 +29,19 @@ export function GuardianAdLiteLanding({
 		subPath: '/guardian-ad-lite',
 	}; // hidden initially, will display with more regions
 
-	// Always written (even when absent from the URL) so the thank-you page
-	// never picks up a stale value from an earlier visit in this tab.
-	const returnAddress =
-		toSafeReturnUrl(
-			new URLSearchParams(window.location.search).get('returnAddress'),
-		) ?? defaultReturnAddress;
-	setReturnAddress({ link: returnAddress });
+	const returnAddress = toSafeReturnUrl(
+		new URLSearchParams(window.location.search).get('returnAddress'),
+	);
+
+	if (returnAddress) {
+		setReturnAddress({ link: returnAddress });
+	}
 
 	return (
 		<LandingPageLayout countrySwitcherProps={countrySwitcherProps}>
 			<HeaderCards
 				supportRegionId={supportRegionId}
-				returnLink={returnAddress}
+				returnLink={getReturnAddress()}
 				isSignedIn={user.isSignedIn}
 			/>
 			<PosterComponent />
