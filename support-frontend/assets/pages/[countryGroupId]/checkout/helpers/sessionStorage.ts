@@ -4,7 +4,8 @@ import { z } from 'zod';
 import * as zm from 'zod/mini';
 import { dateTimeSchema } from 'helpers/globalsAndSwitches/window';
 import type { SourceKey } from 'helpers/landingPage/sourceConfig';
-import { toSafeReturnUrl, toSourceKey } from 'helpers/landingPage/sourceConfig';
+import { toSourceKey } from 'helpers/landingPage/sourceConfig';
+import { toSafeReturnUrl } from 'helpers/landingPage/toSafeReturnUrl';
 import { getSession, setSession } from 'helpers/storage/storage';
 
 /**
@@ -12,6 +13,7 @@ import { getSession, setSession } from 'helpers/storage/storage';
  * And the thank-you page reads it.
  */
 const returnAddressKey = 'returnAddress';
+export const defaultReturnAddress = 'https://www.theguardian.com';
 const ReturnAddressSchema = z.object({
 	link: z.string(),
 });
@@ -23,9 +25,10 @@ export function getReturnAddress(): string {
 	const parsedReturnAddress = ReturnAddressSchema.safeParse(
 		storage.session.get(returnAddressKey),
 	);
-	return parsedReturnAddress.success
-		? parsedReturnAddress.data.link
-		: 'https://www.theguardian.com';
+	if (!parsedReturnAddress.success) {
+		return defaultReturnAddress;
+	}
+	return toSafeReturnUrl(parsedReturnAddress.data.link) ?? defaultReturnAddress;
 }
 
 /**

@@ -1,10 +1,11 @@
 import { GBPCountries } from '@modules/internationalisation/countryGroup';
 import type { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import type { CountryGroupSwitcherProps } from 'components/countryGroupSwitcher/countryGroupSwitcher';
+import { toSafeReturnUrl } from 'helpers/landingPage/toSafeReturnUrl';
 import { getUser } from 'helpers/user/user';
 import { getSupportRegionIdConfig } from '../../supportRegionConfig';
 import {
-	getReturnAddress,
+	defaultReturnAddress,
 	setReturnAddress,
 } from '../checkout/helpers/sessionStorage';
 import { AccordionFAQ } from '../components/accordionFAQ';
@@ -28,21 +29,19 @@ export function GuardianAdLiteLanding({
 		subPath: '/guardian-ad-lite',
 	}; // hidden initially, will display with more regions
 
-	/* Return Address loading order:-
-	 * 1. URLSearchParams (SessionStorage write)
-	 * 2. SessionStorage load
-	 * 3. Default https://www.theguardian.com
-	 */
-	const urlSearchParams = new URLSearchParams(window.location.search);
-	const urlSearchParamsReturn = urlSearchParams.get('returnAddress');
-	if (urlSearchParamsReturn) {
-		setReturnAddress({ link: urlSearchParamsReturn });
-	}
+	// Always written (even when absent from the URL) so the thank-you page
+	// never picks up a stale value from an earlier visit in this tab.
+	const returnAddress =
+		toSafeReturnUrl(
+			new URLSearchParams(window.location.search).get('returnAddress'),
+		) ?? defaultReturnAddress;
+	setReturnAddress({ link: returnAddress });
+
 	return (
 		<LandingPageLayout countrySwitcherProps={countrySwitcherProps}>
 			<HeaderCards
 				supportRegionId={supportRegionId}
-				returnLink={getReturnAddress()} // defaults to urlSearchParamsReturn if available
+				returnLink={returnAddress}
 				isSignedIn={user.isSignedIn}
 			/>
 			<PosterComponent />
