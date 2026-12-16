@@ -15,11 +15,11 @@ import admin.settings.{
 import com.gu.i18n.Currency.GBP
 import com.gu.i18n.{Country, Currency}
 import com.gu.support.acquisitions.{OphanIds, ReferrerAcquisitionData}
-import com.gu.support.catalog.{Collection, Domestic, Everyday, HomeDelivery}
 import com.gu.support.paperround.{AgentId, CoverageEndpoint, PaperRoundAPI}
 import com.gu.support.paperround.CoverageEndpoint.{NC, CO, PostcodeCoverage}
 import com.gu.support.workers.StripePaymentType.StripeCheckout
 import com.gu.support.workers._
+import com.gu.support.workers.ProductKey.{HomeDeliveryNewspaper, SubscriptionCard}
 import com.gu.support.zuora.api.ReaderType.Direct
 import org.joda.time.LocalDate
 import org.scalatest.flatspec.{AnyFlatSpec, AsyncFlatSpec}
@@ -633,18 +633,18 @@ class PaperValidationTest extends AsyncFlatSpec with Matchers {
   "PaperValidation.passes" should "fail if the delivery country is US" in {
     val requestDeliveredToUs =
       validPaperRequest.copy(deliveryAddress = validPaperRequest.deliveryAddress map (_.copy(country = Country.US)))
-    PaperValidation.passes(requestDeliveredToUs, Collection) shouldBe an[Invalid]
+    PaperValidation.passes(requestDeliveredToUs, SubscriptionCard) shouldBe an[Invalid]
   }
 
   it should "fail if the currency is USD" in {
     val requestDeliveredToUs =
       validPaperRequest.copy(currency = Currency.USD)
-    PaperValidation.passes(requestDeliveredToUs, Collection) shouldBe an[Invalid]
+    PaperValidation.passes(requestDeliveredToUs, SubscriptionCard) shouldBe an[Invalid]
   }
 
   it should "succeed HD if the country is UK and the currency is GBP" in {
     val requestDeliveredToUs = validPaperRequest
-    PaperValidation.passes(requestDeliveredToUs, HomeDelivery) shouldBe Valid
+    PaperValidation.passes(requestDeliveredToUs, HomeDeliveryNewspaper) shouldBe Valid
   }
 
   it should "fail HD if outside the M25" in {
@@ -652,17 +652,17 @@ class PaperValidationTest extends AsyncFlatSpec with Matchers {
       validPaperRequest.copy(deliveryAddress =
         validPaperRequest.deliveryAddress.map(_.copy(postCode = Some("TS1 1AA"))),
       )
-    PaperValidation.passes(requestDeliveredToUs, HomeDelivery) shouldBe an[Invalid]
+    PaperValidation.passes(requestDeliveredToUs, HomeDeliveryNewspaper) shouldBe an[Invalid]
   }
 
   it should "succeed Collection if the country is UK and the currency is GBP" in {
     val requestDeliveredToUs = validPaperRequest
-    PaperValidation.passes(requestDeliveredToUs, Collection) shouldBe Valid
+    PaperValidation.passes(requestDeliveredToUs, SubscriptionCard) shouldBe Valid
   }
 
   it should "fail if there is no first delivery date" in {
     val requestDeliveredToUs = validPaperRequest.copy(firstDeliveryDate = None)
-    PaperValidation.passes(requestDeliveredToUs, Collection) shouldBe an[Invalid]
+    PaperValidation.passes(requestDeliveredToUs, SubscriptionCard) shouldBe an[Invalid]
   }
 
   it should "fail when missing an address data for billing address" in {
@@ -675,7 +675,7 @@ class PaperValidationTest extends AsyncFlatSpec with Matchers {
       country = Country.UK,
     )
     val requestMissingAddressLineAndCity = validPaperRequest.copy(billingAddress = emptyAddress)
-    PaperValidation.passes(requestMissingAddressLineAndCity, Collection) shouldBe an[Invalid]
+    PaperValidation.passes(requestMissingAddressLineAndCity, SubscriptionCard) shouldBe an[Invalid]
   }
 
   it should "fail when missing an address data for delivery address" in {
@@ -688,20 +688,20 @@ class PaperValidationTest extends AsyncFlatSpec with Matchers {
       country = Country.UK,
     )
     val requestMissingAddressLineAndCity = validPaperRequest.copy(deliveryAddress = Some(emptyAddress))
-    PaperValidation.passes(requestMissingAddressLineAndCity, Collection) shouldBe an[Invalid]
+    PaperValidation.passes(requestMissingAddressLineAndCity, SubscriptionCard) shouldBe an[Invalid]
   }
 
   it should "fail if there are more than 20 characters in Billing Address postCode" in {
     val requestPostCode = validPaperRequest.copy(billingAddress =
       validPaperRequest.billingAddress.copy(postCode = Some("Test111111111111111111111111")),
     )
-    PaperValidation.passes(requestPostCode, Collection) shouldBe an[Invalid]
+    PaperValidation.passes(requestPostCode, SubscriptionCard) shouldBe an[Invalid]
   }
   it should "fail if there are more than 20 characters in Delivery Address postCode" in {
     val requestDeliveryPostCode = validPaperRequest.copy(deliveryAddress =
       validPaperRequest.deliveryAddress map (_.copy(postCode = Some("Test22222222222222222222"))),
     )
-    PaperValidation.passes(requestDeliveryPostCode, Collection) shouldBe an[Invalid]
+    PaperValidation.passes(requestDeliveryPostCode, SubscriptionCard) shouldBe an[Invalid]
   }
 
   "PaperValidation.deliveryAgentChosenWhichCoversPostcode" should "fail if the user has chosen a delivery agent that PaperRound doesn’t return for their postcode" in {

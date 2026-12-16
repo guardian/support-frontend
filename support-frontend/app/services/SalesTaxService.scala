@@ -3,7 +3,7 @@ package services
 import com.gu.okhttp.RequestRunners.FutureHttpClient
 import com.gu.i18n.Country
 import com.gu.rest.WebServiceHelper
-import com.gu.support.catalog.{DigitalPack, Product}
+import com.gu.support.workers.ProductKey
 import com.gu.aws.AwsCloudWatchMetricPut
 import com.gu.aws.AwsCloudWatchMetricPut.{client => cloudwatchClient}
 import com.gu.aws.AwsCloudWatchMetricSetup.salesTaxApiFailure
@@ -28,22 +28,13 @@ class SalesTaxService(client: FutureHttpClient, val wsUrl: String, apiKey: Strin
   override val httpClient: FutureHttpClient = client
   override val verboseLogging: Boolean = false
 
-  def get(productKey: Product, country: Country): Future[JsonObject] = {
+  def get(productKey: ProductKey, country: Country): Future[JsonObject] = {
     val body = Json.obj(
-      // `Product.toString` yields the catalog ProductKey (e.g. "SupporterPlus") and `Country.alpha2` the
-      // ISO 3166 alpha-2 code (e.g. "CA"), which are the values the tax rate API expects.
-      "productKey" -> Json.fromString(SalesTaxService.productKeyForApi(productKey)),
+      // `Country.alpha2` is the ISO 3166 alpha-2 code (e.g. "CA"), which is what the tax rate API expects.
+      "productKey" -> Json.fromString(productKey.key),
       "country" -> Json.fromString(country.alpha2),
     )
     postJson[JsonObject](endpoint = "tax-rates", data = body, headers = Map("x-api-key" -> apiKey))
-  }
-}
-
-// In other systems DigitalPack is referred to as "DigitalSubscription"
-object SalesTaxService {
-  def productKeyForApi(product: Product): String = product match {
-    case DigitalPack => "DigitalSubscription"
-    case other => other.toString
   }
 }
 
@@ -55,15 +46,15 @@ object SalesTaxService {
 class CachedSalesTaxService(
     system: ActorSystem,
     salesTaxService: SalesTaxService,
-    combinations: Seq[(Product, Country)],
+    combinations: Seq[(ProductKey, Country)],
     stage: Stage,
 )(implicit
     ec: ExecutionContext,
 ) extends Logging {
-  private val cache = new AtomicReference[Map[(Product, Country), JsonObject]](Map.empty)
+  private val cache = new AtomicReference[Map[(ProductKey, Country), JsonObject]](Map.empty)
 
   /** Fetches the tax rates for a single (product, country) combination and updates the cache. */
-  private def update(product: Product, country: Country): Future[Unit] = {
+  private def update(product: ProductKey, country: Country): Future[Unit] = {
     salesTaxService
       .get(product, country)
       .map { rates =>
@@ -87,7 +78,7 @@ class CachedSalesTaxService(
     * {{{
     *   {
     *     "SupporterPlus": { "BC": 0.07, ... },
-    *     "DigitalPack": { "BC": 0.07, ... }
+    *     "DigitalSubscription": { "BC": 0.07, ... }
     *   }
     * }}}
     */
@@ -98,7 +89,7 @@ class CachedSalesTaxService(
       .distinct
       .foldLeft(JsonObject.empty) { (acc, product) =>
         currentCache.get((product, country)) match {
-          case Some(rates) => acc.add(SalesTaxService.productKeyForApi(product), Json.fromJsonObject(rates))
+          case Some(rates) => acc.add(product.key, Json.fromJsonObject(rates))
           case None => acc
         }
       }
