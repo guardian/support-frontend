@@ -6,7 +6,6 @@ import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema'
 import dayjs from 'dayjs';
 import { simpleFormatAmount } from 'helpers/forms/checkouts';
 import { manageAccountLink } from 'helpers/legal';
-import type { ActivePaperProductOptions } from 'helpers/productCatalogToProductOption';
 import type { ActiveProductAndRatePlanKey } from 'helpers/productCatalog';
 import { formatUserDate } from 'helpers/utilities/dateFormatting';
 import {
