@@ -3,7 +3,7 @@
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 // import type { ActiveProductKey } from 'helpers/productCatalog';
-import { formatMachineDate } from 'helpers/utilities/dateConversions';
+import { formatMachineDate } from 'helpers/utilities/dateFormatting';
 import { addDays, getWeeklyDays, getWeeklyDeliveryDate } from '../deliveryDays';
 
 function getDaysBetween(start: Dayjs, end: Dayjs) {

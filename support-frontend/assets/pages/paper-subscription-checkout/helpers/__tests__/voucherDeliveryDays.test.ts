@@ -1,6 +1,6 @@
 // ----- Imports ----- //
 
-import { formatMachineDate } from 'helpers/utilities/dateConversions';
+import { formatMachineDate } from 'helpers/utilities/dateFormatting';
 import { getVoucherDays } from '../voucherDeliveryDays';
 
 // 2019-02-25T06:22:32.198Z

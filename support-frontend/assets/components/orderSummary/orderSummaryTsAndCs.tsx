@@ -10,7 +10,7 @@ import {
 	getBillingPeriodNoun,
 	ratePlanToBillingPeriod,
 } from 'helpers/productPrice/billingPeriods';
-import { formatUserDate } from 'helpers/utilities/dateConversions';
+import { formatUserDate } from 'helpers/utilities/dateFormatting';
 import { getProductFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
 import {
 	isPaperPlusSub,

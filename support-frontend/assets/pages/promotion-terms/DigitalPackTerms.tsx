@@ -1,7 +1,7 @@
 import type { CountryGroupId } from '@modules/internationalisation/countryGroup';
 import OrderedList from 'components/list/orderedList';
 import { getDigitalPlusCheckoutDeepLink } from 'helpers/urls/routes';
-import { formatUserDate } from 'helpers/utilities/dateConversions';
+import { formatUserDate } from 'helpers/utilities/dateFormatting';
 
 type PropTypes = {
 	starts: Date;

@@ -10,7 +10,7 @@ import Content from 'components/content/content';
 import { List } from 'components/list/list';
 import { LargeParagraph, Title } from 'components/text/text';
 import { routes } from 'helpers/urls/routes';
-import { formatUserDate } from 'helpers/utilities/dateConversions';
+import { formatUserDate } from 'helpers/utilities/dateFormatting';
 import {
 	getProductKey,
 	getProductRatePlanDescriptions,

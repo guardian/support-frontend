@@ -5,7 +5,7 @@ import {
 	getNextDeliveryDay,
 	numberOfWeeksWeDeliverTo,
 } from 'helpers/subscriptionsForms/deliveryDays';
-import { formatMachineDate } from 'helpers/utilities/dateConversions';
+import { formatMachineDate } from 'helpers/utilities/dateFormatting';
 import { getHomeDeliveryDays } from 'pages/paper-subscription-checkout/helpers/homeDeliveryDays';
 import { getPaymentStartDate } from 'pages/paper-subscription-checkout/helpers/subsCardDays';
 

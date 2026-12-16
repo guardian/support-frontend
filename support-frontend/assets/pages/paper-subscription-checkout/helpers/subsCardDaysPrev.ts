@@ -1,4 +1,4 @@
-import { formatMachineDate } from 'helpers/utilities/dateConversions';
+import { formatMachineDate } from 'helpers/utilities/dateFormatting';
 import type { ActivePaperProductOptions } from '../../../helpers/productCatalogToProductOption';
 import type { DayOfWeekIndex } from './homeDeliveryDays';
 

@@ -1,8 +1,8 @@
-import { formatMachineDate, formatUserDate } from '../dateConversions';
 import {
 	formatMachineDatePrev,
 	formatUserDatePrev,
 } from '../dateConversionsPrev';
+import { formatMachineDate, formatUserDate } from '../dateFormatting';
 
 /* 2019-02-27 05:00 GMT */
 const wednesday = 1551275752198;

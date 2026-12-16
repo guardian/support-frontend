@@ -3,7 +3,7 @@ import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema'
 import type { ActivePaperProductOptions } from 'helpers/productCatalogToProductOption';
 import type { TaxRateConfig } from 'helpers/salesTax/getEstimatedSalesTaxConfig';
 import { readCmpConsentSnapshot } from 'helpers/tracking/cmpConsentSnapshot';
-import { formatMachineDate } from 'helpers/utilities/dateConversions';
+import { formatMachineDate } from 'helpers/utilities/dateFormatting';
 import type { Participations } from '../../../helpers/abTests/models';
 import { appropriateErrorMessage } from '../../../helpers/forms/errorReasons';
 import type {
