@@ -84,6 +84,11 @@ const guardianWeeklyGift = (): JSX.Element => (
 	</>
 );
 
+const promotionDigital = (
+	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
+): JSX.Element => digitalAnnual(productKey, ratePlanKey);
+
 const promotionGuardianWeeklyMonthlyQuarterly = (
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
@@ -220,9 +225,9 @@ function getPromotionalCancellation({
 		case 'SupporterPlus':
 			switch (ratePlanKey) {
 				case 'Monthly':
-					return digitalMonthly(productKey, ratePlanKey);
+					return promotionDigital(productKey, ratePlanKey);
 				case 'Annual':
-					return digitalAnnual(productKey, ratePlanKey);
+					return promotionDigital(productKey, ratePlanKey);
 				case 'OneYearStudent':
 					return studentAnnual();
 				case 'AnnualTaxExclusive':
@@ -232,9 +237,9 @@ function getPromotionalCancellation({
 		case 'DigitalSubscription':
 			switch (ratePlanKey) {
 				case 'Monthly':
-					return digitalMonthly(productKey, ratePlanKey);
+					return promotionDigital(productKey, ratePlanKey);
 				case 'Annual':
-					return digitalAnnual(productKey, ratePlanKey);
+					return promotionDigital(productKey, ratePlanKey);
 				case 'AnnualTaxExclusive':
 				case 'MonthlyTaxExclusive':
 					return undefined;
