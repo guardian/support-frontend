@@ -12,7 +12,8 @@ const paperLandingTabHash = {
 	SubscriptionCard: 'Collection',
 } as const satisfies Record<PaperLandingProductKey, string>;
 
-type PaperLandingTabHash = (typeof paperLandingTabHash)[PaperLandingProductKey];
+export type PaperLandingTabHash =
+	(typeof paperLandingTabHash)[PaperLandingProductKey];
 
 export const getPaperLandingTabHash = (
 	productKey: PaperLandingProductKey,

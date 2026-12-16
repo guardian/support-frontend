@@ -15,6 +15,7 @@ import {
 	getPaperLandingProductKeyFromHash,
 	getPaperLandingTabHash,
 	type PaperLandingProductKey,
+	type PaperLandingTabHash,
 } from '../helpers/paperLandingProductKey';
 import { windowSetHashProperty } from '../helpers/windowSetHashProperty';
 import NewspaperTabHero from './content/NewspaperTabHero';
@@ -70,7 +71,7 @@ function NewspaperProductTabs({
 		[selectedTab],
 	);
 
-	const handleTabChange = (tabId: string) => {
+	const handleTabChange = (tabId: PaperLandingTabHash) => {
 		setSelectedTab(getPaperLandingProductKeyFromHash(tabId));
 		sendTrackingEventsOnClick({
 			id: `Paper_${tabId}-tab`,
