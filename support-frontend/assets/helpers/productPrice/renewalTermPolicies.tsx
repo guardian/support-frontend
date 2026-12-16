@@ -1,3 +1,4 @@
+/* eslint-disable no-fallthrough -- the tsconfig's noFallthroughCasesInSwitch covers this, and unlike this rule it knows when an inner switch is exhaustive */
 import { getCurrencyByCode } from '@modules/internationalisation/currency';
 import type { RecurringBillingPeriod } from '@modules/product/billingPeriod';
 import { BillingPeriod } from '@modules/product/billingPeriod';
@@ -5,11 +6,7 @@ import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema'
 import dayjs from 'dayjs';
 import { simpleFormatAmount } from 'helpers/forms/checkouts';
 import { manageAccountLink } from 'helpers/legal';
-import type {
-	ActiveProductKey,
-	ActiveRatePlanKey,
-} from 'helpers/productCatalog';
-import type { ActivePaperProductOptions } from 'helpers/productCatalogToProductOption';
+import type { ActiveProductAndRatePlanKey } from 'helpers/productCatalog';
 import { formatUserDate } from 'helpers/utilities/dateConversions';
 import {
 	getDateWithOrdinal,
@@ -34,36 +31,41 @@ export const promotionExpiryDateFormat = 'dddd, MMMM D, YYYY';
 const formatAsGBP = (amount: number) =>
 	simpleFormatAmount(getCurrencyByCode('GBP'), amount);
 
-const getFirstPaymentDate = (
-	productKey: ActiveProductKey,
-	paperProductOptions?: ActivePaperProductOptions,
-): Date => {
-	return (
-		getProductFirstDeliveryDate(productKey, paperProductOptions) ?? new Date()
-	);
+const getFirstPaymentDate = ({
+	productKey,
+	ratePlanKey,
+}: ActiveProductAndRatePlanKey): Date => {
+	switch (productKey) {
+		case 'HomeDelivery':
+		case 'NationalDelivery':
+		case 'SubscriptionCard':
+			return getProductFirstDeliveryDate(productKey, ratePlanKey) ?? new Date();
+		case 'Contribution':
+		case 'DigitalSubscription':
+		case 'GuardianAdLite':
+		case 'GuardianWeeklyDomestic':
+		case 'GuardianWeeklyRestOfWorld':
+		case 'OneTimeContribution':
+		case 'Patron':
+		case 'SupporterPlus':
+			return getProductFirstDeliveryDate(productKey) ?? new Date();
+	}
 };
 
 export const getPromotionExpiryDate = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 	durationMonths: number,
 ) => {
-	const firstPaymentDate = dayjs(
-		getFirstPaymentDate(productKey, ratePlanKey as ActivePaperProductOptions),
-	);
+	const firstPaymentDate = dayjs(getFirstPaymentDate(productAndRatePlan));
 	return firstPaymentDate
 		.add(durationMonths, 'month')
 		.format(promotionExpiryDateFormat);
 };
 
 const contributionMonthly = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 ): JSX.Element => {
-	const firstPaymentDate = getFirstPaymentDate(
-		productKey,
-		ratePlanKey as ActivePaperProductOptions,
-	);
+	const firstPaymentDate = getFirstPaymentDate(productAndRatePlan);
 	return (
 		<>
 			This payment auto-renews monthly until you cancel. You can cancel your
@@ -87,14 +89,10 @@ const digitalMonthly = (fullPrice: number): JSX.Element => (
 	</>
 );
 const printMonthly = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 	fullPrice: number,
 ): JSX.Element => {
-	const firstPaymentDate = getFirstPaymentDate(
-		productKey,
-		ratePlanKey as ActivePaperProductOptions,
-	);
+	const firstPaymentDate = getFirstPaymentDate(productAndRatePlan);
 	return (
 		<>
 			Subscription <strong>auto-renews monthly</strong>. Your first payment will
@@ -109,13 +107,9 @@ const printMonthly = (
 };
 
 const contributionAnnual = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 ): JSX.Element => {
-	const firstPaymentDate = getFirstPaymentDate(
-		productKey,
-		ratePlanKey as ActivePaperProductOptions,
-	);
+	const firstPaymentDate = getFirstPaymentDate(productAndRatePlan);
 	return (
 		<>
 			This payment auto-renews every year until you cancel. You can cancel your
@@ -147,14 +141,10 @@ const digitalAnnual = (fullPrice: number): JSX.Element => {
 };
 
 const printAnnual = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 	fullPrice: number,
 ): JSX.Element => {
-	const firstPaymentDate = getFirstPaymentDate(
-		productKey,
-		ratePlanKey as ActivePaperProductOptions,
-	);
+	const firstPaymentDate = getFirstPaymentDate(productAndRatePlan);
 	const monthlyEquivalent = monthlyEquivalentPrice(
 		fullPrice,
 		BillingPeriod.Annual,
@@ -174,14 +164,10 @@ const printAnnual = (
 };
 
 const printQuarterly = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 	fullPrice: number,
 ): JSX.Element => {
-	const firstPaymentDate = getFirstPaymentDate(
-		productKey,
-		ratePlanKey as ActivePaperProductOptions,
-	);
+	const firstPaymentDate = getFirstPaymentDate(productAndRatePlan);
 	const monthlyEquivalent = monthlyEquivalentPrice(
 		fullPrice,
 		BillingPeriod.Quarterly,
@@ -210,13 +196,12 @@ type RenewalTermDetailProps = {
 	monthlyEquivalent: number;
 };
 const renewalTermDetail = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 	amount: number,
 	discount: PromoDiscount,
 ): RenewalTermDetailProps => {
 	const billingPeriod = ratePlanToBillingPeriod(
-		ratePlanKey,
+		productAndRatePlan.ratePlanKey,
 	) as RecurringBillingPeriod;
 	const { durationMonths } = discount;
 	const durationPeriods = getNumberOfDiscountedPeriods(
@@ -226,8 +211,7 @@ const renewalTermDetail = (
 	const periodNoun = getBillingPeriodNoun(billingPeriod);
 	const periodName = durationPeriods > 1 ? `${periodNoun}s` : periodNoun;
 	const expiry = getPromotionExpiryDate(
-		productKey,
-		ratePlanKey,
+		productAndRatePlan,
 		durationPeriods * getNumberOfMonthsInPeriod(billingPeriod),
 	);
 
@@ -239,7 +223,7 @@ const renewalTermDetail = (
 	);
 	const monthlyEquivalent = monthlyEquivalentPrice(amount, billingPeriod);
 	const firstPaymentDate = formatUserDate(
-		getFirstPaymentDate(productKey, ratePlanKey as ActivePaperProductOptions),
+		getFirstPaymentDate(productAndRatePlan),
 	);
 	return {
 		discountedPrice,
@@ -253,12 +237,12 @@ const renewalTermDetail = (
 };
 
 const promotionDigitalMonthly = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 	amount: number,
 	promotion: PromoWithCatalogInformation,
 	contribution?: number,
 ): JSX.Element => {
+	const { productKey } = productAndRatePlan;
 	const { discount } = promotion;
 	if (!discount) {
 		const totalAmount =
@@ -266,7 +250,7 @@ const promotionDigitalMonthly = (
 		return digitalMonthly(totalAmount);
 	}
 	const { discountedPrice, durationPeriods, periodName, expiry } =
-		renewalTermDetail(productKey, ratePlanKey, amount, discount);
+		renewalTermDetail(productAndRatePlan, amount, discount);
 	const validContribution =
 		productKey === 'SupporterPlus' ? contribution ?? 0 : 0;
 	const fullPrice = amount + validContribution;
@@ -288,14 +272,13 @@ const promotionDigitalMonthly = (
 	);
 };
 const promotionPrintMonthly = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 	fullPrice: number,
 	promotion: PromoWithCatalogInformation,
 ): JSX.Element => {
 	const { discount } = promotion;
 	if (!discount) {
-		return printMonthly(productKey, ratePlanKey, fullPrice);
+		return printMonthly(productAndRatePlan, fullPrice);
 	}
 	const {
 		discountedPrice,
@@ -303,7 +286,7 @@ const promotionPrintMonthly = (
 		periodName,
 		expiry,
 		firstPaymentDate,
-	} = renewalTermDetail(productKey, ratePlanKey, fullPrice, discount);
+	} = renewalTermDetail(productAndRatePlan, fullPrice, discount);
 	return (
 		<>
 			Subscription <strong>auto-renews monthly</strong>. Your first payment will
@@ -323,14 +306,13 @@ const promotionPrintMonthly = (
 };
 
 const promotionPrintQuarterly = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 	fullPrice: number,
 	promotion: PromoWithCatalogInformation,
 ): JSX.Element => {
 	const { discount } = promotion;
 	if (!discount) {
-		return printQuarterly(productKey, ratePlanKey, fullPrice);
+		return printQuarterly(productAndRatePlan, fullPrice);
 	}
 	const {
 		discountedPrice,
@@ -340,7 +322,7 @@ const promotionPrintQuarterly = (
 		firstPaymentDate,
 		discountMonthlyEquivalent,
 		monthlyEquivalent,
-	} = renewalTermDetail(productKey, ratePlanKey, fullPrice, discount);
+	} = renewalTermDetail(productAndRatePlan, fullPrice, discount);
 	return (
 		<>
 			Subscription <strong>auto-renews quarterly</strong>. Your first payment
@@ -362,12 +344,12 @@ const promotionPrintQuarterly = (
 	);
 };
 const promotionDigitalAnnual = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 	amount: number,
 	promotion: PromoWithCatalogInformation,
 	contribution?: number,
 ): JSX.Element => {
+	const { productKey, ratePlanKey } = productAndRatePlan;
 	const { discount } = promotion;
 	if (!discount) {
 		const totalAmount =
@@ -375,7 +357,7 @@ const promotionDigitalAnnual = (
 		return digitalAnnual(totalAmount);
 	}
 	const { discountedPrice, periodName, durationPeriods, expiry } =
-		renewalTermDetail(productKey, ratePlanKey, amount, discount);
+		renewalTermDetail(productAndRatePlan, amount, discount);
 	const billingPeriod = ratePlanToBillingPeriod(
 		ratePlanKey,
 	) as RecurringBillingPeriod;
@@ -411,12 +393,12 @@ const promotionDigitalAnnual = (
 	);
 };
 const promotionPrintAnnual = (
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 	amount: number,
 	promotion: PromoWithCatalogInformation,
 	contribution?: number,
 ): JSX.Element => {
+	const { productKey, ratePlanKey } = productAndRatePlan;
 	const { discount } = promotion;
 	if (!discount) {
 		const totalAmount =
@@ -429,7 +411,7 @@ const promotionPrintAnnual = (
 		durationPeriods,
 		expiry,
 		firstPaymentDate,
-	} = renewalTermDetail(productKey, ratePlanKey, amount, discount);
+	} = renewalTermDetail(productAndRatePlan, amount, discount);
 	const billingPeriod = ratePlanToBillingPeriod(
 		ratePlanKey,
 	) as RecurringBillingPeriod;
@@ -465,155 +447,194 @@ const promotionPrintAnnual = (
 		</>
 	);
 };
-type Policy = Partial<
-	Record<ActiveProductKey, Partial<Record<ActiveRatePlanKey, JSX.Element>>>
->;
-
 function getRenewalTerm(
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 	fullPrice: number,
 ): JSX.Element | undefined {
-	const renewalTerms: Policy = {
-		Contribution: {
-			Monthly: contributionMonthly(productKey, ratePlanKey),
-			Annual: contributionAnnual(productKey, ratePlanKey),
-		},
-		GuardianAdLite: {
-			Monthly: digitalMonthly(fullPrice),
-		},
-		SupporterPlus: {
-			Monthly: digitalMonthly(fullPrice),
-			MonthlyTaxExclusive: digitalMonthly(fullPrice),
-			Annual: digitalAnnual(fullPrice),
-			AnnualTaxExclusive: digitalAnnual(fullPrice),
-		},
-		DigitalSubscription: {
-			Monthly: digitalMonthly(fullPrice),
-			MonthlyTaxExclusive: digitalMonthly(fullPrice),
-			Annual: digitalAnnual(fullPrice),
-			AnnualTaxExclusive: digitalAnnual(fullPrice),
-		},
-		GuardianWeeklyDomestic: {
-			MonthlyPlus: printMonthly(productKey, ratePlanKey, fullPrice),
-			QuarterlyPlus: printQuarterly(productKey, ratePlanKey, fullPrice),
-			AnnualPlus: printAnnual(productKey, ratePlanKey, fullPrice),
-		},
-		GuardianWeeklyRestOfWorld: {
-			MonthlyPlus: printMonthly(productKey, ratePlanKey, fullPrice),
-			QuarterlyPlus: printQuarterly(productKey, ratePlanKey, fullPrice),
-			AnnualPlus: printAnnual(productKey, ratePlanKey, fullPrice),
-		},
-		HomeDelivery: {
-			EverydayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
-			SixdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
-			WeekendPlus: printMonthly(productKey, ratePlanKey, fullPrice),
-			SaturdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
-		},
-		NationalDelivery: {
-			EverydayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
-			SixdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
-			WeekendPlus: printMonthly(productKey, ratePlanKey, fullPrice),
-			SaturdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
-		},
-		SubscriptionCard: {
-			EverydayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
-			SixdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
-			WeekendPlus: printMonthly(productKey, ratePlanKey, fullPrice),
-			SaturdayPlus: printMonthly(productKey, ratePlanKey, fullPrice),
-		},
-	};
-	return renewalTerms[productKey]?.[ratePlanKey];
+	const { productKey, ratePlanKey } = productAndRatePlan;
+	switch (productKey) {
+		case 'Contribution':
+			switch (ratePlanKey) {
+				case 'Monthly':
+					return contributionMonthly(productAndRatePlan);
+				case 'Annual':
+					return contributionAnnual(productAndRatePlan);
+			}
+		case 'GuardianAdLite':
+			switch (ratePlanKey) {
+				// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- only one active plan today, but keep the switch so new plans must be handled
+				case 'Monthly':
+					return digitalMonthly(fullPrice);
+			}
+		case 'SupporterPlus':
+			switch (ratePlanKey) {
+				case 'Monthly':
+				case 'MonthlyTaxExclusive':
+					return digitalMonthly(fullPrice);
+				case 'Annual':
+				case 'AnnualTaxExclusive':
+					return digitalAnnual(fullPrice);
+				case 'OneYearStudent':
+					return undefined;
+			}
+		case 'DigitalSubscription':
+			switch (ratePlanKey) {
+				case 'Monthly':
+				case 'MonthlyTaxExclusive':
+					return digitalMonthly(fullPrice);
+				case 'Annual':
+				case 'AnnualTaxExclusive':
+					return digitalAnnual(fullPrice);
+			}
+		case 'GuardianWeeklyDomestic':
+		case 'GuardianWeeklyRestOfWorld':
+			switch (ratePlanKey) {
+				case 'MonthlyPlus':
+					return printMonthly(productAndRatePlan, fullPrice);
+				case 'QuarterlyPlus':
+					return printQuarterly(productAndRatePlan, fullPrice);
+				case 'AnnualPlus':
+					return printAnnual(productAndRatePlan, fullPrice);
+				case 'ThreeMonthGift':
+				case 'OneYearGift':
+					return undefined;
+			}
+		case 'HomeDelivery':
+			switch (ratePlanKey) {
+				case 'EverydayPlus':
+				case 'SixdayPlus':
+				case 'WeekendPlus':
+				case 'SaturdayPlus':
+					return printMonthly(productAndRatePlan, fullPrice);
+				case 'Sunday':
+					return undefined;
+			}
+		case 'NationalDelivery':
+			switch (ratePlanKey) {
+				case 'EverydayPlus':
+				case 'SixdayPlus':
+				case 'WeekendPlus':
+					return printMonthly(productAndRatePlan, fullPrice);
+			}
+		case 'SubscriptionCard':
+			switch (ratePlanKey) {
+				case 'EverydayPlus':
+				case 'SixdayPlus':
+				case 'WeekendPlus':
+				case 'SaturdayPlus':
+					return printMonthly(productAndRatePlan, fullPrice);
+				case 'Sunday':
+					return undefined;
+			}
+		case 'OneTimeContribution':
+		case 'Patron':
+			return undefined;
+	}
 }
 
 function getPromotionalRenewalTerm(
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 	amount: number,
 	promotion: PromoWithCatalogInformation,
 	contribution?: number,
 ): JSX.Element | undefined {
-	const promotionDigitalAnnualTerms = promotionDigitalAnnual(
-		productKey,
-		ratePlanKey,
-		amount,
-		promotion,
-		contribution,
-	);
-	const promotionPrintAnnualTerms = promotionPrintAnnual(
-		productKey,
-		ratePlanKey,
-		amount,
-		promotion,
-		contribution,
-	);
-	const promotionDigitalMonthlyTerms = promotionDigitalMonthly(
-		productKey,
-		ratePlanKey,
-		amount,
-		promotion,
-		contribution,
-	);
-	const promotionPrintMonthlyTerms = promotionPrintMonthly(
-		productKey,
-		ratePlanKey,
-		amount,
-		promotion,
-	);
-	const promotionPrintQuarterlyTerms = promotionPrintQuarterly(
-		productKey,
-		ratePlanKey,
-		amount,
-		promotion,
-	);
-	const promotionRenewalTerms: Policy = {
-		SupporterPlus: {
-			Monthly: promotionDigitalMonthlyTerms,
-			MonthlyTaxExclusive: promotionDigitalMonthlyTerms,
-			Annual: promotionDigitalAnnualTerms,
-			AnnualTaxExclusive: promotionDigitalAnnualTerms,
-		},
-		DigitalSubscription: {
-			Monthly: promotionDigitalMonthlyTerms,
-			MonthlyTaxExclusive: promotionDigitalMonthlyTerms,
-			Annual: promotionDigitalAnnualTerms,
-			AnnualTaxExclusive: promotionDigitalAnnualTerms,
-		},
-		GuardianWeeklyDomestic: {
-			MonthlyPlus: promotionPrintMonthlyTerms,
-			QuarterlyPlus: promotionPrintQuarterlyTerms,
-			AnnualPlus: promotionPrintAnnualTerms,
-		},
-		GuardianWeeklyRestOfWorld: {
-			MonthlyPlus: promotionPrintMonthlyTerms,
-			QuarterlyPlus: promotionPrintQuarterlyTerms,
-			AnnualPlus: promotionPrintAnnualTerms,
-		},
-		HomeDelivery: {
-			EverydayPlus: promotionPrintMonthlyTerms,
-			SixdayPlus: promotionPrintMonthlyTerms,
-			WeekendPlus: promotionPrintMonthlyTerms,
-			SaturdayPlus: promotionPrintMonthlyTerms,
-		},
-		NationalDelivery: {
-			EverydayPlus: promotionPrintMonthlyTerms,
-			SixdayPlus: promotionPrintMonthlyTerms,
-			WeekendPlus: promotionPrintMonthlyTerms,
-			SaturdayPlus: promotionPrintMonthlyTerms,
-		},
-		SubscriptionCard: {
-			EverydayPlus: promotionPrintMonthlyTerms,
-			SixdayPlus: promotionPrintMonthlyTerms,
-			WeekendPlus: promotionPrintMonthlyTerms,
-			SaturdayPlus: promotionPrintMonthlyTerms,
-		},
-	};
-	return promotionRenewalTerms[productKey]?.[ratePlanKey];
+	const { productKey, ratePlanKey } = productAndRatePlan;
+	switch (productKey) {
+		case 'SupporterPlus':
+			switch (ratePlanKey) {
+				case 'Monthly':
+				case 'MonthlyTaxExclusive':
+					return promotionDigitalMonthly(
+						productAndRatePlan,
+						amount,
+						promotion,
+						contribution,
+					);
+				case 'Annual':
+				case 'AnnualTaxExclusive':
+					return promotionDigitalAnnual(
+						productAndRatePlan,
+						amount,
+						promotion,
+						contribution,
+					);
+				case 'OneYearStudent':
+					return undefined;
+			}
+		case 'DigitalSubscription':
+			switch (ratePlanKey) {
+				case 'Monthly':
+				case 'MonthlyTaxExclusive':
+					return promotionDigitalMonthly(
+						productAndRatePlan,
+						amount,
+						promotion,
+						contribution,
+					);
+				case 'Annual':
+				case 'AnnualTaxExclusive':
+					return promotionDigitalAnnual(
+						productAndRatePlan,
+						amount,
+						promotion,
+						contribution,
+					);
+			}
+		case 'GuardianWeeklyDomestic':
+		case 'GuardianWeeklyRestOfWorld':
+			switch (ratePlanKey) {
+				case 'MonthlyPlus':
+					return promotionPrintMonthly(productAndRatePlan, amount, promotion);
+				case 'QuarterlyPlus':
+					return promotionPrintQuarterly(productAndRatePlan, amount, promotion);
+				case 'AnnualPlus':
+					return promotionPrintAnnual(
+						productAndRatePlan,
+						amount,
+						promotion,
+						contribution,
+					);
+				case 'ThreeMonthGift':
+				case 'OneYearGift':
+					return undefined;
+			}
+		case 'HomeDelivery':
+			switch (ratePlanKey) {
+				case 'EverydayPlus':
+				case 'SixdayPlus':
+				case 'WeekendPlus':
+				case 'SaturdayPlus':
+					return promotionPrintMonthly(productAndRatePlan, amount, promotion);
+				case 'Sunday':
+					return undefined;
+			}
+		case 'NationalDelivery':
+			switch (ratePlanKey) {
+				case 'EverydayPlus':
+				case 'SixdayPlus':
+				case 'WeekendPlus':
+					return promotionPrintMonthly(productAndRatePlan, amount, promotion);
+			}
+		case 'SubscriptionCard':
+			switch (ratePlanKey) {
+				case 'EverydayPlus':
+				case 'SixdayPlus':
+				case 'WeekendPlus':
+				case 'SaturdayPlus':
+					return promotionPrintMonthly(productAndRatePlan, amount, promotion);
+				case 'Sunday':
+					return undefined;
+			}
+		case 'GuardianAdLite':
+		case 'Contribution':
+		case 'OneTimeContribution':
+		case 'Patron':
+			return undefined;
+	}
 }
 
 export function getRenewalTermPolicy(
-	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 	amount: number,
 	promotion?: PromoWithCatalogInformation,
 	contribution?: number,
@@ -621,15 +642,15 @@ export function getRenewalTermPolicy(
 	const isValidPromotion = promotion?.discount?.amount !== undefined;
 	return isValidPromotion
 		? getPromotionalRenewalTerm(
-				productKey,
-				ratePlanKey,
+				productAndRatePlan,
 				amount,
 				promotion,
 				contribution,
 		  )
 		: getRenewalTerm(
-				productKey,
-				ratePlanKey,
-				productKey === 'SupporterPlus' ? amount + (contribution ?? 0) : amount,
+				productAndRatePlan,
+				productAndRatePlan.productKey === 'SupporterPlus'
+					? amount + (contribution ?? 0)
+					: amount,
 		  );
 }
