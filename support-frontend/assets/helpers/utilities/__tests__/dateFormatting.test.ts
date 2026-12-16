@@ -1,4 +1,4 @@
-import { getDateString, getLongMonth } from '../dateFormatting';
+import { formatLongMonth, formatOrdinalDate } from '../dateFormatting';
 import { getDateStringPrev, getLongMonthPrev } from '../dateFormattingPrev';
 
 describe('getDateString', () => {
@@ -16,8 +16,8 @@ describe('getDateString', () => {
 		['2026-11-23', 'November'],
 		['2026-12-24', 'December'],
 	])('for date %s returns %s)', (testDate, formattedTestDate) => {
-		expect(getLongMonth(new Date(testDate))).toBe(formattedTestDate);
-		expect(getLongMonth(new Date(testDate))).toBe(
+		expect(formatLongMonth(new Date(testDate))).toBe(formattedTestDate);
+		expect(formatLongMonth(new Date(testDate))).toBe(
 			getLongMonthPrev(new Date(testDate)),
 		);
 	});
@@ -38,8 +38,8 @@ describe('getDateString', () => {
 		['2026-01-30', '30th January 2026'],
 		['2026-01-31', '31st January 2026'],
 	])('for date %s returns %s)', (testDate, formattedTestDate) => {
-		expect(getDateString(new Date(testDate))).toBe(formattedTestDate);
-		expect(getDateString(new Date(testDate))).toBe(
+		expect(formatOrdinalDate(new Date(testDate))).toBe(formattedTestDate);
+		expect(formatOrdinalDate(new Date(testDate))).toBe(
 			getDateStringPrev(new Date(testDate)),
 		);
 	});

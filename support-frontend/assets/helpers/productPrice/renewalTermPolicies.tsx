@@ -12,8 +12,8 @@ import type {
 import type { ActivePaperProductOptions } from 'helpers/productCatalogToProductOption';
 import { formatUserDate } from 'helpers/utilities/dateFormatting';
 import {
-	getDateWithOrdinal,
-	getLongMonth,
+	formatLongMonth,
+	formatOrdinalDay,
 } from 'helpers/utilities/dateFormatting';
 import { textLink } from 'helpers/utilities/textLink';
 import { getProductFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
@@ -68,10 +68,9 @@ const contributionMonthly = (
 		<>
 			This payment auto-renews monthly until you cancel. You can cancel your
 			auto-renewal at any time. We will attempt to take payment on the{' '}
-			{getDateWithOrdinal(firstPaymentDate)} day of every month. Payments may
-			take up to 6 days to be recorded in your bank account. To cancel or change
-			how much you give, go to{' '}
-			{textLink('Manage My Account', manageAccountLink)}.
+			{formatOrdinalDay(firstPaymentDate)} day of every month. Payments may take
+			up to 6 days to be recorded in your bank account. To cancel or change how
+			much you give, go to {textLink('Manage My Account', manageAccountLink)}.
 		</>
 	);
 };
@@ -120,8 +119,8 @@ const contributionAnnual = (
 		<>
 			This payment auto-renews every year until you cancel. You can cancel your
 			auto-renewal at any time. We will attempt to take payment on the{' '}
-			{getDateWithOrdinal(firstPaymentDate)} day of{' '}
-			{getLongMonth(firstPaymentDate)} every year. Payments may take up to 6
+			{formatOrdinalDay(firstPaymentDate)} day of{' '}
+			{formatLongMonth(firstPaymentDate)} every year. Payments may take up to 6
 			days to be recorded in your bank account. To cancel or change how much you
 			give, go to {textLink('Manage My Account', manageAccountLink)}.
 		</>

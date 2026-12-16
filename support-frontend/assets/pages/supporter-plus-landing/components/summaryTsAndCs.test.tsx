@@ -10,8 +10,8 @@ import { SummaryTsAndCs } from './summaryTsAndCs';
 
 // Mocking price retrieval from productCatalog (not available in window at runtime)
 jest.mock('helpers/utilities/dateFormatting', () => ({
-	getDateWithOrdinal: () => 'first',
-	getLongMonth: () => 'March',
+	formatOrdinalDay: () => 'first',
+	formatLongMonth: () => 'March',
 }));
 
 const ratePlanDescription: Partial<

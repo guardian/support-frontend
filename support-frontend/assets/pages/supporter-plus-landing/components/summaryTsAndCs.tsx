@@ -27,8 +27,8 @@ import {
 	ratePlanToBillingPeriod,
 } from 'helpers/productPrice/billingPeriods';
 import {
-	getDateWithOrdinal,
-	getLongMonth,
+	formatLongMonth,
+	formatOrdinalDay,
 } from 'helpers/utilities/dateFormatting';
 import {
 	isPaperPlusSub,
@@ -90,10 +90,10 @@ export function SummaryTsAndCs({
 	const billingPeriod = ratePlanToBillingPeriod(ratePlanKey);
 	const periodNoun = getBillingPeriodNoun(billingPeriod);
 	const today = new Date();
-	const renewalDateStart = `on the ${getDateWithOrdinal(today)} day of `;
+	const renewalDateStart = `on the ${formatOrdinalDay(today)} day of `;
 	const renewalDateEnd = `every ${periodNoun}`;
 	const renewalFrequency = `${renewalDateStart}${
-		billingPeriod === BillingPeriod.Annual ? getLongMonth(today) + ' ' : ''
+		billingPeriod === BillingPeriod.Annual ? formatLongMonth(today) + ' ' : ''
 	}${renewalDateEnd}`;
 	// Display for AUS Students who are on a subscription basis
 	const isStudentOneYearRatePlan = ratePlanKey === 'OneYearStudent';
