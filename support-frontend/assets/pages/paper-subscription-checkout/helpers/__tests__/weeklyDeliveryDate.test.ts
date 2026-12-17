@@ -1,6 +1,5 @@
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
-import { formatMachineDate } from 'helpers/utilities/dateFormatting';
 import {
 	getFirstWeeklyDeliveryDate,
 	getWeeklyDates,
@@ -31,17 +30,17 @@ const weeklyDayTests = [
 	{
 		desc: 'if you order before wednesday midnight, it delivers the Weekly on Friday week',
 		day: tuesday,
-		weeklyDate: '2019-03-08',
+		weeklyDate: dayjs('2019-03-08').valueOf(),
 	},
 	{
 		desc: 'if you order after wednesday, it delivers the Weekly on Friday fortnight',
 		day: thursday,
-		weeklyDate: '2019-03-22',
+		weeklyDate: dayjs('2019-03-22').valueOf(),
 	},
 	{
 		desc: 'if you order on a Sunday, it delivers the Weekly on Friday week',
 		day: sunday,
-		weeklyDate: '2019-03-22',
+		weeklyDate: dayjs('2019-03-22').valueOf(),
 	},
 	{
 		desc: 'should not offer the 27th of December as a possible delivery date',
@@ -53,7 +52,7 @@ describe.each(weeklyDayTests)('getWeeklyDays', ({ desc, day, weeklyDate }) => {
 	it(desc, () => {
 		const days = getWeeklyDates(day);
 		if (weeklyDate) {
-			expect(formatMachineDate(days[0]!)).toEqual(weeklyDate);
+			expect(days[0]!.setHours(0, 0, 0, 0)).toEqual(weeklyDate);
 		} else {
 			expect(
 				days.find((d) => d.getDate() === 27 && d.getMonth() === 1),
