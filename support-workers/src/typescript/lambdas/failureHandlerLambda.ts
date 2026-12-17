@@ -31,8 +31,6 @@ function getDataExtensionName(
 		case 'NationalDelivery':
 		case 'SubscriptionCard':
 			return DataExtensionNames.failedCheckoutEmails.paper;
-		case 'TierThree':
-			return DataExtensionNames.failedCheckoutEmails.tierThree;
 		case 'GuardianAdLite':
 			return DataExtensionNames.failedCheckoutEmails.guardianAdLite;
 		case 'Patron':
@@ -46,7 +44,8 @@ function getDataExtensionName(
 		case 'OneTimeContribution':
 		case 'PartnerMembership':
 		case 'SupporterMembership':
-			// The failure state can hold a product that checkout no longer accepts
+		case 'TierThree':
+			// Checkout rejects these before starting the step function; listed only to keep the switch exhaustive
 			console.log(`No failed checkout email for product type: ${product}`);
 			return;
 	}

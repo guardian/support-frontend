@@ -11,7 +11,6 @@ sealed abstract class ProductKey(
 object ProductKey {
   case object GuardianAdLite extends ProductKey("GuardianAdLite", "GuardianAdLite")
   case object SupporterPlus extends ProductKey("SupporterPlus", "SupporterPlus")
-  case object TierThree extends ProductKey("TierThree", "TierThree")
   case object DigitalSubscription extends ProductKey("DigitalSubscription", "DigitalPack")
   case object Contribution extends ProductKey("Contribution", "Contribution")
   case object Patron extends ProductKey("Patron", "Patron")
@@ -24,7 +23,6 @@ object ProductKey {
   val all: List[ProductKey] = List(
     GuardianAdLite,
     SupporterPlus,
-    TierThree,
     DigitalSubscription,
     Contribution,
     Patron,

@@ -44,8 +44,8 @@ case class SubscriptionProductCookiesCreator(domain: GuardianDomain) {
     // https://github.com/guardian/dotcom-rendering/blob/3c4700cae532993ace6f40c3b59c337f3efe2247/dotcom-rendering/src/client/userFeatures/user-features.ts
 
     val productCookies: List[Cookie] = product match {
-      case SupporterPlus | TierThree | DigitalSubscription | HomeDeliveryNewspaper | NationalDeliveryNewspaper |
-          SubscriptionCard | GuardianWeeklyDomestic | GuardianWeeklyRestOfWorld | Patron =>
+      case SupporterPlus | DigitalSubscription | HomeDeliveryNewspaper | NationalDeliveryNewspaper | SubscriptionCard |
+          GuardianWeeklyDomestic | GuardianWeeklyRestOfWorld | Patron =>
         List(adFreeCookie(now), allowRejectAllCookie(now), hideSupportMessagingCookie(now))
 
       case Contribution => List(hideSupportMessagingCookie(now))

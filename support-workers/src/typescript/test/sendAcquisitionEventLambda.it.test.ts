@@ -9,7 +9,6 @@ import digitalSubscriptionJson from './fixtures/sendThankYouEmail/digitalSubscri
 import guardianAdLiteJson from './fixtures/sendThankYouEmail/guardianAdLiteState.json';
 import guardianWeeklyJson from './fixtures/sendThankYouEmail/guardianWeeklyState.json';
 import supporterPlusJson from './fixtures/sendThankYouEmail/supporterPlusState.json';
-import tierThreeJson from './fixtures/sendThankYouEmail/tierThreeState.json';
 
 describe('sendAcquisitionEventLambda integration', () => {
 	test('we can send an contribution acquisition event successfully', async () => {
@@ -48,14 +47,6 @@ describe('sendAcquisitionEventLambda integration', () => {
 		const result = await handler(
 			wrapperSchemaForState(sendAcquisitionEventStateSchema).parse(
 				supporterPlusJson,
-			),
-		);
-		expect(result.success).toBe(true);
-	});
-	test('we can send a tier three acquisition event successfully', async () => {
-		const result = await handler(
-			wrapperSchemaForState(sendAcquisitionEventStateSchema).parse(
-				tierThreeJson,
 			),
 		);
 		expect(result.success).toBe(true);

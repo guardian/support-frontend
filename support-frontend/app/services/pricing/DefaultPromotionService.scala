@@ -9,7 +9,7 @@ import com.gu.aws.AwsCloudWatchMetricPut.{client => cloudwatchClient}
 import com.gu.aws.AwsCloudWatchMetricSetup.defaultPromotionsLoadingFailure
 import com.gu.aws.AwsS3Client.S3Location
 import com.gu.support.catalog.ProductFamily
-import com.gu.support.catalog.ProductFamily.{DigitalSubscription, GuardianWeekly, Newspaper, SupporterPlus, TierThree}
+import com.gu.support.catalog.ProductFamily.{DigitalSubscription, GuardianWeekly, Newspaper, SupporterPlus}
 import com.gu.support.config.Stages.CODE
 import com.typesafe.scalalogging.LazyLogging
 import io.circe.generic.semiauto.deriveDecoder
@@ -31,7 +31,6 @@ object DefaultPromotionService {
       paper: List[String],
       digital: List[String],
       supporterPlus: List[String],
-      tierThree: List[String],
   )
 
   implicit val decoder: Decoder[DefaultPromotions] = deriveDecoder
@@ -55,7 +54,7 @@ class DefaultPromotionServiceS3(
     S3Location("support-admin-console", s"$awsStage/default-promos.json")
 
   private val defaultPromoCodes = new AtomicReference[DefaultPromotions](
-    DefaultPromotions(guardianWeekly = Nil, paper = Nil, digital = Nil, supporterPlus = Nil, tierThree = Nil),
+    DefaultPromotions(guardianWeekly = Nil, paper = Nil, digital = Nil, supporterPlus = Nil),
   )
 
   def fetch(): Try[DefaultPromotions] =
@@ -82,13 +81,12 @@ class DefaultPromotionServiceS3(
       case Newspaper => defaultPromoCodes.get().paper
       case DigitalSubscription => defaultPromoCodes.get().digital
       case SupporterPlus => defaultPromoCodes.get().supporterPlus
-      case TierThree => defaultPromoCodes.get().tierThree
       case _ => Nil
     }
 
   def allPromoCodes: List[String] = {
     val current = defaultPromoCodes.get()
-    (current.guardianWeekly ++ current.paper ++ current.digital ++ current.supporterPlus ++ current.tierThree).distinct
+    (current.guardianWeekly ++ current.paper ++ current.digital ++ current.supporterPlus).distinct
   }
 
   startPollingS3()

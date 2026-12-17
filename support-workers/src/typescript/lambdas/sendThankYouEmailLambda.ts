@@ -7,7 +7,6 @@ import { buildGuardianWeeklyPlusEmailFields } from '@modules/email/dataFields/da
 import type { PaperProductPurchase } from '@modules/email/dataFields/dayZero/paperEmailFields';
 import { buildPaperEmailFields } from '@modules/email/dataFields/dayZero/paperEmailFields';
 import { buildSupporterPlusEmailFields } from '@modules/email/dataFields/dayZero/supporterPlusEmailFields';
-import { buildTierThreeEmailFields } from '@modules/email/dataFields/dayZero/tierThreeEmailFields';
 import type { EmailPaymentMethod } from '@modules/email/dataFields/dayZero/types';
 import type { EmailMessageWithIdentityUserId } from '@modules/email/email';
 import { sendEmail } from '@modules/email/email';
@@ -157,14 +156,6 @@ async function sendPaperEmail(
 	);
 }
 
-async function sendTierThreeEmail(
-	sendThankYouEmailState: SendThankYouEmailState,
-) {
-	await sendEmailWithStage(
-		buildTierThreeEmailFields(await getFieldsFromState(sendThankYouEmailState)),
-	);
-}
-
 async function sendGuardianWeeklyEmail(
 	sendThankYouEmailState: SendThankYouEmailState,
 	productInformation: GuardianWeeklyProductPurchase,
@@ -225,9 +216,6 @@ export const handler = async (
 		case 'SubscriptionCard':
 		case 'HomeDelivery':
 			await sendPaperEmail(sendThankYouEmailState, productInformation);
-			break;
-		case 'TierThree':
-			await sendTierThreeEmail(sendThankYouEmailState);
 			break;
 		case 'GuardianWeeklyDomestic':
 		case 'GuardianWeeklyRestOfWorld':

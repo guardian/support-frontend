@@ -21,7 +21,6 @@ import type {
 type AcquisitionProduct =
 	| 'RECURRING_CONTRIBUTION'
 	| 'SUPPORTER_PLUS'
-	| 'TIER_THREE'
 	| 'DIGITAL_SUBSCRIPTION'
 	| 'PRINT_SUBSCRIPTION'
 	| 'GUARDIAN_AD_LITE'
@@ -218,8 +217,6 @@ function productTypeAndAmount(productPurchase: ActiveProductPurchase): {
 	switch (family) {
 		case 'SupporterPlus':
 			return { product: 'SUPPORTER_PLUS' };
-		case 'TierThree':
-			return { product: 'TIER_THREE' };
 		case 'DigitalSubscription':
 			return { product: 'DIGITAL_SUBSCRIPTION' };
 		case 'Newspaper':
