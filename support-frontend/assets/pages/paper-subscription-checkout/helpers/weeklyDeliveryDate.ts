@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import { formatMachineDate } from 'helpers/utilities/dateFormatting';
 import {
 	getDeliveryDays,
@@ -10,8 +11,8 @@ const extraDelayWeeks = 2;
 const extraDelayCutoffWeekday = 3;
 
 export const getWeeklyDates = (testDate?: number): Date[] => {
-	const now = new Date(testDate ?? new Date().getTime());
-	const currentWeekday = now.getDay();
+	const now = dayjs(testDate);
+	const currentWeekday = now.day();
 
 	const isChrismassy = (d: Date) => d.getDate() === 27 && d.getMonth() === 11;
 
@@ -20,7 +21,7 @@ export const getWeeklyDates = (testDate?: number): Date[] => {
 			? extraDelayWeeks
 			: normalDelayWeeks;
 	const allDeliveryDays = getDeliveryDays(
-		now.getTime(),
+		now.valueOf(),
 		5,
 		numberOfWeeksWeDeliverTo + weeksToAdd,
 	);
