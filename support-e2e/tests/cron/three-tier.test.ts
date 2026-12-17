@@ -12,7 +12,7 @@ const tests = [
 		internationalisationId: 'AU',
 	},
 	{
-		productLabel: ProductTierLabel.TierThree,
+		productLabel: ProductTierLabel.DigitalPlus,
 		product: 'DigitalSubscription',
 		billingFrequency: 'Monthly',
 		paymentType: 'PayPal',

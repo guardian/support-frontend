@@ -18,7 +18,6 @@ import com.gu.support.workers.ProductKey.{
   Patron,
   SubscriptionCard,
   SupporterPlus,
-  TierThree,
 }
 import services.stepfunctions.CreateSupportWorkersRequest
 import utils.CheckoutValidationRules._
@@ -99,10 +98,6 @@ object CheckoutValidationRules {
         PaperValidation.passes(createSupportWorkersRequest, paper)
       case Some(GuardianWeeklyDomestic | GuardianWeeklyRestOfWorld) =>
         GuardianWeeklyValidation.passes(createSupportWorkersRequest)
-      case Some(TierThree) =>
-        GuardianWeeklyValidation.passes(
-          createSupportWorkersRequest,
-        ) // Tier three has the same fields as Guardian Weekly
       case Some(Contribution) => PaidProductValidation.passes(createSupportWorkersRequest)
       case Some(GuardianAdLite) => PaidProductValidation.passes(createSupportWorkersRequest)
       case Some(Patron) => PaidProductValidation.passes(createSupportWorkersRequest)

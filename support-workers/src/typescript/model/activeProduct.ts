@@ -15,7 +15,6 @@ export const unsupportedProductMessage = 'Product is not currently purchasable';
 const activeProductFamilies = [
 	'GuardianAdLite',
 	'SupporterPlus',
-	'TierThree',
 	'DigitalSubscription',
 	'Newspaper',
 	'Patron',

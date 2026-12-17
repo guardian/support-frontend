@@ -7,7 +7,6 @@ test.each([
 	['DigitalSubscription', 'DigitalPack'],
 	['Contribution', 'Contribution'],
 	['SupporterPlus', 'SupporterPlus'],
-	['TierThree', 'TierThree'],
 	['GuardianWeeklyDomestic', 'GuardianWeekly'],
 	['GuardianWeeklyRestOfWorld', 'GuardianWeekly'],
 	['GuardianAdLite', 'GuardianAdLite'],

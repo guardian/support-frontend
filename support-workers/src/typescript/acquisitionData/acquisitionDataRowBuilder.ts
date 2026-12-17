@@ -218,8 +218,6 @@ function productTypeAndAmount(productPurchase: ActiveProductPurchase): {
 	switch (family) {
 		case 'SupporterPlus':
 			return { product: 'SUPPORTER_PLUS' };
-		case 'TierThree':
-			return { product: 'TIER_THREE' };
 		case 'DigitalSubscription':
 			return { product: 'DIGITAL_SUBSCRIPTION' };
 		case 'Newspaper':
