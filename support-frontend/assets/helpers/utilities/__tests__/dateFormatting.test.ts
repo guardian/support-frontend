@@ -60,6 +60,8 @@ describe('formatOrdinalDate', () => {
 		['2026-01-30', '30th January 2026'],
 		['2026-01-31', '31st January 2026'],
 	])('for date %s returns %s)', (testDate, formattedTestDate) => {
-		expect(formatOrdinalDate(new Date(testDate))).toBe(formattedTestDate);
+		expect(formatOrdinalDate(new Date(`${testDate}T00:00:00`))).toBe(
+			formattedTestDate,
+		);
 	});
 });
