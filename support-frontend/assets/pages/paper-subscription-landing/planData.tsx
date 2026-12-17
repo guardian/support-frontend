@@ -1,4 +1,3 @@
-import type { PrintFulfilmentOptions } from '@modules/product/fulfilmentOptions';
 import { type PrintProductOptions } from '@modules/product/productOptions';
 import type { BenefitsCheckListData } from 'components/checkoutBenefits/benefitsCheckList';
 import type {
@@ -31,11 +30,19 @@ const benefitsSubscriptionLabel = (
 		Collect in store with a <strong>subscription card</strong>
 	</>
 );
-const benefitsLabel = {
+type PlanDataProductKey = Extract<
+	ActiveProductKey,
+	| 'HomeDelivery'
+	| 'SubscriptionCard'
+	| 'GuardianWeeklyDomestic'
+	| 'GuardianWeeklyRestOfWorld'
+>;
+
+const benefitsLabel: Record<PlanDataProductKey, JSX.Element | undefined> = {
 	HomeDelivery: benefitsHomeDeliveryLabel,
-	Collection: benefitsSubscriptionLabel,
-	Domestic: undefined,
-	RestOfWorld: undefined,
+	SubscriptionCard: benefitsSubscriptionLabel,
+	GuardianWeeklyDomestic: undefined,
+	GuardianWeeklyRestOfWorld: undefined,
 };
 
 const digitalRewardsLabel = (
@@ -131,27 +138,27 @@ const getWeeklyBenefit = (simplify?: boolean) => {
 };
 
 const getPrintBenefitsMap = (
-	fulfilmentOption: PrintFulfilmentOptions,
+	productKey: PlanDataProductKey,
 	simplify?: boolean,
 ): Partial<Record<PrintProductOptions, Benefits>> => ({
 	EverydayPlus: {
-		label: benefitsLabel[fulfilmentOption],
+		label: benefitsLabel[productKey],
 		items: [benefitGuardianSixDay, benefitObserverSunday],
 	},
 	SixdayPlus: {
-		label: benefitsLabel[fulfilmentOption],
+		label: benefitsLabel[productKey],
 		items: [benefitGuardianSixDay],
 	},
 	WeekendPlus: {
-		label: benefitsLabel[fulfilmentOption],
+		label: benefitsLabel[productKey],
 		items: [benefitGuardianSaturday, benefitObserverSunday],
 	},
 	SaturdayPlus: {
-		label: benefitsLabel[fulfilmentOption],
+		label: benefitsLabel[productKey],
 		items: [benefitGuardianSaturday],
 	},
 	Sunday: {
-		label: benefitsLabel[fulfilmentOption],
+		label: benefitsLabel[productKey],
 		items: [benefitObserverSunday],
 	},
 	NoProductOptions: {
@@ -187,10 +194,10 @@ const getPrintDigitalBenefitsMap = (
 });
 
 const printPlanDescriptions: Record<
-	PrintFulfilmentOptions,
+	PlanDataProductKey,
 	Partial<Record<PrintProductOptions, JSX.Element>>
 > = {
-	Collection: {
+	SubscriptionCard: {
 		EverydayPlus: (
 			<>
 				Collect the Guardian and all its supplements{' '}
@@ -255,25 +262,24 @@ const printPlanDescriptions: Record<
 			</>
 		),
 	},
-	Domestic: {
+	GuardianWeeklyDomestic: {
 		NoProductOptions: <></>,
 	},
-	RestOfWorld: {
+	GuardianWeeklyRestOfWorld: {
 		NoProductOptions: <></>,
 	},
 };
 
 export default function getPlanData(
 	printProductOptions: PrintProductOptions,
-	fulfillmentOption: PrintFulfilmentOptions,
+	productKey: PlanDataProductKey,
 	simplify?: boolean,
 ): PlanData | undefined {
-	const description =
-		printPlanDescriptions[fulfillmentOption][printProductOptions];
+	const description = printPlanDescriptions[productKey][printProductOptions];
 	if (!description) {
 		return undefined;
 	}
-	const benefits = getPrintBenefitsMap(fulfillmentOption, simplify)[
+	const benefits = getPrintBenefitsMap(productKey, simplify)[
 		printProductOptions
 	];
 	if (!benefits) {
@@ -305,25 +311,10 @@ const getPrintProductOptions = (
 			return undefined;
 	}
 };
-const getPrintFulfilmentOptions = (
+const isPlanDataProductKey = (
 	productKey: ActiveProductKey,
-	ratePlanKey: ActiveRatePlanKey,
-): PrintFulfilmentOptions | undefined => {
-	const isWeeklyGift = isGuardianWeeklyGiftProduct(productKey, ratePlanKey);
-	switch (productKey) {
-		case 'HomeDelivery':
-		case 'NationalDelivery':
-			return 'HomeDelivery';
-		case 'SubscriptionCard':
-			return 'Collection';
-		case 'GuardianWeeklyDomestic':
-			return isWeeklyGift ? undefined : 'Domestic';
-		case 'GuardianWeeklyRestOfWorld':
-			return isWeeklyGift ? undefined : 'RestOfWorld';
-		default:
-			return undefined;
-	}
-};
+): productKey is PlanDataProductKey => productKey in printPlanDescriptions;
+
 export function getPrintPlusDigitalBenefits(
 	productKey: ActiveProductKey,
 	ratePlanKey: ActiveRatePlanKey,
@@ -334,18 +325,13 @@ export function getPrintPlusDigitalBenefits(
 	);
 
 	const printProductOptions = getPrintProductOptions(productKey, ratePlanKey);
-	if (!printProductOptions) {
-		return undefined;
-	}
-
-	const fulfillmentOption = getPrintFulfilmentOptions(productKey, ratePlanKey);
-	if (!fulfillmentOption) {
+	if (!printProductOptions || !isPlanDataProductKey(productKey)) {
 		return undefined;
 	}
 
 	const ratePlanData = getPlanData(
 		printProductOptions,
-		fulfillmentOption,
+		productKey,
 		isWeeklyDigital,
 	);
 	if (!ratePlanData) {

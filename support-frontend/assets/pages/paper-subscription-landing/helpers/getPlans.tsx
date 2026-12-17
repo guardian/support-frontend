@@ -1,6 +1,5 @@
 import { getCurrencyByCode } from '@modules/internationalisation/currency';
 import { BillingPeriod } from '@modules/product/billingPeriod';
-import type { PaperFulfilmentOptions } from '@modules/product/fulfilmentOptions';
 import type { PaperProductOptions } from '@modules/product/productOptions';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import type { ReactNode } from 'react';
@@ -21,14 +20,11 @@ import {
 import { paperCheckoutUrl } from 'helpers/urls/routes';
 import { logException } from 'helpers/utilities/logger';
 import getPlanData from '../planData';
+import {
+	getPaperLandingTabHash,
+	type PaperLandingProductKey,
+} from './paperLandingProductKey';
 import { getProductLabel, getTitle } from './products';
-
-// The landing page only has Collection and HomeDelivery tabs. NationalDelivery
-// is chosen at checkout based on postcode, so it is not shown here.
-const getLandingPageProductKey = (
-	fulfilmentOption: PaperFulfilmentOptions,
-): 'SubscriptionCard' | 'HomeDelivery' =>
-	fulfilmentOption === 'Collection' ? 'SubscriptionCard' : 'HomeDelivery';
 
 const showPrice = (price: number): string =>
 	`${extendedGlyph('GBP')}${fixDecimals(price)}`;
@@ -97,15 +93,15 @@ const getSavingsText = (
 };
 
 const getUnavailableOutsideLondon = (
-	fulfilmentOption: PaperFulfilmentOptions,
+	productKey: PaperLandingProductKey,
 	productOption: PaperProductOptions,
 ) =>
-	fulfilmentOption === 'HomeDelivery' &&
+	productKey === 'HomeDelivery' &&
 	(productOption === 'Sunday' || productOption === 'SaturdayPlus');
 
 // ---- Plans ----- //
 const copy: Record<
-	PaperFulfilmentOptions,
+	PaperLandingProductKey,
 	Record<PaperProductOptions, JSX.Element>
 > = {
 	HomeDelivery: {
@@ -142,7 +138,7 @@ const copy: Record<
 			</>
 		),
 	},
-	Collection: {
+	SubscriptionCard: {
 		Sunday: (
 			<>
 				{' '}
@@ -177,18 +173,16 @@ const copy: Record<
 };
 
 export const getPlans = ({
-	fulfilmentOption,
+	productKey,
 	productCatalog,
 	promotions,
 	promoCode,
 }: {
-	fulfilmentOption: PaperFulfilmentOptions;
+	productKey: PaperLandingProductKey;
 	productCatalog: WindowProductCatalog;
 	promotions: PromoWithCatalogInformation[];
 	promoCode?: string;
 }): Product[] => {
-	const productKey = getLandingPageProductKey(fulfilmentOption);
-
 	const ratePlansWithPrices = ActivePaperProductTypes.filter(
 		(productOption) =>
 			productOption.endsWith('Plus') || productOption === 'Sunday',
@@ -217,7 +211,10 @@ export const getPlans = ({
 		const showAsterisk = productOption.endsWith('Plus');
 
 		const trackingProperties: TrackingProperties = {
-			id: `subscribe_now_cta-${[productOption, fulfilmentOption].join()}`,
+			id: `subscribe_now_cta-${[
+				productOption,
+				getPaperLandingTabHash(productKey),
+			].join()}`,
 			product: 'Paper',
 			componentType: 'ACQUISITIONS_BUTTON',
 		};
@@ -227,7 +224,7 @@ export const getPlans = ({
 			title: getTitle(productOption),
 			price: showPrice(discountedPrice ?? price),
 			href: paperCheckoutUrl(
-				fulfilmentOption,
+				productKey,
 				productOption,
 				promotion?.promoCode ?? null,
 			),
@@ -237,9 +234,9 @@ export const getPlans = ({
 			priceCopy: getPriceCopyString(
 				price,
 				promotion,
-				copy[fulfilmentOption][productOption],
+				copy[productKey][productOption],
 			),
-			planData: getPlanData(productOption, fulfilmentOption),
+			planData: getPlanData(productOption, productKey),
 			offerCopy:
 				promotion?.discount?.amount && discountedPrice !== undefined
 					? getOfferText(
@@ -254,7 +251,7 @@ export const getPlans = ({
 			productLabel: getProductLabel(productOption),
 			promotion,
 			unavailableOutsideLondon: getUnavailableOutsideLondon(
-				fulfilmentOption,
+				productKey,
 				productOption,
 			),
 		};

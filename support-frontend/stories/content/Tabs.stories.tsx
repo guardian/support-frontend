@@ -1,11 +1,12 @@
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { TabProps } from 'components/tabs/tabs';
 import TabsComponent from 'components/tabs/tabs';
+import type { PaperLandingTabHash } from 'pages/paper-subscription-landing/helpers/paperLandingProductKey';
 
-const tabsContent = [
+const tabsContent: TabProps[] = [
 	{
-		id: 'cat',
-		text: 'Cats',
+		id: 'HomeDelivery',
+		text: 'Home Delivery',
 		selected: true,
 		content: (
 			<p>
@@ -22,8 +23,8 @@ const tabsContent = [
 		),
 	},
 	{
-		id: 'dog',
-		text: 'Dogs',
+		id: 'Collection',
+		text: 'Collection',
 		selected: false,
 		content: (
 			<p>
@@ -47,7 +48,7 @@ const tabInteraction = async ({
 	canvasElement,
 }: {
 	args: {
-		onTabChange: (tabId: string) => void;
+		onTabChange: (tabId: PaperLandingTabHash) => void;
 	};
 	canvasElement: HTMLCanvasElement;
 }) => {
@@ -82,7 +83,7 @@ export default {
 
 function Template(args: {
 	tabsContent: TabProps[];
-	onTabChange: (tabId: string) => void;
+	onTabChange: (tabId: PaperLandingTabHash) => void;
 }): JSX.Element {
 	return (
 		<TabsComponent

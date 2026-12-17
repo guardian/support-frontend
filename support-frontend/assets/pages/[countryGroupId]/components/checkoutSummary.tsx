@@ -4,7 +4,6 @@ import { InfoSummary } from '@guardian/source-development-kitchen/react-componen
 import type { CountryCode } from '@modules/internationalisation/country';
 import { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import { BillingPeriod } from '@modules/product/billingPeriod';
-import type { PaperFulfilmentOptions } from '@modules/product/fulfilmentOptions';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import { Box, BoxContents } from 'components/checkoutBox/checkoutBox';
 import { ContributionsOrderSummary } from 'components/orderSummary/contributionsOrderSummary';
@@ -22,6 +21,10 @@ import {
 import type { TaxRateConfig } from 'helpers/salesTax/getEstimatedSalesTaxConfig';
 import { trackComponentClick } from 'helpers/tracking/behaviour';
 import { parameteriseUrl } from 'helpers/urls/routes';
+import {
+	getPaperLandingProductKey,
+	getPaperLandingTabHash,
+} from 'pages/paper-subscription-landing/helpers/paperLandingProductKey';
 import { getPrintPlusDigitalBenefits } from 'pages/paper-subscription-landing/planData';
 import {
 	isGuardianWeeklyDigitalProduct,
@@ -143,19 +146,7 @@ export default function CheckoutSummary({
 		});
 	}
 
-	const getPaperFulfilmentOption = (
-		productKey: ActiveProductKey,
-	): PaperFulfilmentOptions | undefined => {
-		switch (productKey) {
-			case 'HomeDelivery':
-			case 'NationalDelivery':
-				return 'HomeDelivery';
-			case 'SubscriptionCard':
-				return 'Collection';
-			default:
-				return undefined;
-		}
-	};
+	const paperLandingProductKey = getPaperLandingProductKey(productKey);
 
 	const backButtonPath = buildBackButtonPath(
 		productDescription.landingPagePath,
@@ -170,7 +161,7 @@ export default function CheckoutSummary({
 		parameteriseUrl(
 			addSourceContextToPath(`/${supportRegionId}${backButtonPath}`),
 			promotion?.promoCode,
-			getPaperFulfilmentOption(productKey),
+			paperLandingProductKey && getPaperLandingTabHash(paperLandingProductKey),
 		);
 
 	return (

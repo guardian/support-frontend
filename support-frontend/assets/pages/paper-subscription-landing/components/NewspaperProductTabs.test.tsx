@@ -43,12 +43,12 @@ describe('NewspaperProductTabs', () => {
 	});
 
 	it.each`
-		fullfilmentOption | tabText
+		tabHash           | tabText
 		${'HomeDelivery'} | ${'Home delivery'}
 		${'Collection'}   | ${'Collect in store'}
 	`(
-		'should send a ophan event on tab click with the correct payload for $fullfilmentOption} ',
-		({ fullfilmentOption, tabText }) => {
+		'should send a ophan event on tab click with the correct payload for $tabHash',
+		({ tabHash, tabText }) => {
 			// Arrange
 			const sendTrackingSpy = jest.spyOn(
 				subscriptionsModule,
@@ -67,7 +67,7 @@ describe('NewspaperProductTabs', () => {
 			// Assert
 			expect(sendTrackingSpy).toHaveBeenCalledWith({
 				componentType: 'ACQUISITIONS_BUTTON',
-				id: `Paper_${fullfilmentOption}-tab`,
+				id: `Paper_${tabHash}-tab`,
 				product: 'Paper',
 			});
 		},

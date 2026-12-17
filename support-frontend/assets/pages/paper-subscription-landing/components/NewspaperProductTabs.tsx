@@ -1,5 +1,3 @@
-import type { PaperFulfilmentOptions } from '@modules/product/fulfilmentOptions';
-import { Collection, HomeDelivery } from '@modules/product/fulfilmentOptions';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import type { ReactElement } from 'react';
 import { useMemo, useState } from 'react';
@@ -13,46 +11,51 @@ import { sendTrackingEventsOnClick } from 'helpers/productPrice/subscriptions';
 import { useWindowWidth } from 'pages/aus-moment-map/hooks/useWindowWidth';
 import NewspaperRatePlanCard from 'pages/paper-subscription-landing/components/NewspaperRatePlanCard';
 import { getPlans } from '../helpers/getPlans';
+import {
+	getPaperLandingProductKeyFromHash,
+	getPaperLandingTabHash,
+	type PaperLandingProductKey,
+	type PaperLandingTabHash,
+} from '../helpers/paperLandingProductKey';
 import { windowSetHashProperty } from '../helpers/windowSetHashProperty';
 import NewspaperTabHero from './content/NewspaperTabHero';
 import { cardsContainer } from './NewspapperProductTabsStyles';
 import PaperLandingTsAndCs from './PaperLandingTsAndCs';
 
 type TabOptions = {
+	productKey: PaperLandingProductKey;
 	text: string;
-	href: string;
-	content: () => ReactElement;
+	content: ReactElement;
 };
 
-const tabs: Record<PaperFulfilmentOptions, TabOptions> = {
-	Collection: {
+const tabs: TabOptions[] = [
+	{
+		productKey: 'SubscriptionCard',
 		text: 'Collect in store',
-		href: `#${Collection}`,
-		content: () => <NewspaperTabHero tab={Collection} />,
+		content: <NewspaperTabHero productKey="SubscriptionCard" />,
 	},
-	HomeDelivery: {
+	{
+		productKey: 'HomeDelivery',
 		text: 'Home delivery',
-		href: `#${HomeDelivery}`,
-		content: () => <NewspaperTabHero tab={HomeDelivery} />,
+		content: <NewspaperTabHero productKey="HomeDelivery" />,
 	},
-};
+];
 
 function NewspaperProductTabs({
 	productCatalog,
 	promotions,
 	promoCode,
-	fulfilment,
+	productKey,
 }: {
 	productCatalog: WindowProductCatalog;
 	promotions: PromoWithCatalogInformation[];
 	promoCode?: string;
-	fulfilment?: PaperFulfilmentOptions;
+	productKey?: PaperLandingProductKey;
 }) {
-	const paperFulfilment =
-		fulfilment ??
-		(window.location.hash === `#${HomeDelivery}` ? HomeDelivery : Collection);
-	const [selectedTab, setSelectedTab] =
-		useState<PaperFulfilmentOptions>(paperFulfilment);
+	const [selectedTab, setSelectedTab] = useState<PaperLandingProductKey>(
+		productKey ??
+			getPaperLandingProductKeyFromHash(window.location.hash.slice(1)),
+	);
 
 	const { windowWidthIsGreaterThan } = useWindowWidth();
 	const { setPromoTerms } = usePromoTerms();
@@ -60,7 +63,7 @@ function NewspaperProductTabs({
 	const productRatePlans = useMemo(
 		() =>
 			getPlans({
-				fulfilmentOption: selectedTab,
+				productKey: selectedTab,
 				productCatalog,
 				promotions,
 				promoCode,
@@ -68,8 +71,8 @@ function NewspaperProductTabs({
 		[selectedTab],
 	);
 
-	const handleTabChange = (tabId: PaperFulfilmentOptions) => {
-		setSelectedTab(tabId);
+	const handleTabChange = (tabId: PaperLandingTabHash) => {
+		setSelectedTab(getPaperLandingProductKeyFromHash(tabId));
 		sendTrackingEventsOnClick({
 			id: `Paper_${tabId}-tab`,
 			product: 'Paper',
@@ -80,15 +83,15 @@ function NewspaperProductTabs({
 		setPromoTerms([]);
 	};
 
-	const tabItems = Object.entries(tabs).map(([fulfilment, tab]) => {
-		const { href, text, content: ContentComponent } = tab;
+	const tabItems = tabs.map(({ productKey, text, content }): TabProps => {
+		const tabHash = getPaperLandingTabHash(productKey);
 		return {
-			id: fulfilment,
+			id: tabHash,
 			text,
-			href,
-			selected: fulfilment === selectedTab,
-			content: <ContentComponent />,
-		} as TabProps;
+			href: `#${tabHash}`,
+			selected: productKey === selectedTab,
+			content,
+		};
 	});
 
 	const renderProducts = () =>
@@ -111,7 +114,7 @@ function NewspaperProductTabs({
 						renderProducts()
 					)}
 				</section>
-				<PaperLandingTsAndCs paperFulfilment={selectedTab} />
+				<PaperLandingTsAndCs productKey={selectedTab} />
 			</CentredContainer>
 		</FullWidthContainer>
 	);

@@ -1,4 +1,4 @@
-import type { PaperFulfilmentOptions } from '@modules/product/fulfilmentOptions';
+import type { PaperLandingProductKey } from './paperLandingProductKey';
 
 type HeroDelivery = {
 	deliveryTitle: string;
@@ -21,7 +21,7 @@ function collectionMapUrl(name: string): JSX.Element {
 	);
 }
 
-const heroContent: Record<PaperFulfilmentOptions, HeroContent> = {
+const heroContent: Record<PaperLandingProductKey, HeroContent> = {
 	HomeDelivery: {
 		productInfo:
 			'Use the Guardian’s home delivery service to get your newspaper direct to your door.',
@@ -45,7 +45,7 @@ const heroContent: Record<PaperFulfilmentOptions, HeroContent> = {
 			},
 		],
 	},
-	Collection: {
+	SubscriptionCard: {
 		productInfo:
 			'Use your Guardian subscription card to pick up your paper in over 48,000 UK shops with news kiosks, including Tesco, Waitrose, WH Smith, Co-op, Morrisons Daily, TGJones, One Stop, and select SPAR stores. Or use your card to arrange your own delivery through a local newsagent.',
 		deliveries: [
@@ -82,7 +82,7 @@ const heroContent: Record<PaperFulfilmentOptions, HeroContent> = {
 };
 
 export function getHeroContent(
-	fulfilmentOption: PaperFulfilmentOptions,
+	productKey: PaperLandingProductKey,
 ): HeroContent {
-	return heroContent[fulfilmentOption];
+	return heroContent[productKey];
 }
