@@ -37,7 +37,9 @@ describe('formatLongMonth', () => {
 		['2026-11-23', 'November'],
 		['2026-12-24', 'December'],
 	])('for date %s returns %s)', (testDate, formattedTestDate) => {
-		expect(formatLongMonth(new Date(testDate))).toBe(formattedTestDate);
+		expect(formatLongMonth(new Date(`${testDate}T00:00:00`))).toBe(
+			formattedTestDate,
+		);
 	});
 });
 
