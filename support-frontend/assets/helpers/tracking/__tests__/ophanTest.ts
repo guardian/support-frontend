@@ -1,6 +1,10 @@
 import type { AbTestRegister } from '@guardian/ophan-tracker-js';
 import type { Participations } from '../../abTests/models';
-import { buildAbTestRegister, buildOphanPayload } from '../trackingOphan';
+import {
+	buildAbTestRegister,
+	buildOphanPayload,
+	setReferrerDataInLocalStorage,
+} from '../trackingOphan';
 
 describe('Ophan AB Payload', () => {
 	it('should build a payload from participations', () => {
@@ -46,4 +50,45 @@ describe('Ophan AB Payload', () => {
 		const payload: AbTestRegister = buildAbTestRegister(input);
 		expect(payload).toEqual(expected);
 	});
+});
+
+describe('Ophan referrer tracking', () => {
+	const referrerUrl = 'https://www.theguardian.com/news/article';
+	const referrerPageviewId = 'article-view';
+
+	afterEach(() => {
+		window.localStorage.removeItem('ophan_follow');
+	});
+
+	it('provides the top-level fields Ophan uses to override the browser referrer', () => {
+		setReferrerDataInLocalStorage({ referrerUrl, referrerPageviewId });
+
+		expect(
+			JSON.parse(window.localStorage.getItem('ophan_follow') ?? 'null'),
+		).toEqual({
+			ref: referrerUrl,
+			refViewId: referrerPageviewId,
+		});
+	});
+
+	it('preserves an existing click path', () => {
+		const click = JSON.stringify({
+			ref: 'https://support.theguardian.com/uk/contribute',
+			refViewId: 'support-view',
+		});
+		window.localStorage.setItem('ophan_follow', click);
+
+		setReferrerDataInLocalStorage({ referrerUrl, referrerPageviewId });
+
+		expect(window.localStorage.getItem('ophan_follow')).toBe(click);
+	});
+
+	it.each([{ referrerUrl }, { referrerPageviewId }])(
+		'ignores incomplete referrer data %j',
+		(data) => {
+			setReferrerDataInLocalStorage(data);
+
+			expect(window.localStorage.getItem('ophan_follow')).toBeNull();
+		},
+	);
 });

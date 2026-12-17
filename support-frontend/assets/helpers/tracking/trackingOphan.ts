@@ -1,4 +1,5 @@
 // ----- Imports ----- //
+import { storage } from '@guardian/libs';
 import type {
 	AbTestRegister,
 	ComponentEvent,
@@ -8,7 +9,6 @@ import type {
 import { getViewId, record } from '@guardian/ophan-tracker-js';
 import { testIsActive } from 'helpers/abTests/abtest';
 import type { Participations } from 'helpers/abTests/models';
-import { getLocal, setLocal } from 'helpers/storage/storage';
 import type { ReferrerAcquisitionData } from 'helpers/tracking/acquisitions';
 
 // Re-export types for backward compatibility
@@ -70,20 +70,21 @@ const trackAbTests = (participations: Participations): void => {
 	});
 };
 
-// Set referring pageview data in localstorage if it's not already there. This is picked up by ophan, see:
-// https://github.com/guardian/ophan/blob/75b86abcce07369c8998521399327d436246c016/tracker-js/assets/coffee/ophan/click-path-capture.coffee#L41
-// Note - the localstorage item is deleted by tracker-js as soon as it's read, see:
-// https://github.com/guardian/ophan/blob/75b86abcce07369c8998521399327d436246c016/tracker-js/assets/coffee/ophan/core.coffee#L72
-const setReferrerDataInLocalStorage = (
-	acquisitionData: ReferrerAcquisitionData,
-): void => {
-	const { referrerUrl, referrerPageviewId } = acquisitionData;
-
-	if (!getLocal('ophan_follow') && referrerUrl && referrerPageviewId) {
-		setLocal('ophan_follow', {
-			refViewId: referrerPageviewId,
-			ref: referrerUrl,
-		});
+// Ophan reads ophan_follow once and copies its top-level fields onto the
+// initial event. storage.local.set would wrap those fields in { value }.
+const setReferrerDataInLocalStorage = ({
+	referrerUrl,
+	referrerPageviewId,
+}: ReferrerAcquisitionData): void => {
+	if (
+		referrerUrl &&
+		referrerPageviewId &&
+		!storage.local.getRaw('ophan_follow')
+	) {
+		storage.local.setRaw(
+			'ophan_follow',
+			JSON.stringify({ refViewId: referrerPageviewId, ref: referrerUrl }),
+		);
 	}
 };
 
