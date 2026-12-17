@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 
 export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
 const milsInADay = 1000 * 60 * 60 * 24;
 export const numberOfWeeksWeDeliverTo = 4;
 
@@ -15,10 +16,10 @@ const getDateOfDeliveryDayInCurrentWeek = (today: number, day: Day): Date => {
 	return new Date(today + diff * milsInADay);
 };
 
-const getNextDeliveryDay = (previousDeliveryDay: Date) =>
+export const getNextDeliveryDay = (previousDeliveryDay: Date) =>
 	new Date(previousDeliveryDay.getTime() + 7 * milsInADay);
 
-const getDeliveryDays = (
+export const getDeliveryDays = (
 	today: number,
 	day: Day,
 	length: number = numberOfWeeksWeDeliverTo,
@@ -35,5 +36,3 @@ const getDeliveryDays = (
 
 	return deliveryDays;
 };
-
-export { getDeliveryDays, getNextDeliveryDay };

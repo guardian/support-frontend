@@ -1,9 +1,9 @@
+import { formatMachineDate } from 'helpers/utilities/dateFormatting';
 import {
 	getDeliveryDays,
 	getNextDeliveryDay,
 	numberOfWeeksWeDeliverTo,
-} from 'helpers/subscriptionsForms/deliveryDays';
-import { formatMachineDate } from 'helpers/utilities/dateFormatting';
+} from './deliveryDays';
 
 const normalDelayWeeks = 1;
 const extraDelayWeeks = 2;

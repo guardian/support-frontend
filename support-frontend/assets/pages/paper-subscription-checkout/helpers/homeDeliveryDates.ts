@@ -1,11 +1,11 @@
 import dayjs from 'dayjs';
 import type { PaperRatePlanKey } from 'helpers/productCatalog';
-import type { Day } from 'helpers/subscriptionsForms/deliveryDays';
+import type { Day } from './deliveryDays';
 import {
 	getDeliveryDays,
 	isoDay,
 	numberOfWeeksWeDeliverTo,
-} from 'helpers/subscriptionsForms/deliveryDays';
+} from './deliveryDays';
 
 const everyDayAndSixDay = [3, 3, 3, 3, 6, 5, 4] as const;
 const weekendAndSaturday = [6, 5, 4, 3, 9, 8, 7] as const;
