@@ -26,7 +26,7 @@ const tests = [
 		internationalisationId: 'US',
 	},
 	{
-		productLabel: ProductTierLabel.DigitalPlus,
+		productLabel: ProductTierLabel.TierThree,
 		product: 'DigitalSubscription',
 		billingFrequency: 'Annual',
 		paymentType: 'Credit/Debit card',

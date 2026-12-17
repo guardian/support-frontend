@@ -27,14 +27,14 @@ const tests = [
 		promoCode: 'TAX_EXCLUSIVE_SP',
 	},
 	{
-		productLabel: ProductTierLabel.DigitalPlus,
+		productLabel: ProductTierLabel.TierThree,
 		product: 'DigitalSubscription',
 		billingFrequency: 'Monthly',
 		paymentType: 'Credit/Debit card',
 		internationalisationId: 'CA',
 	},
 	{
-		productLabel: ProductTierLabel.DigitalPlus,
+		productLabel: ProductTierLabel.TierThree,
 		product: 'DigitalSubscription',
 		billingFrequency: 'Annual',
 		paymentType: 'Credit/Debit card',
