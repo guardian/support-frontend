@@ -45,7 +45,7 @@ function getDataExtensionName(
 		case 'PartnerMembership':
 		case 'SupporterMembership':
 		case 'TierThree':
-			// The failure state can hold a product that checkout no longer accepts
+			// Checkout rejects these before starting the step function; listed only to keep the switch exhaustive
 			console.log(`No failed checkout email for product type: ${product}`);
 			return;
 	}
