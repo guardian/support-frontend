@@ -1,38 +1,17 @@
-// ----- Imports ----- //
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
-// import type { ActiveProductKey } from 'helpers/productCatalog';
-import { formatMachineDate } from 'helpers/utilities/dateConversions';
-import { addDays, getWeeklyDays, getWeeklyDeliveryDate } from '../deliveryDays';
+import { formatMachineDate } from 'helpers/utilities/dateFormatting';
+import { getWeeklyDays, getWeeklyDeliveryDate } from '../deliveryDays';
 
 function getDaysBetween(start: Dayjs, end: Dayjs) {
 	const range = [];
 	let current = start;
-	while (!current.isAfter(end)) {
+	while (!current.isAfter(end, 'day')) {
 		range.push(current);
-		current = current.add(1, 'days');
+		current = current.add(1, 'day');
 	}
 	return range;
 }
-describe('addDays', () => {
-	// The addDays function was written to avoid adding a dependency to support-frontend
-	// this test checks its outputs against the Dayjs library to ensure correctness
-	it('matches the output of Dayjs for a range of dates', () => {
-		const testForDateAndNumberOfDays = (
-			startDate: Dayjs,
-			daysToAdd: number,
-		) => {
-			expect(addDays(startDate.toDate(), daysToAdd)).toEqual(
-				startDate.add(daysToAdd, 'day').toDate(),
-			);
-		};
-		testForDateAndNumberOfDays(dayjs('2024-01-01'), 1);
-		testForDateAndNumberOfDays(dayjs('2024-01-01'), 31);
-		testForDateAndNumberOfDays(dayjs('2024-12-31'), 3);
-		testForDateAndNumberOfDays(dayjs('2024-02-28'), 3);
-		testForDateAndNumberOfDays(dayjs('2024-02-29'), 1); // 2024 is a leap year
-	});
-});
 
 // 2019-02-26T10:09:12.198Z
 const tuesday = 1551175752198;
@@ -83,11 +62,11 @@ describe.each(weeklyDayTests)('getWeeklyDays', ({ desc, day, weeklyDate }) => {
 
 describe('getWeeklyDeliveryDate', () => {
 	it('will always find a delivery date greater than 8 days from today', () => {
-		const startDate = dayjs('2026-01-01');
-		const endDate = dayjs('2026-12-31');
-		const daysIn2024 = getDaysBetween(startDate, endDate);
+		const startDate = dayjs().startOf('year');
+		const endDate = dayjs().endOf('year');
+		const daysInCurrentYear = getDaysBetween(startDate, endDate);
 
-		daysIn2024.map((day) => {
+		daysInCurrentYear.map((day) => {
 			const deliveryDate = dayjs(getWeeklyDeliveryDate(day.toDate().getTime()));
 			const eightDaysTime = day.add(8, 'day'); // earliest is before wednesday midnight, it delivers the Weekly on Friday week
 			expect(deliveryDate.isAfter(eightDaysTime)).toBe(true);

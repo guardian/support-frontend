@@ -1,5 +1,5 @@
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
-import { getDateString } from 'helpers/utilities/dateFormatting';
+import { formatOrdinalDate } from 'helpers/utilities/dateFormatting';
 
 const numberString = [
 	'zero',
@@ -26,5 +26,5 @@ export default function getNewspaperPromoTerms(
 	}
 	return `* Retail saving shown is the retail saving during the first ${
 		numberString[durationMonths]
-	} months. Offer ends ${getDateString(new Date(promotion.endTimestamp))}.`;
+	} months. Offer ends ${formatOrdinalDate(new Date(promotion.endTimestamp))}.`;
 }

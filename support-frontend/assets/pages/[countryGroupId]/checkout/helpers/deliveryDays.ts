@@ -5,19 +5,13 @@ import {
 	getNextDeliveryDay,
 	numberOfWeeksWeDeliverTo,
 } from 'helpers/subscriptionsForms/deliveryDays';
-import { formatMachineDate } from 'helpers/utilities/dateConversions';
-import { getHomeDeliveryDays } from 'pages/paper-subscription-checkout/helpers/homeDeliveryDays';
-import { getPaymentStartDate } from 'pages/paper-subscription-checkout/helpers/subsCardDays';
+import { formatMachineDate } from 'helpers/utilities/dateFormatting';
+import { getHomeDeliveryDates } from 'pages/paper-subscription-checkout/helpers/homeDeliveryDays';
+import { getSubscriptionCardDate } from 'pages/paper-subscription-checkout/helpers/subscriptionCardDate';
 
 const extraDelayCutoffWeekday = 3;
 const normalDelayWeeks = 1;
 const extraDelayWeeks = 2;
-
-const addDays = (date: Date, days: number): Date => {
-	const result = new Date(date);
-	result.setDate(result.getDate() + days);
-	return result;
-};
 
 const getWeeklyDays = (testDate?: number): Date[] => {
 	const now = new Date(testDate ?? new Date().getTime());
@@ -80,21 +74,16 @@ const getProductFirstDeliveryDate = (
 			if (paperRatePlanKey === undefined) {
 				return undefined;
 			}
-			return getHomeDeliveryDays(Date.now(), paperRatePlanKey)[0];
+			return getHomeDeliveryDates(Date.now(), paperRatePlanKey)[0];
 		case 'SubscriptionCard': {
 			if (paperRatePlanKey === undefined) {
 				return undefined;
 			}
-			return getPaymentStartDate(Date.now(), paperRatePlanKey);
+			return getSubscriptionCardDate(Date.now(), paperRatePlanKey);
 		}
 		default:
 			return undefined;
 	}
 };
 
-export {
-	addDays,
-	getWeeklyDays,
-	getWeeklyDeliveryDate,
-	getProductFirstDeliveryDate,
-};
+export { getWeeklyDays, getWeeklyDeliveryDate, getProductFirstDeliveryDate };

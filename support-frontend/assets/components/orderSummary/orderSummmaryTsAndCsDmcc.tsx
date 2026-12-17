@@ -3,9 +3,9 @@ import { space } from '@guardian/source/foundations';
 import {
 	type ActiveProductKey,
 	type ActiveRatePlanKey,
+	type PaperRatePlanKey,
 } from 'helpers/productCatalog';
-import type { PaperRatePlanKey } from 'helpers/productCatalog';
-import { formatUserDate } from 'helpers/utilities/dateConversions';
+import { formatUserDate } from 'helpers/utilities/dateFormatting';
 import { getProductFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
 import {
 	isGuardianWeeklyGiftProduct,

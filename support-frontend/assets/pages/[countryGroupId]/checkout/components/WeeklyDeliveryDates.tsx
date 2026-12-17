@@ -5,7 +5,7 @@ import Rows from 'components/base/rows';
 import {
 	formatMachineDate,
 	formatUserDate,
-} from 'helpers/utilities/dateConversions';
+} from 'helpers/utilities/dateFormatting';
 import { FormSection, Legend } from 'pages/[countryGroupId]/components/form';
 import {
 	checkedRadioBox,

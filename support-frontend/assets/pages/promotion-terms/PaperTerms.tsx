@@ -1,6 +1,6 @@
 import OrderedList from 'components/list/orderedList';
 import { paperSubsUrl } from 'helpers/urls/routes';
-import { formatUserDate } from 'helpers/utilities/dateConversions';
+import { formatUserDate } from 'helpers/utilities/dateFormatting';
 
 type PropTypes = {
 	starts: Date;

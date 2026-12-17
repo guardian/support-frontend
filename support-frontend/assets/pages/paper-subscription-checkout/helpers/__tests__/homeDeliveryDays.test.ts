@@ -1,8 +1,8 @@
-import { formatMachineDate } from 'helpers/utilities/dateConversions';
+import { formatMachineDate } from 'helpers/utilities/dateFormatting';
 import {
 	canDeliverOnNextDeliveryDay,
 	daysTillNextDelivery,
-	getHomeDeliveryDays,
+	getHomeDeliveryDates,
 } from '../homeDeliveryDays';
 
 const DeliveryDays = {
@@ -79,34 +79,34 @@ describe('canDeliverOnNextDeliveryDay', () => {
 	});
 });
 
-describe('getHomeDeliveryDays', () => {
+describe('getHomeDeliveryDates', () => {
 	it('delivers the Sunday paper on the next Sunday', () => {
-		const days = getHomeDeliveryDays(wednesday, 'Sunday');
+		const days = getHomeDeliveryDates(wednesday, 'Sunday');
 		expect(formatMachineDate(days[0]!)).toEqual('2019-03-03');
 	});
 
 	it('delivers first Sixday paper 6 days later if ordered on a Thursday', () => {
-		const days = getHomeDeliveryDays(thursday, 'SixdayPlus');
+		const days = getHomeDeliveryDates(thursday, 'SixdayPlus');
 		expect(formatMachineDate(days[0]!)).toEqual('2019-03-06');
 	});
 
 	it('delivers first Weekend paper 9 days later if ordered on a Thursday', () => {
-		const days = getHomeDeliveryDays(thursday, 'WeekendPlus');
+		const days = getHomeDeliveryDates(thursday, 'WeekendPlus');
 		expect(formatMachineDate(days[0]!)).toEqual('2019-03-09');
 	});
 
 	it('delivers first Sunday paper 10 days later if ordered on a Thursday', () => {
-		const days = getHomeDeliveryDays(thursday, 'Sunday');
+		const days = getHomeDeliveryDates(thursday, 'Sunday');
 		expect(formatMachineDate(days[0]!)).toEqual('2019-03-10');
 	});
 
 	it('delivers first Weekend paper 5 days later if ordered on a Monday', () => {
-		const days = getHomeDeliveryDays(monday, 'WeekendPlus');
+		const days = getHomeDeliveryDates(monday, 'WeekendPlus');
 		expect(formatMachineDate(days[0]!)).toEqual('2019-03-02');
 	});
 
 	it('delivers first Everyday paper 4 days later if ordered on a Saturday', () => {
-		const days = getHomeDeliveryDays(saturday, 'EverydayPlus');
+		const days = getHomeDeliveryDates(saturday, 'EverydayPlus');
 		expect(formatMachineDate(days[0]!)).toEqual('2019-03-06');
 	});
 });

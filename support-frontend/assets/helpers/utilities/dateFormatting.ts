@@ -1,43 +1,16 @@
-export function getLongMonth(date: Date): string {
-	return date.toLocaleDateString('default', {
-		month: 'long',
-	});
-}
+import dayjs from 'dayjs';
+import advancedFormat from 'dayjs/plugin/advancedFormat';
+import type { DateYMDString } from 'helpers/types/DateString';
 
-function getNumericYear(date: Date): string {
-	return date.toLocaleDateString('default', {
-		year: 'numeric',
-	});
-}
+dayjs.extend(advancedFormat);
 
-function nth(d: number) {
-	if (d >= 11 && d <= 13) {
-		return 'th';
-	}
-
-	switch (d % 10) {
-		case 1:
-			return 'st';
-
-		case 2:
-			return 'nd';
-
-		case 3:
-			return 'rd';
-
-		default:
-			return 'th';
-	}
-}
-
-export function getDateWithOrdinal(date: Date): string {
-	const dayOfMonth = date.getDate();
-	return `${dayOfMonth}${nth(dayOfMonth)}`;
-}
-
-export function getDateString(date: Date): string {
-	const day = getDateWithOrdinal(date);
-	const month = getLongMonth(date);
-	const year = getNumericYear(date);
-	return `${day} ${month} ${year}`;
-}
+export const formatLongMonth = (date: Date): string =>
+	dayjs(date).format('MMMM');
+export const formatOrdinalDay = (date: Date): string =>
+	dayjs(date).format('Do');
+export const formatOrdinalDate = (date: Date): string =>
+	dayjs(date).format('Do MMMM YYYY');
+export const formatMachineDate = (date: Date): DateYMDString =>
+	dayjs(date).format('YYYY-MM-DD') as DateYMDString;
+export const formatUserDate = (date: Date): string =>
+	dayjs(date).format('dddd, MMMM D, YYYY');

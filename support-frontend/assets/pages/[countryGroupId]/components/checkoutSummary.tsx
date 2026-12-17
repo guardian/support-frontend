@@ -32,7 +32,7 @@ import {
 } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
 import type { CheckoutNudgeSettings } from '../../../helpers/abTests/checkoutNudgeAbTests';
 import type { LandingPageVariant } from '../../../helpers/globalsAndSwitches/landingPageSettings';
-import { formatUserDate } from '../../../helpers/utilities/dateConversions';
+import { formatUserDate } from '../../../helpers/utilities/dateFormatting';
 import { getSupportRegionIdConfig } from '../../supportRegionConfig';
 import {
 	addSourceContextToPath,
