@@ -1,4 +1,4 @@
-import { formatMachineDate } from 'helpers/utilities/dateFormatting';
+import dayjs from 'dayjs';
 import {
 	canDeliverOnNextDeliveryDay,
 	daysTillNextDelivery,
@@ -82,31 +82,43 @@ describe('canDeliverOnNextDeliveryDay', () => {
 describe('getHomeDeliveryDates', () => {
 	it('delivers the Sunday paper on the next Sunday', () => {
 		const days = getHomeDeliveryDates(wednesday, 'Sunday');
-		expect(formatMachineDate(days[0]!)).toEqual('2019-03-03');
+		expect(days[0]!.setHours(0, 0, 0, 0)).toEqual(
+			dayjs('2019-03-03').valueOf(),
+		);
 	});
 
 	it('delivers first Sixday paper 6 days later if ordered on a Thursday', () => {
 		const days = getHomeDeliveryDates(thursday, 'SixdayPlus');
-		expect(formatMachineDate(days[0]!)).toEqual('2019-03-06');
+		expect(days[0]!.setHours(0, 0, 0, 0)).toEqual(
+			dayjs('2019-03-06').valueOf(),
+		);
 	});
 
 	it('delivers first Weekend paper 9 days later if ordered on a Thursday', () => {
 		const days = getHomeDeliveryDates(thursday, 'WeekendPlus');
-		expect(formatMachineDate(days[0]!)).toEqual('2019-03-09');
+		expect(days[0]!.setHours(0, 0, 0, 0)).toEqual(
+			dayjs('2019-03-09').valueOf(),
+		);
 	});
 
 	it('delivers first Sunday paper 10 days later if ordered on a Thursday', () => {
 		const days = getHomeDeliveryDates(thursday, 'Sunday');
-		expect(formatMachineDate(days[0]!)).toEqual('2019-03-10');
+		expect(days[0]!.setHours(0, 0, 0, 0)).toEqual(
+			dayjs('2019-03-10').valueOf(),
+		);
 	});
 
 	it('delivers first Weekend paper 5 days later if ordered on a Monday', () => {
 		const days = getHomeDeliveryDates(monday, 'WeekendPlus');
-		expect(formatMachineDate(days[0]!)).toEqual('2019-03-02');
+		expect(days[0]!.setHours(0, 0, 0, 0)).toEqual(
+			dayjs('2019-03-02').valueOf(),
+		);
 	});
 
 	it('delivers first Everyday paper 4 days later if ordered on a Saturday', () => {
 		const days = getHomeDeliveryDates(saturday, 'EverydayPlus');
-		expect(formatMachineDate(days[0]!)).toEqual('2019-03-06');
+		expect(days[0]!.setHours(0, 0, 0, 0)).toEqual(
+			dayjs('2019-03-06').valueOf(),
+		);
 	});
 });
