@@ -25,7 +25,6 @@ import {
 describe('SalesforceService', () => {
 	test.each([
 		['HomeDelivery', false, 'MailingStreet'],
-		['TierThree', false, 'MailingStreet'],
 		['GuardianWeeklyDomestic', false, 'MailingStreet'],
 		['GuardianWeeklyDomestic', true, 'Salutation'],
 		['SupporterPlus', false, undefined],

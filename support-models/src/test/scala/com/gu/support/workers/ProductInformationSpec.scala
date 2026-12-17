@@ -26,7 +26,6 @@ class ProductInformationSpec extends AnyFlatSpec with Matchers {
     val expected = Map(
       "GuardianAdLite" -> "GuardianAdLite",
       "SupporterPlus" -> "SupporterPlus",
-      "TierThree" -> "TierThree",
       "DigitalSubscription" -> "DigitalPack",
       "Contribution" -> "Contribution",
       "Patron" -> "Patron",

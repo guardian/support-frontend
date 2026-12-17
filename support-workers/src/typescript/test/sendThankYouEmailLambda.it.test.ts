@@ -12,7 +12,6 @@ import digitalSubscriptionJson from './fixtures/sendThankYouEmail/digitalSubscri
 import guardianAdLiteJson from './fixtures/sendThankYouEmail/guardianAdLiteState.json';
 import guardianWeeklyJson from './fixtures/sendThankYouEmail/guardianWeeklyState.json';
 import supporterPlusJson from './fixtures/sendThankYouEmail/supporterPlusState.json';
-import tierThreeJson from './fixtures/sendThankYouEmail/tierThreeState.json';
 
 describe('sendThankYouEmailLambda integration', () => {
 	// If you want to receive the test emails, change this to your email address
@@ -44,13 +43,6 @@ describe('sendThankYouEmailLambda integration', () => {
 		await sendEmail(
 			wrapperSchemaForState(sendAcquisitionEventStateSchema).parse(
 				digitalSubscriptionJson,
-			),
-		);
-	});
-	test('we can send a tier three email successfully', async () => {
-		await sendEmail(
-			wrapperSchemaForState(sendAcquisitionEventStateSchema).parse(
-				tierThreeJson,
 			),
 		);
 	});
