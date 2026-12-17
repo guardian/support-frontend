@@ -69,9 +69,8 @@ const getProductFirstDeliveryDate = (
 	paperProductOptions?: ActivePaperProductOptions,
 ): Date | undefined => {
 	switch (productKey) {
-		// GuardianAdLite fed to formOnSubmit Stripe Payment Request (awaiting backend 0-day update or will fail to checkout)
 		case 'GuardianAdLite':
-			return addDays(new Date(), 15);
+			return new Date();
 		case 'GuardianWeeklyDomestic':
 		case 'GuardianWeeklyRestOfWorld': {
 			return getWeeklyDeliveryDate();
