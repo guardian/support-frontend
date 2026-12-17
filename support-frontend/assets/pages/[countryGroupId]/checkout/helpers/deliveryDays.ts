@@ -70,7 +70,7 @@ const getProductFirstDeliveryDate = (
 ): Date | undefined => {
 	switch (productKey) {
 		case 'GuardianAdLite':
-			return addDays(new Date(), 0);
+			return new Date();
 		case 'GuardianWeeklyDomestic':
 		case 'GuardianWeeklyRestOfWorld': {
 			return getWeeklyDeliveryDate();
