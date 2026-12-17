@@ -6,9 +6,9 @@ import { getWeeklyDays, getWeeklyDeliveryDate } from '../deliveryDays';
 function getDaysBetween(start: Dayjs, end: Dayjs) {
 	const range = [];
 	let current = start;
-	while (!current.isAfter(end)) {
+	while (!current.isAfter(end, 'day')) {
 		range.push(current);
-		current = current.add(1, 'days');
+		current = current.add(1, 'day');
 	}
 	return range;
 }
@@ -62,11 +62,11 @@ describe.each(weeklyDayTests)('getWeeklyDays', ({ desc, day, weeklyDate }) => {
 
 describe('getWeeklyDeliveryDate', () => {
 	it('will always find a delivery date greater than 8 days from today', () => {
-		const startDate = dayjs('2026-01-01');
-		const endDate = dayjs('2026-12-31');
-		const daysIn2024 = getDaysBetween(startDate, endDate);
+		const startDate = dayjs().startOf('year');
+		const endDate = dayjs().endOf('year');
+		const daysInCurrentYear = getDaysBetween(startDate, endDate);
 
-		daysIn2024.map((day) => {
+		daysInCurrentYear.map((day) => {
 			const deliveryDate = dayjs(getWeeklyDeliveryDate(day.toDate().getTime()));
 			const eightDaysTime = day.add(8, 'day'); // earliest is before wednesday midnight, it delivers the Weekly on Friday week
 			expect(deliveryDate.isAfter(eightDaysTime)).toBe(true);
