@@ -3,7 +3,7 @@ import { getSubscriptionCardDate } from '../subscriptionCardDate';
 
 describe('getSubscriptionCardDate', () => {
 	it('returns the correct payment start date', () => {
-		const today = 1596727469480;
+		const today = dayjs('2020-08-06').valueOf();
 		const everyday = dayjs('2020-08-17').valueOf();
 		const weekendOrSaturday = dayjs('2020-08-22').valueOf();
 
