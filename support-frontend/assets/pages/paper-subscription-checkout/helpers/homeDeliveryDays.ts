@@ -1,4 +1,4 @@
-import type { ProductOptions } from '@modules/product/productOptions';
+import type { PaperRatePlanKey } from 'helpers/productCatalog';
 import type { Day } from 'helpers/subscriptionsForms/deliveryDays';
 import {
 	getDeliveryDays,
@@ -14,22 +14,18 @@ const sunday = [7, 6, 5, 4, 10, 9, 8] as const;
 
 const getDaysToAdd = (
 	today: DayOfWeekIndex,
-	product: ProductOptions,
+	ratePlanKey: PaperRatePlanKey,
 ): number => {
-	switch (product) {
-		case 'Everyday':
+	switch (ratePlanKey) {
 		case 'EverydayPlus':
-		case 'Sixday':
 		case 'SixdayPlus':
 			return everyDayAndSixDay[today];
 
-		case 'Weekend':
 		case 'WeekendPlus':
-		case 'Saturday':
 		case 'SaturdayPlus':
 			return weekendAndSaturday[today];
 
-		default:
+		case 'Sunday':
 			return sunday[today];
 	}
 };
@@ -50,10 +46,10 @@ const canDeliverOnNextDeliveryDay = (
 
 const getHomeDeliveryDays = (
 	today: number,
-	product: ProductOptions,
+	ratePlanKey: PaperRatePlanKey,
 ): Date[] => {
 	const currentWeekday = new Date(today).getDay() as DayOfWeekIndex;
-	const delayDays = getDaysToAdd(currentWeekday, product);
+	const delayDays = getDaysToAdd(currentWeekday, ratePlanKey);
 	const deliveryDay: Day = ((currentWeekday + delayDays) % 7) as Day;
 	const canMakeNextDelivery = canDeliverOnNextDeliveryDay(
 		currentWeekday,

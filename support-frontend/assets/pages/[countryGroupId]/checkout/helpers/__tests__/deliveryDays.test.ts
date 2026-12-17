@@ -1,5 +1,4 @@
 // ----- Imports ----- //
-// import type { PaperProductOptions } from '@modules/product/productOptions';
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 // import type { ActiveProductKey } from 'helpers/productCatalog';

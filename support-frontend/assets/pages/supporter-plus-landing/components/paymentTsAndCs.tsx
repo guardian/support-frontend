@@ -19,7 +19,7 @@ import type {
 	ActiveProductKey,
 	ActiveRatePlanKey,
 } from 'helpers/productCatalog';
-import type { ActivePaperProductOptions } from 'helpers/productCatalogToProductOption';
+import type { PaperRatePlanKey } from 'helpers/productCatalog';
 import {
 	getBillingPeriodNoun,
 	getBillingPeriodTitle,
@@ -160,7 +160,7 @@ export function PaymentTsAndCs({
 	const isObserver = isObserverProduct(productKey, ratePlanKey);
 	const deliveryDate = getProductFirstDeliveryDate(
 		productKey,
-		ratePlanKey as ActivePaperProductOptions,
+		ratePlanKey as PaperRatePlanKey,
 	);
 
 	if (isObserver && isPrintDmcc) {

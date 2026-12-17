@@ -4,7 +4,7 @@ import {
 	type ActiveProductKey,
 	type ActiveRatePlanKey,
 } from 'helpers/productCatalog';
-import type { ActivePaperProductOptions } from 'helpers/productCatalogToProductOption';
+import type { PaperRatePlanKey } from 'helpers/productCatalog';
 import { formatUserDate } from 'helpers/utilities/dateConversions';
 import { getProductFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
 import {
@@ -111,10 +111,7 @@ export function OrderSummaryTsAndCsDmcca({
 }: OrderSummaryTsAndCsDmccaProps): JSX.Element | null {
 	const deliveryStart = isGuardianWeeklyGiftProduct(productKey, ratePlanKey)
 		? weeklyGiftDeliveryDate
-		: getProductFirstDeliveryDate(
-				productKey,
-				ratePlanKey as ActivePaperProductOptions,
-		  );
+		: getProductFirstDeliveryDate(productKey, ratePlanKey as PaperRatePlanKey);
 	const summaryTsAndCs = getSummaryTsAndCs(
 		productKey,
 		ratePlanKey,

@@ -36,7 +36,7 @@ import {
 import { renderPage } from 'helpers/rendering/render';
 import { routes } from 'helpers/urls/routes';
 import { getQueryParameter } from 'helpers/urls/url';
-import getPlanData from 'pages/paper-subscription-landing/planData';
+import { getWeeklyPlanData } from 'pages/paper-subscription-landing/planData';
 import { GuardianWeeklyFooter } from '../../components/footerCompliant/FooterWithPromoTerms';
 import WeeklyGiftBenefits from './components/content/weeklyGiftBenefits';
 import { WeeklyAlternativeSubs } from './components/weeklyAlternativeSubs';
@@ -108,12 +108,7 @@ export function WeeklyLandingPage({
 		getLandingPageCopy(promotions, promoCode),
 	);
 
-	const planData = getPlanData(
-		'NoProductOptions',
-		countryGroupId === 'International'
-			? 'GuardianWeeklyRestOfWorld'
-			: 'GuardianWeeklyDomestic',
-	);
+	const planData = getWeeklyPlanData();
 
 	return (
 		<PromoTermsProvider>

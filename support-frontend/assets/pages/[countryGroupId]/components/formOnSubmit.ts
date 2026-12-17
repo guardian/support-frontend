@@ -1,7 +1,7 @@
 import type { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import type { CurrencyCode } from '@modules/internationalisation/currency';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
-import type { ActivePaperProductOptions } from 'helpers/productCatalogToProductOption';
+import type { PaperRatePlanKey } from 'helpers/productCatalog';
 import type { TaxRateConfig } from 'helpers/salesTax/getEstimatedSalesTaxConfig';
 import { readCmpConsentSnapshot } from 'helpers/tracking/cmpConsentSnapshot';
 import { formatMachineDate } from 'helpers/utilities/dateConversions';
@@ -48,7 +48,7 @@ import { CONSENT_ID } from './SimilarProductsConsent';
 
 function getFirstDeliveryDate(
 	productKey: ActiveProductKey,
-	ratePlanKey: ActivePaperProductOptions,
+	ratePlanKey: PaperRatePlanKey,
 	weeklyGiftDeliveryDate?: Date,
 ): string | null {
 	const firstDelivery =
@@ -104,7 +104,7 @@ export const submitForm = async ({
 
 	const firstDeliveryDate = getFirstDeliveryDate(
 		productKey,
-		ratePlanKey as ActivePaperProductOptions,
+		ratePlanKey as PaperRatePlanKey,
 		weeklyGiftDeliveryDate,
 	);
 

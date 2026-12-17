@@ -2,9 +2,11 @@
 import type { CountryGroupId } from '@modules/internationalisation/countryGroup';
 import { countryGroups } from '@modules/internationalisation/countryGroup';
 import type { BillingPeriod } from '@modules/product/billingPeriod';
-import type { ProductOptions } from '@modules/product/productOptions';
 import { apiUrl } from 'helpers/abTests/apiRoutes';
-import type { ActiveProductKey } from 'helpers/productCatalog';
+import type {
+	ActiveProductKey,
+	PaperRatePlanKey,
+} from 'helpers/productCatalog';
 import type { Option } from 'helpers/types/option';
 import type { PaperLandingTabHash } from 'pages/paper-subscription-landing/helpers/paperLandingProductKey';
 import {
@@ -126,23 +128,23 @@ const promotionTermsUrl = (promoCode: string) =>
 
 function paperCheckoutUrl(
 	productKey: ActiveProductKey,
-	productOptions: ProductOptions,
+	ratePlanKey: PaperRatePlanKey,
 	promoCode?: Option<string>,
 	abTestName?: string,
 ) {
-	const url = `${getPaperOrigin(productOptions)}/uk/checkout`;
+	const url = `${getPaperOrigin(ratePlanKey)}/uk/checkout`;
 
 	const params = abTestName
 		? {
 				[abTestName]: 'true',
 				promoCode,
 				product: productKey,
-				ratePlan: productOptions,
+				ratePlan: ratePlanKey,
 		  }
 		: {
 				promoCode,
 				product: productKey,
-				ratePlan: productOptions,
+				ratePlan: ratePlanKey,
 		  };
 
 	return addQueryParamsToURL(url, params);

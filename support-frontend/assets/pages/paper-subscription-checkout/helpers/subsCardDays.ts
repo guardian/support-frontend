@@ -1,5 +1,5 @@
+import type { PaperRatePlanKey } from 'helpers/productCatalog';
 import { formatMachineDate } from 'helpers/utilities/dateConversions';
-import type { ActivePaperProductOptions } from '../../../helpers/productCatalogToProductOption';
 import type { DayOfWeekIndex } from './homeDeliveryDays';
 
 const additionalDays = [
@@ -106,10 +106,10 @@ const getFormattedStartDate = (startDate: Date): string => {
 
 const getPaymentStartDate = (
 	date: number,
-	productOption: ActivePaperProductOptions,
+	ratePlanKey: PaperRatePlanKey,
 ): Date => {
 	const day = new Date(date).getDay() as DayOfWeekIndex;
-	const delay = additionalDays[day][productOption];
+	const delay = additionalDays[day][ratePlanKey];
 	const delayInMils = delay * milsInADay;
 	return new Date(date + delayInMils);
 };

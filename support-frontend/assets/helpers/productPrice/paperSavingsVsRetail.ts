@@ -1,13 +1,12 @@
 import type { WindowProductCatalog } from 'helpers/globalsAndSwitches/window';
+import { paperRatePlanKeys } from 'helpers/productCatalog';
 import { newspaperProductKeys } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
-import { ActivePaperProductTypes } from '../productCatalogToProductOption';
 
 function getMaxSavingVsRetail(productCatalog: WindowProductCatalog): number {
 	const allSavings = newspaperProductKeys.flatMap((productKey) =>
-		ActivePaperProductTypes.map(
-			(productOption) =>
-				productCatalog[productKey]?.ratePlans[productOption]?.savingVsRetail ??
-				0,
+		paperRatePlanKeys.map(
+			(ratePlanKey) =>
+				productCatalog[productKey]?.ratePlans[ratePlanKey]?.savingVsRetail ?? 0,
 		),
 	);
 

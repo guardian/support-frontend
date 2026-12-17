@@ -86,12 +86,12 @@ describe('getHomeDeliveryDays', () => {
 	});
 
 	it('delivers first Sixday paper 6 days later if ordered on a Thursday', () => {
-		const days = getHomeDeliveryDays(thursday, 'Sixday');
+		const days = getHomeDeliveryDays(thursday, 'SixdayPlus');
 		expect(formatMachineDate(days[0]!)).toEqual('2019-03-06');
 	});
 
 	it('delivers first Weekend paper 9 days later if ordered on a Thursday', () => {
-		const days = getHomeDeliveryDays(thursday, 'Weekend');
+		const days = getHomeDeliveryDays(thursday, 'WeekendPlus');
 		expect(formatMachineDate(days[0]!)).toEqual('2019-03-09');
 	});
 
@@ -101,12 +101,12 @@ describe('getHomeDeliveryDays', () => {
 	});
 
 	it('delivers first Weekend paper 5 days later if ordered on a Monday', () => {
-		const days = getHomeDeliveryDays(monday, 'Weekend');
+		const days = getHomeDeliveryDays(monday, 'WeekendPlus');
 		expect(formatMachineDate(days[0]!)).toEqual('2019-03-02');
 	});
 
 	it('delivers first Everyday paper 4 days later if ordered on a Saturday', () => {
-		const days = getHomeDeliveryDays(saturday, 'Everyday');
+		const days = getHomeDeliveryDays(saturday, 'EverydayPlus');
 		expect(formatMachineDate(days[0]!)).toEqual('2019-03-06');
 	});
 });

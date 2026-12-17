@@ -1,4 +1,4 @@
-import type { ProductOptions } from '@modules/product/productOptions';
+import type { PaperRatePlanKey } from 'helpers/productCatalog';
 
 // ----- Types ----- //
 type Domain = 'thegulocal.com' | 'code.dev-theguardian.com' | 'theguardian.com';
@@ -59,8 +59,8 @@ function addQueryParamsToURL(
 	return url.replace(/\?$/, ''); // removes ? when no params
 }
 
-function getPaperOrigin(productOptions: ProductOptions): string {
-	return productOptions === 'Sunday'
+function getPaperOrigin(ratePlanKey: PaperRatePlanKey): string {
+	return ratePlanKey === 'Sunday'
 		? getOriginAndForceSubdomain('observer')
 		: getOrigin();
 }
