@@ -1,5 +1,5 @@
 import type { ActiveProductKey } from 'helpers/productCatalog';
-import type { ActivePaperProductOptions } from 'helpers/productCatalogToProductOption';
+import type { PaperRatePlanKey } from 'helpers/productCatalog';
 import {
 	getDeliveryDays,
 	getNextDeliveryDay,
@@ -60,7 +60,7 @@ const getWeeklyDeliveryDate = (testDate?: number): Date => {
 
 const getProductFirstDeliveryDate = (
 	productKey: ActiveProductKey,
-	paperProductOptions?: ActivePaperProductOptions,
+	paperRatePlanKey?: PaperRatePlanKey,
 ): Date | undefined => {
 	switch (productKey) {
 		case 'GuardianAdLite':
@@ -71,15 +71,15 @@ const getProductFirstDeliveryDate = (
 		}
 		case 'NationalDelivery':
 		case 'HomeDelivery':
-			if (paperProductOptions === undefined) {
+			if (paperRatePlanKey === undefined) {
 				return undefined;
 			}
-			return getHomeDeliveryDates(Date.now(), paperProductOptions)[0];
+			return getHomeDeliveryDates(Date.now(), paperRatePlanKey)[0];
 		case 'SubscriptionCard': {
-			if (paperProductOptions === undefined) {
+			if (paperRatePlanKey === undefined) {
 				return undefined;
 			}
-			return getSubscriptionCardDate(Date.now(), paperProductOptions);
+			return getSubscriptionCardDate(Date.now(), paperRatePlanKey);
 		}
 		default:
 			return undefined;

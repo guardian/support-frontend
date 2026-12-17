@@ -1,22 +1,21 @@
 import { SvgInfoRound } from '@guardian/source/react-components';
-import type { PaperFulfilmentOptions } from '@modules/product/fulfilmentOptions';
-import { HomeDelivery } from '@modules/product/fulfilmentOptions';
 import { observerLinks } from 'helpers/legal';
+import type { PaperLandingProductKey } from '../helpers/paperLandingProductKey';
 import { productInfoWrapper } from './PaperLandingTsAndCsStyles';
 import PaperPromotionExpiries from './PaperPromotionExpiries';
 
 type PaperLandingTsAndCsProps = {
-	paperFulfilment: PaperFulfilmentOptions;
+	productKey: PaperLandingProductKey;
 };
 export default function PaperLandingTsAndCs({
-	paperFulfilment,
+	productKey,
 }: PaperLandingTsAndCsProps): JSX.Element {
 	return (
 		<>
 			<div css={productInfoWrapper}>
 				<SvgInfoRound size="medium" />
 				<p>
-					{paperFulfilment === HomeDelivery && 'Delivery is included. '}
+					{productKey === 'HomeDelivery' && 'Delivery is included. '}
 					You can cancel your subscription at any time. Sunday only
 					subscriptions for The Observer are offered by Tortoise Media Ltd.
 					Tortoise Media's{' '}

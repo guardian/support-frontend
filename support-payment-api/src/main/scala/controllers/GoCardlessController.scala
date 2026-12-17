@@ -36,7 +36,11 @@ class GoCardlessController(
           )
       }
     }
-    .withLogging(this.getClass.getCanonicalName, "checkBankAccount")
+    .withLogging(
+      this.getClass.getCanonicalName,
+      "checkBankAccount",
+      summariseRequest = CheckDirectDebitDetailsData.logSummary,
+    )
 
   private def checkBankAccountErrorToResponse(error: Throwable) = error match {
     case goCardlessApiException: GoCardlessApiException =>

@@ -6,7 +6,6 @@ import {
 	textSans12,
 } from '@guardian/source/foundations';
 import type { CountryGroupId } from '@modules/internationalisation/countryGroup';
-import type { PaperFulfilmentOptions } from '@modules/product/fulfilmentOptions';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import {
 	guardianWeeklyTermsLink,
@@ -20,7 +19,7 @@ import type {
 	ActiveProductKey,
 	ActiveRatePlanKey,
 } from 'helpers/productCatalog';
-import type { ActivePaperProductOptions } from 'helpers/productCatalogToProductOption';
+import type { PaperRatePlanKey } from 'helpers/productCatalog';
 import {
 	getBillingPeriodNoun,
 	getBillingPeriodTitle,
@@ -31,6 +30,7 @@ import { formatUserDate } from 'helpers/utilities/dateFormatting';
 import { getProductFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
 import { useDmccLayout } from 'pages/[countryGroupId]/helpers/useDMCCLayout';
 import type { StudentDiscount } from 'pages/[countryGroupId]/student/helpers/discountDetails';
+import type { NewspaperProductKey } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
 import {
 	isGuardianWeeklyDigitalProduct,
 	isObserverProduct,
@@ -65,19 +65,18 @@ function getStudentPrice(
 const printShareTsAndCs =
 	'We will share your contact and subscription details with our fulfilment partners';
 function paperTsAndCs(
-	paperFulfilmentOption: PaperFulfilmentOptions,
+	productKey: NewspaperProductKey,
 	deliveryDate?: Date,
 ): JSX.Element {
+	const isCollection = productKey === 'SubscriptionCard';
 	const noDateTsAndCs = `Your first payment will be taken on the ${
-		paperFulfilmentOption === 'HomeDelivery'
+		!isCollection
 			? 'day you receive your first newspaper'
 			: 'expected delivery date of the subscription card'
 	}.`;
 	const deliveryTsAndCs = deliveryDate
 		? `Your first payment will be taken on ${formatUserDate(deliveryDate)}${
-				paperFulfilmentOption === 'HomeDelivery'
-					? ' when your first newspaper is delivered'
-					: ''
+				!isCollection ? ' when your first newspaper is delivered' : ''
 		  }.`
 		: noDateTsAndCs;
 
@@ -95,10 +94,7 @@ function paperTsAndCs(
 			</div>
 			<div>
 				{printShareTsAndCs}
-				{paperFulfilmentOption === 'Collection'
-					? ' to provide you with your subscription card'
-					: ''}
-				.
+				{isCollection ? ' to provide you with your subscription card' : ''}.
 			</div>
 		</>
 	);
@@ -164,7 +160,7 @@ export function PaymentTsAndCs({
 	const isObserver = isObserverProduct(productKey, ratePlanKey);
 	const deliveryDate = getProductFirstDeliveryDate(
 		productKey,
-		ratePlanKey as ActivePaperProductOptions,
+		ratePlanKey as PaperRatePlanKey,
 	);
 
 	if (isObserver && isPrintDmcc) {
@@ -356,9 +352,9 @@ export function PaymentTsAndCs({
 					: supporterPlusTsAndCs(countryGroupId, promotion)}
 			</div>
 		),
-		NationalDelivery: paperTsAndCs('HomeDelivery', deliveryDate),
+		NationalDelivery: paperTsAndCs('NationalDelivery', deliveryDate),
 		HomeDelivery: paperTsAndCs('HomeDelivery', deliveryDate),
-		SubscriptionCard: paperTsAndCs('Collection', deliveryDate),
+		SubscriptionCard: paperTsAndCs('SubscriptionCard', deliveryDate),
 		GuardianWeeklyDomestic: weeklyTsAndCs(
 			productKey,
 			ratePlanKey,

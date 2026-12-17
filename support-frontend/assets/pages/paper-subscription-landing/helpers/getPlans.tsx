@@ -1,14 +1,13 @@
 import { getCurrencyByCode } from '@modules/internationalisation/currency';
 import { BillingPeriod } from '@modules/product/billingPeriod';
-import type { PaperFulfilmentOptions } from '@modules/product/fulfilmentOptions';
-import type { PaperProductOptions } from '@modules/product/productOptions';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import type { ReactNode } from 'react';
 import type { Product } from 'components/product/productOption';
 import { simpleFormatAmount } from 'helpers/forms/checkouts';
 import type { WindowProductCatalog } from 'helpers/globalsAndSwitches/window';
 import { extendedGlyph } from 'helpers/internationalisation/currency';
-import { ActivePaperProductTypes } from 'helpers/productCatalogToProductOption';
+import type { PaperRatePlanKey } from 'helpers/productCatalog';
+import { paperRatePlanKeys } from 'helpers/productCatalog';
 import { getAppliedPromotion } from 'helpers/productPrice/appliedPromotion';
 import { getDiscountedPrice } from 'helpers/productPrice/discountedPrice';
 import { getDiscountVsRetail } from 'helpers/productPrice/paperSavingsVsRetail';
@@ -20,15 +19,12 @@ import {
 } from 'helpers/productPrice/subscriptions';
 import { paperCheckoutUrl } from 'helpers/urls/routes';
 import { logException } from 'helpers/utilities/logger';
-import getPlanData from '../planData';
+import { getPaperPlanData } from '../planData';
+import {
+	getPaperLandingTabHash,
+	type PaperLandingProductKey,
+} from './paperLandingProductKey';
 import { getProductLabel, getTitle } from './products';
-
-// The landing page only has Collection and HomeDelivery tabs. NationalDelivery
-// is chosen at checkout based on postcode, so it is not shown here.
-const getLandingPageProductKey = (
-	fulfilmentOption: PaperFulfilmentOptions,
-): 'SubscriptionCard' | 'HomeDelivery' =>
-	fulfilmentOption === 'Collection' ? 'SubscriptionCard' : 'HomeDelivery';
 
 const showPrice = (price: number): string =>
 	`${extendedGlyph('GBP')}${fixDecimals(price)}`;
@@ -97,16 +93,16 @@ const getSavingsText = (
 };
 
 const getUnavailableOutsideLondon = (
-	fulfilmentOption: PaperFulfilmentOptions,
-	productOption: PaperProductOptions,
+	productKey: PaperLandingProductKey,
+	ratePlanKey: PaperRatePlanKey,
 ) =>
-	fulfilmentOption === 'HomeDelivery' &&
-	(productOption === 'Sunday' || productOption === 'SaturdayPlus');
+	productKey === 'HomeDelivery' &&
+	(ratePlanKey === 'Sunday' || ratePlanKey === 'SaturdayPlus');
 
 // ---- Plans ----- //
 const copy: Record<
-	PaperFulfilmentOptions,
-	Record<PaperProductOptions, JSX.Element>
+	PaperLandingProductKey,
+	Record<PaperRatePlanKey, JSX.Element>
 > = {
 	HomeDelivery: {
 		Sunday: (
@@ -142,7 +138,7 @@ const copy: Record<
 			</>
 		),
 	},
-	Collection: {
+	SubscriptionCard: {
 		Sunday: (
 			<>
 				{' '}
@@ -177,36 +173,31 @@ const copy: Record<
 };
 
 export const getPlans = ({
-	fulfilmentOption,
+	productKey,
 	productCatalog,
 	promotions,
 	promoCode,
 }: {
-	fulfilmentOption: PaperFulfilmentOptions;
+	productKey: PaperLandingProductKey;
 	productCatalog: WindowProductCatalog;
 	promotions: PromoWithCatalogInformation[];
 	promoCode?: string;
 }): Product[] => {
-	const productKey = getLandingPageProductKey(fulfilmentOption);
-
-	const ratePlansWithPrices = ActivePaperProductTypes.filter(
-		(productOption) =>
-			productOption.endsWith('Plus') || productOption === 'Sunday',
-	).flatMap((productOption) => {
-		const ratePlan = productCatalog[productKey]?.ratePlans[productOption];
+	const ratePlansWithPrices = paperRatePlanKeys.flatMap((ratePlanKey) => {
+		const ratePlan = productCatalog[productKey]?.ratePlans[ratePlanKey];
 		const price = ratePlan?.pricing.GBP;
 		if (!ratePlan || price === undefined) {
-			logException(`No price found for ${productKey} ${productOption}`);
+			logException(`No price found for ${productKey} ${ratePlanKey}`);
 			return [];
 		}
-		return [{ productOption, ratePlan, price }];
+		return [{ ratePlanKey, ratePlan, price }];
 	});
 
-	return ratePlansWithPrices.map(({ productOption, ratePlan, price }) => {
+	return ratePlansWithPrices.map(({ ratePlanKey, ratePlan, price }) => {
 		const promotion = getAppliedPromotion(
 			promotions,
 			productKey,
-			productOption,
+			ratePlanKey,
 			promoCode,
 		);
 		const discountedPrice = promotion?.discount
@@ -214,21 +205,24 @@ export const getPlans = ({
 			: undefined;
 		// The asterisk refers to the promo terms, which NewspaperRatePlanCard only
 		// shows for the Guardian (Plus) products, not the Observer (Sunday)
-		const showAsterisk = productOption.endsWith('Plus');
+		const showAsterisk = ratePlanKey.endsWith('Plus');
 
 		const trackingProperties: TrackingProperties = {
-			id: `subscribe_now_cta-${[productOption, fulfilmentOption].join()}`,
+			id: `subscribe_now_cta-${[
+				ratePlanKey,
+				getPaperLandingTabHash(productKey),
+			].join()}`,
 			product: 'Paper',
 			componentType: 'ACQUISITIONS_BUTTON',
 		};
-		const showLabel = productOption === 'SixdayPlus';
+		const showLabel = ratePlanKey === 'SixdayPlus';
 
 		return {
-			title: getTitle(productOption),
+			title: getTitle(ratePlanKey),
 			price: showPrice(discountedPrice ?? price),
 			href: paperCheckoutUrl(
-				fulfilmentOption,
-				productOption,
+				productKey,
+				ratePlanKey,
 				promotion?.promoCode ?? null,
 			),
 			onClick: sendTrackingEventsOnClick(trackingProperties),
@@ -237,9 +231,9 @@ export const getPlans = ({
 			priceCopy: getPriceCopyString(
 				price,
 				promotion,
-				copy[fulfilmentOption][productOption],
+				copy[productKey][ratePlanKey],
 			),
-			planData: getPlanData(productOption, fulfilmentOption),
+			planData: getPaperPlanData(productKey, ratePlanKey),
 			offerCopy:
 				promotion?.discount?.amount && discountedPrice !== undefined
 					? getOfferText(
@@ -251,11 +245,11 @@ export const getPlans = ({
 					: '',
 			savingsText: getSavingsText(price, ratePlan.savingVsRetail, promotion),
 			showLabel,
-			productLabel: getProductLabel(productOption),
+			productLabel: getProductLabel(ratePlanKey),
 			promotion,
 			unavailableOutsideLondon: getUnavailableOutsideLondon(
-				fulfilmentOption,
-				productOption,
+				productKey,
+				ratePlanKey,
 			),
 		};
 	});

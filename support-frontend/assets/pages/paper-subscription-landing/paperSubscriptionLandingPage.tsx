@@ -32,7 +32,7 @@ export function PaperLandingPage({
 	productCatalog,
 	promotions,
 	promoCode,
-	fulfilment,
+	productKey,
 }: PaperLandingPropTypes) {
 	const landingPageCopy = getSanitisedLandingPageCopy(
 		getLandingPageCopy(promotions, promoCode),
@@ -51,7 +51,7 @@ export function PaperLandingPage({
 				productCatalog={productCatalog}
 				promotions={promotions}
 				promoCode={promoCode}
-				fulfilment={fulfilment}
+				productKey={productKey}
 			/>
 		</PageScaffold>
 	);

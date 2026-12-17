@@ -24,7 +24,12 @@ object ActionOps {
 
   implicit class Extension[A](action: Action[A]) extends LazyLogging {
 
-    def withLogging(class1: String, message: String, logId: LogId = LogId.unsafe): Action[A] = new Action[A] {
+    def withLogging(
+        class1: String,
+        message: String,
+        logId: LogId = LogId.unsafe,
+        summariseRequest: A => String = prettyPrint[A] _,
+    ): Action[A] = new Action[A] {
       override def parser: BodyParser[A] = new BodyParser[A] {
         override def apply(requestHeader: RequestHeader): Accumulator[ByteString, Either[Result, A]] = {
           val parsed = action.parser.apply(requestHeader)
@@ -33,7 +38,7 @@ object ActionOps {
               logger.warn(s"${logId.value}: action $class1.$message failed with: $result")
               Left(result)
             case Right(a) =>
-              logger.info(s"${logId.value}: action $class1.$message started with:\n${prettyPrint(a)}")
+              logger.info(s"${logId.value}: action $class1.$message started with:\n${summariseRequest(a)}")
               Right(a)
           }(executionContext)
         }

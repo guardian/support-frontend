@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import type { ActivePaperProductOptions } from '../../../helpers/productCatalogToProductOption';
+import type { PaperRatePlanKey } from 'helpers/productCatalog';
 
 const additionalDays = [
 	{
@@ -83,9 +83,9 @@ const additionalDays = [
 
 export const getSubscriptionCardDate = (
 	date: number,
-	productOption: ActivePaperProductOptions,
+	ratePlanKey: PaperRatePlanKey,
 ): Date => {
 	const dateJs = dayjs(date);
-	const dayOffset = additionalDays[dateJs.day()][productOption];
+	const dayOffset = additionalDays[dateJs.day()][ratePlanKey];
 	return dateJs.add(dayOffset, 'day').toDate();
 };

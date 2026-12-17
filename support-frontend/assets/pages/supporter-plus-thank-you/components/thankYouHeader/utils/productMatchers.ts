@@ -3,11 +3,18 @@ import type {
 	ActiveRatePlanKey,
 } from 'helpers/productCatalog';
 
-const paperProductsKeys: ActiveProductKey[] = [
+export const newspaperProductKeys = [
 	'NationalDelivery',
 	'HomeDelivery',
 	'SubscriptionCard',
-] as const;
+] as const satisfies readonly ActiveProductKey[];
+
+export type NewspaperProductKey = (typeof newspaperProductKeys)[number];
+
+const isNewspaperProductKey = (
+	productKey: ActiveProductKey,
+): productKey is NewspaperProductKey =>
+	(newspaperProductKeys as readonly ActiveProductKey[]).includes(productKey);
 
 const guardianWeeklyKeys: ActiveProductKey[] = [
 	'GuardianWeeklyDomestic',
@@ -21,7 +28,7 @@ const contributionProductKeys: ActiveProductKey[] = [
 ] as const;
 
 const printProductsKeys: ActiveProductKey[] = [
-	...paperProductsKeys,
+	...newspaperProductKeys,
 	...guardianWeeklyKeys,
 ];
 
@@ -43,7 +50,7 @@ export function isDMCCPrintProduct(
 			'ThreeMonthGift',
 		].includes(ratePlanKey);
 	const validPaperDmcc =
-		paperProductsKeys.includes(productKey) &&
+		isNewspaperProductKey(productKey) &&
 		[
 			'EverydayPlus',
 			'SixdayPlus',

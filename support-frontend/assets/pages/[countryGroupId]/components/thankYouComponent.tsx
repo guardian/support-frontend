@@ -15,6 +15,7 @@ import {
 	type ActiveRatePlanKey,
 	productCatalogDescription,
 } from 'helpers/productCatalog';
+import type { PaperRatePlanKey } from 'helpers/productCatalog';
 import { ratePlanToBillingPeriod } from 'helpers/productPrice/billingPeriods';
 import { get } from 'helpers/storage/cookie';
 import {
@@ -37,7 +38,6 @@ import {
 import type { BenefitsCheckListData } from '../../../components/checkoutBenefits/benefitsCheckList';
 import ThankYouModules from '../../../components/thankYou/thankyouModules';
 import type { LandingPageVariant } from '../../../helpers/globalsAndSwitches/landingPageSettings';
-import type { ActivePaperProductOptions } from '../../../helpers/productCatalogToProductOption';
 import { getSupportRegionIdConfig } from '../../supportRegionConfig';
 import { filterBenefits } from '../checkout/helpers/benefitsChecklist';
 import type { getThankYouOrder } from '../checkout/helpers/sessionStorage';
@@ -205,10 +205,7 @@ export function ThankYouComponent({
 
 	const deliveryStart =
 		order.deliveryDate ??
-		getProductFirstDeliveryDate(
-			productKey,
-			ratePlanKey as ActivePaperProductOptions,
-		);
+		getProductFirstDeliveryDate(productKey, ratePlanKey as PaperRatePlanKey);
 	const startDate = deliveryStart ? formatUserDate(deliveryStart) : undefined;
 	const thankYouModuleData = getThankYouModuleData({
 		productKey,

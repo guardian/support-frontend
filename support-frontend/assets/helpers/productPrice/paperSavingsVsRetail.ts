@@ -1,21 +1,12 @@
-import type { ProductKey } from '@modules/product-catalog/productCatalog';
 import type { WindowProductCatalog } from 'helpers/globalsAndSwitches/window';
-import { ActivePaperProductTypes } from '../productCatalogToProductOption';
-
-// Defined locally because importing newspaperProducts from the product-catalog
-// module pulls the catalog zod schema into the bundle
-const paperProductKeys = [
-	'SubscriptionCard',
-	'HomeDelivery',
-	'NationalDelivery',
-] as const satisfies readonly ProductKey[];
+import { paperRatePlanKeys } from 'helpers/productCatalog';
+import { newspaperProductKeys } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
 
 function getMaxSavingVsRetail(productCatalog: WindowProductCatalog): number {
-	const allSavings = paperProductKeys.flatMap((productKey) =>
-		ActivePaperProductTypes.map(
-			(productOption) =>
-				productCatalog[productKey]?.ratePlans[productOption]?.savingVsRetail ??
-				0,
+	const allSavings = newspaperProductKeys.flatMap((productKey) =>
+		paperRatePlanKeys.map(
+			(ratePlanKey) =>
+				productCatalog[productKey]?.ratePlans[ratePlanKey]?.savingVsRetail ?? 0,
 		),
 	);
 

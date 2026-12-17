@@ -1,38 +1,21 @@
-import type {
-	PaperProductOptions,
-	ProductOptions,
-} from '@modules/product/productOptions';
-import {
-	Everyday,
-	EverydayPlus,
-	SaturdayPlus,
-	Sixday,
-	SixdayPlus,
-	WeekendPlus,
-} from '@modules/product/productOptions';
+import type { PaperRatePlanKey } from 'helpers/productCatalog';
 
-export const getTitle = (productOption: ProductOptions) => {
-	switch (productOption) {
-		case Sixday:
-			return 'Six day';
-
-		case Everyday:
+export const getTitle = (ratePlanKey: PaperRatePlanKey) => {
+	switch (ratePlanKey) {
+		case 'EverydayPlus':
 			return 'Every day';
 
-		case EverydayPlus:
-			return 'Every day';
-
-		case SixdayPlus:
+		case 'SixdayPlus':
 			return 'Six day';
 
-		case WeekendPlus:
+		case 'WeekendPlus':
 			return 'Weekend';
 
-		case SaturdayPlus:
+		case 'SaturdayPlus':
 			return 'Saturday';
 
-		default:
-			return productOption;
+		case 'Sunday':
+			return 'Sunday';
 	}
 };
 
@@ -51,9 +34,9 @@ export type ProductLabelProps = {
 	channel: Channel;
 };
 export const getProductLabel = (
-	productOption: PaperProductOptions,
+	ratePlanKey: PaperRatePlanKey,
 ): ProductLabelProps => {
-	switch (productOption) {
+	switch (ratePlanKey) {
 		case 'Sunday':
 			return {
 				text: 'The Observer, digital & print',

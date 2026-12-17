@@ -3,8 +3,8 @@ import { space } from '@guardian/source/foundations';
 import {
 	type ActiveProductKey,
 	type ActiveRatePlanKey,
+	type PaperRatePlanKey,
 } from 'helpers/productCatalog';
-import type { ActivePaperProductOptions } from 'helpers/productCatalogToProductOption';
 import { formatUserDate } from 'helpers/utilities/dateFormatting';
 import { getProductFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
 import {
@@ -111,10 +111,7 @@ export function OrderSummaryTsAndCsDmcca({
 }: OrderSummaryTsAndCsDmccaProps): JSX.Element | null {
 	const deliveryStart = isGuardianWeeklyGiftProduct(productKey, ratePlanKey)
 		? weeklyGiftDeliveryDate
-		: getProductFirstDeliveryDate(
-				productKey,
-				ratePlanKey as ActivePaperProductOptions,
-		  );
+		: getProductFirstDeliveryDate(productKey, ratePlanKey as PaperRatePlanKey);
 	const summaryTsAndCs = getSummaryTsAndCs(
 		productKey,
 		ratePlanKey,
