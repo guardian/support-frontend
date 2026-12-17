@@ -1,17 +1,19 @@
-import { formatMachineDate } from 'helpers/utilities/dateFormatting';
+import dayjs from 'dayjs';
 import { getSubscriptionCardDate } from '../subscriptionCardDate';
 
 describe('getSubscriptionCardDate', () => {
 	it('returns the correct payment start date', () => {
 		const today = 1596727469480;
+		const everyday = dayjs('2020-08-17').valueOf();
+		const weekendOrSaturday = dayjs('2020-08-22').valueOf();
 
 		const day = getSubscriptionCardDate(today, 'EverydayPlus');
-		expect(formatMachineDate(day)).toBe('2020-08-17');
+		expect(day.setHours(0, 0, 0, 0)).toEqual(everyday);
 
 		const day2 = getSubscriptionCardDate(today, 'WeekendPlus');
-		expect(formatMachineDate(day2)).toBe('2020-08-22');
+		expect(day2.setHours(0, 0, 0, 0)).toEqual(weekendOrSaturday);
 
 		const day3 = getSubscriptionCardDate(today, 'SaturdayPlus');
-		expect(formatMachineDate(day3)).toBe('2020-08-22');
+		expect(day3.setHours(0, 0, 0, 0)).toEqual(weekendOrSaturday);
 	});
 });
