@@ -10,8 +10,8 @@ import { useDmccLayout } from 'pages/[countryGroupId]/helpers/useDMCCLayout';
 import { PaymentTsAndCs } from './paymentTsAndCs';
 
 // Mocking product deliveryDate
-jest.mock('pages/[countryGroupId]/checkout/helpers/deliveryDays', () => ({
-	getProductFirstDeliveryDate: () => 'Sunday, September 21, 2025',
+jest.mock('pages/[countryGroupId]/checkout/helpers/firstDeliveryDate', () => ({
+	getFirstDeliveryDate: () => 'Sunday, September 21, 2025',
 }));
 
 // Mocking FeatureSwitchProvider

@@ -1,19 +1,15 @@
-import type { ActiveProductKey } from 'helpers/productCatalog';
-import type { PaperRatePlanKey } from 'helpers/productCatalog';
 import {
 	getDeliveryDays,
 	getNextDeliveryDay,
 	numberOfWeeksWeDeliverTo,
 } from 'helpers/subscriptionsForms/deliveryDays';
 import { formatMachineDate } from 'helpers/utilities/dateFormatting';
-import { getHomeDeliveryDates } from 'pages/paper-subscription-checkout/helpers/homeDeliveryDays';
-import { getSubscriptionCardDate } from 'pages/paper-subscription-checkout/helpers/subscriptionCardDate';
 
-const extraDelayCutoffWeekday = 3;
 const normalDelayWeeks = 1;
 const extraDelayWeeks = 2;
+const extraDelayCutoffWeekday = 3;
 
-const getWeeklyDays = (testDate?: number): Date[] => {
+export const getWeeklyDates = (testDate?: number): Date[] => {
 	const now = new Date(testDate ?? new Date().getTime());
 	const currentWeekday = now.getDay();
 
@@ -49,41 +45,10 @@ const getWeeklyDays = (testDate?: number): Date[] => {
 	return publicationStartDays;
 };
 
-// For GuardianWeekly take first available delivery date
-const getWeeklyDeliveryDate = (testDate?: number): Date => {
-	const result = getWeeklyDays(testDate)[0];
+export const getFirstWeeklyDeliveryDate = (testDate?: number): Date => {
+	const result = getWeeklyDates(testDate)[0];
 	if (result === undefined) {
 		throw new Error('We could not find a valid weekly delivery date');
 	}
 	return result;
 };
-
-const getProductFirstDeliveryDate = (
-	productKey: ActiveProductKey,
-	paperRatePlanKey?: PaperRatePlanKey,
-): Date | undefined => {
-	switch (productKey) {
-		case 'GuardianAdLite':
-			return new Date();
-		case 'GuardianWeeklyDomestic':
-		case 'GuardianWeeklyRestOfWorld': {
-			return getWeeklyDeliveryDate();
-		}
-		case 'NationalDelivery':
-		case 'HomeDelivery':
-			if (paperRatePlanKey === undefined) {
-				return undefined;
-			}
-			return getHomeDeliveryDates(Date.now(), paperRatePlanKey)[0];
-		case 'SubscriptionCard': {
-			if (paperRatePlanKey === undefined) {
-				return undefined;
-			}
-			return getSubscriptionCardDate(Date.now(), paperRatePlanKey);
-		}
-		default:
-			return undefined;
-	}
-};
-
-export { getWeeklyDays, getWeeklyDeliveryDate, getProductFirstDeliveryDate };

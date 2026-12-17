@@ -1,7 +1,10 @@
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 import { formatMachineDate } from 'helpers/utilities/dateFormatting';
-import { getWeeklyDays, getWeeklyDeliveryDate } from '../deliveryDays';
+import {
+	getFirstWeeklyDeliveryDate,
+	getWeeklyDates,
+} from 'pages/paper-subscription-checkout/helpers/weeklyDeliveryDate';
 
 function getDaysBetween(start: Dayjs, end: Dayjs) {
 	const range = [];
@@ -48,7 +51,7 @@ const weeklyDayTests = [
 ];
 describe.each(weeklyDayTests)('getWeeklyDays', ({ desc, day, weeklyDate }) => {
 	it(desc, () => {
-		const days = getWeeklyDays(day);
+		const days = getWeeklyDates(day);
 		if (weeklyDate) {
 			expect(formatMachineDate(days[0]!)).toEqual(weeklyDate);
 		} else {
@@ -67,7 +70,9 @@ describe('getWeeklyDeliveryDate', () => {
 		const daysInCurrentYear = getDaysBetween(startDate, endDate);
 
 		daysInCurrentYear.map((day) => {
-			const deliveryDate = dayjs(getWeeklyDeliveryDate(day.toDate().getTime()));
+			const deliveryDate = dayjs(
+				getFirstWeeklyDeliveryDate(day.toDate().getTime()),
+			);
 			const eightDaysTime = day.add(8, 'day'); // earliest is before wednesday midnight, it delivers the Weekly on Friday week
 			expect(deliveryDate.isAfter(eightDaysTime)).toBe(true);
 		});

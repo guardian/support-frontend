@@ -3,7 +3,7 @@ import {
 	canDeliverOnNextDeliveryDay,
 	daysTillNextDelivery,
 	getHomeDeliveryDates,
-} from '../homeDeliveryDays';
+} from '../homeDeliveryDates';
 
 const DeliveryDays = {
 	Sunday: 0,

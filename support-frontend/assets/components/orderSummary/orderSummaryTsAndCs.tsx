@@ -11,7 +11,7 @@ import {
 	ratePlanToBillingPeriod,
 } from 'helpers/productPrice/billingPeriods';
 import { formatUserDate } from 'helpers/utilities/dateFormatting';
-import { getProductFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
+import { getFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/firstDeliveryDate';
 import {
 	isPaperPlusSub,
 	isSundayOnlyNewspaperSub,
@@ -57,7 +57,7 @@ export function OrderSummaryTsAndCs({
 	); // promoMessage expected to be a string like: "£10.49/month for the first 6 months, then £20.99/month"
 	const deliveryStart =
 		deliveryDate ??
-		getProductFirstDeliveryDate(productKey, ratePlanKey as PaperRatePlanKey);
+		getFirstDeliveryDate(productKey, ratePlanKey as PaperRatePlanKey);
 	const deliveryStartDate = deliveryStart ? formatUserDate(deliveryStart) : '';
 	const rateDescriptor = ratePlanDescription ?? ratePlanKey;
 

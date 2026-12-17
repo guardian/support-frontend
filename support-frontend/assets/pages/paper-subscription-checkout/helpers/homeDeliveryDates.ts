@@ -1,21 +1,17 @@
+import dayjs from 'dayjs';
 import type { PaperRatePlanKey } from 'helpers/productCatalog';
 import type { Day } from 'helpers/subscriptionsForms/deliveryDays';
 import {
 	getDeliveryDays,
-	jsDayToFulfilmentDay,
+	isoDay,
 	numberOfWeeksWeDeliverTo,
 } from 'helpers/subscriptionsForms/deliveryDays';
-
-type DayOfWeekIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 const everyDayAndSixDay = [3, 3, 3, 3, 6, 5, 4] as const;
 const weekendAndSaturday = [6, 5, 4, 3, 9, 8, 7] as const;
 const sunday = [7, 6, 5, 4, 10, 9, 8] as const;
 
-const getDaysToAdd = (
-	today: DayOfWeekIndex,
-	ratePlanKey: PaperRatePlanKey,
-): number => {
+const getDaysToAdd = (today: Day, ratePlanKey: PaperRatePlanKey): number => {
 	switch (ratePlanKey) {
 		case 'EverydayPlus':
 		case 'SixdayPlus':
@@ -30,7 +26,7 @@ const getDaysToAdd = (
 	}
 };
 
-const daysTillNextDelivery = (
+export const daysTillNextDelivery = (
 	currentWeekDay: number,
 	deliveryDay: number,
 ): number =>
@@ -38,36 +34,29 @@ const daysTillNextDelivery = (
 		? 7 - currentWeekDay + deliveryDay
 		: deliveryDay - currentWeekDay;
 
-const canDeliverOnNextDeliveryDay = (
+export const canDeliverOnNextDeliveryDay = (
 	currentWeekDay: number,
 	deliveryDay: number,
 	delayDays: number,
 ): boolean => daysTillNextDelivery(currentWeekDay, deliveryDay) >= delayDays;
 
-const getHomeDeliveryDates = (
+export const getHomeDeliveryDates = (
 	today: number,
 	ratePlanKey: PaperRatePlanKey,
 ): Date[] => {
-	const currentWeekday = new Date(today).getDay() as DayOfWeekIndex;
-	const delayDays = getDaysToAdd(currentWeekday, ratePlanKey);
-	const deliveryDay: Day = ((currentWeekday + delayDays) % 7) as Day;
+	const dayOfWeek = dayjs(today).day();
+	const dayDelay = getDaysToAdd(dayOfWeek, ratePlanKey);
+	const dayDelivery = ((dayOfWeek + dayDelay) % 7) as Day;
 	const canMakeNextDelivery = canDeliverOnNextDeliveryDay(
-		currentWeekday,
-		deliveryDay,
-		delayDays,
+		dayOfWeek,
+		dayDelivery,
+		dayDelay,
 	);
-	const deliveryIsThisWeek =
-		jsDayToFulfilmentDay(deliveryDay) > jsDayToFulfilmentDay(currentWeekday);
-	const weeksToAdd = canMakeNextDelivery && deliveryIsThisWeek ? 0 : 1;
+	const deliveryThisWeek = isoDay(dayDelivery) > isoDay(dayOfWeek);
+	const weeksToAdd = canMakeNextDelivery && deliveryThisWeek ? 0 : 1;
 	return getDeliveryDays(
 		today,
-		deliveryDay,
+		dayDelivery,
 		numberOfWeeksWeDeliverTo + weeksToAdd,
 	).splice(weeksToAdd);
-};
-
-export {
-	getHomeDeliveryDates,
-	canDeliverOnNextDeliveryDay,
-	daysTillNextDelivery,
 };

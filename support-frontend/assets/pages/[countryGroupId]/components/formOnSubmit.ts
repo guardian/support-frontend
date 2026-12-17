@@ -22,7 +22,7 @@ import {
 	getSupportAbTests,
 } from '../../../helpers/tracking/acquisitions';
 import type { UserType } from '../../../helpers/user/userType';
-import { getProductFirstDeliveryDate } from '../checkout/helpers/deliveryDays';
+import { getFirstDeliveryDate } from '../checkout/helpers/firstDeliveryDate';
 import type { FormPersonalFields } from '../checkout/helpers/formDataExtractors';
 import {
 	extractDeliverableAddressDataFromForm,
@@ -46,14 +46,13 @@ import type { PaymentMethod } from './paymentFields';
 import { FormSubmissionError } from './paymentFields';
 import { CONSENT_ID } from './SimilarProductsConsent';
 
-function getFirstDeliveryDate(
+function getFirstDeliveryDateInclGifts(
 	productKey: ActiveProductKey,
 	ratePlanKey: PaperRatePlanKey,
 	weeklyGiftDeliveryDate?: Date,
 ): string | null {
 	const firstDelivery =
-		weeklyGiftDeliveryDate ??
-		getProductFirstDeliveryDate(productKey, ratePlanKey);
+		weeklyGiftDeliveryDate ?? getFirstDeliveryDate(productKey, ratePlanKey);
 	return firstDelivery ? formatMachineDate(firstDelivery) : null;
 }
 
@@ -102,7 +101,7 @@ export const submitForm = async ({
 		labels: ['generic-checkout'], // Shall we get rid of this now?
 	};
 
-	const firstDeliveryDate = getFirstDeliveryDate(
+	const firstDeliveryDate = getFirstDeliveryDateInclGifts(
 		productKey,
 		ratePlanKey as PaperRatePlanKey,
 		weeklyGiftDeliveryDate,
