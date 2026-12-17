@@ -13,12 +13,6 @@ const extraDelayCutoffWeekday = 3;
 const normalDelayWeeks = 1;
 const extraDelayWeeks = 2;
 
-const addDays = (date: Date, days: number): Date => {
-	const result = new Date(date);
-	result.setDate(result.getDate() + days);
-	return result;
-};
-
 const getWeeklyDays = (testDate?: number): Date[] => {
 	const now = new Date(testDate ?? new Date().getTime());
 	const currentWeekday = now.getDay();
@@ -92,9 +86,4 @@ const getProductFirstDeliveryDate = (
 	}
 };
 
-export {
-	addDays,
-	getWeeklyDays,
-	getWeeklyDeliveryDate,
-	getProductFirstDeliveryDate,
-};
+export { getWeeklyDays, getWeeklyDeliveryDate, getProductFirstDeliveryDate };

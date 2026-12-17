@@ -1,10 +1,7 @@
-// ----- Imports ----- //
-// import type { PaperProductOptions } from '@modules/product/productOptions';
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
-// import type { ActiveProductKey } from 'helpers/productCatalog';
 import { formatMachineDate } from 'helpers/utilities/dateFormatting';
-import { addDays, getWeeklyDays, getWeeklyDeliveryDate } from '../deliveryDays';
+import { getWeeklyDays, getWeeklyDeliveryDate } from '../deliveryDays';
 
 function getDaysBetween(start: Dayjs, end: Dayjs) {
 	const range = [];
@@ -15,25 +12,6 @@ function getDaysBetween(start: Dayjs, end: Dayjs) {
 	}
 	return range;
 }
-describe('addDays', () => {
-	// The addDays function was written to avoid adding a dependency to support-frontend
-	// this test checks its outputs against the Dayjs library to ensure correctness
-	it('matches the output of Dayjs for a range of dates', () => {
-		const testForDateAndNumberOfDays = (
-			startDate: Dayjs,
-			daysToAdd: number,
-		) => {
-			expect(addDays(startDate.toDate(), daysToAdd)).toEqual(
-				startDate.add(daysToAdd, 'day').toDate(),
-			);
-		};
-		testForDateAndNumberOfDays(dayjs('2024-01-01'), 1);
-		testForDateAndNumberOfDays(dayjs('2024-01-01'), 31);
-		testForDateAndNumberOfDays(dayjs('2024-12-31'), 3);
-		testForDateAndNumberOfDays(dayjs('2024-02-28'), 3);
-		testForDateAndNumberOfDays(dayjs('2024-02-29'), 1); // 2024 is a leap year
-	});
-});
 
 // 2019-02-26T10:09:12.198Z
 const tuesday = 1551175752198;
