@@ -3,7 +3,6 @@ import { space } from '@guardian/source/foundations';
 import { InfoSummary } from '@guardian/source-development-kitchen/react-components';
 import type { CountryCode } from '@modules/internationalisation/country';
 import { SupportRegionId } from '@modules/internationalisation/countryGroup';
-import { BillingPeriod } from '@modules/product/billingPeriod';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import { Box, BoxContents } from 'components/checkoutBox/checkoutBox';
 import { ContributionsOrderSummary } from 'components/orderSummary/contributionsOrderSummary';
@@ -14,9 +13,10 @@ import { isContributionsOnlyCountry } from 'helpers/contributions';
 import type { Payment } from 'helpers/forms/checkouts';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
 import {
-	type ActiveProductKey,
-	type ActiveRatePlanKey,
+	type ActiveRatePlanKeyFor,
 	getProductDescription,
+	getRatePlanDescription,
+	type RecurringProductAndRatePlanKey,
 } from 'helpers/productCatalog';
 import type { TaxRateConfig } from 'helpers/salesTax/getEstimatedSalesTaxConfig';
 import { trackComponentClick } from 'helpers/tracking/behaviour';
@@ -55,8 +55,7 @@ const alertStyles = css`
 type CheckoutSummaryProps = {
 	supportRegionId: SupportRegionId;
 	appConfig: AppConfig;
-	productKey: ActiveProductKey;
-	ratePlanKey: ActiveRatePlanKey;
+	productAndRatePlan: RecurringProductAndRatePlanKey;
 	payment: Payment;
 	countryId: CountryCode;
 	landingPageSettings: LandingPageVariant;
@@ -75,8 +74,7 @@ type CheckoutSummaryProps = {
 export default function CheckoutSummary({
 	supportRegionId,
 	appConfig,
-	productKey,
-	ratePlanKey,
+	productAndRatePlan,
 	payment,
 	countryId,
 	landingPageSettings,
@@ -91,6 +89,7 @@ export default function CheckoutSummary({
 	nudgeSettings,
 	dmcc,
 }: CheckoutSummaryProps) {
+	const { productKey, ratePlanKey } = productAndRatePlan;
 	const { originalAmount } = payment;
 	const urlParams = new URLSearchParams(window.location.search);
 	const showBackButton = urlParams.get('backButton') !== 'false';
@@ -98,21 +97,18 @@ export default function CheckoutSummary({
 	const { currency, currencyKey, countryGroupId } =
 		getSupportRegionIdConfig(supportRegionId);
 	const productDescription = getProductDescription(productKey, ratePlanKey);
-	const ratePlanDetail = productDescription.ratePlans[ratePlanKey] ?? {
-		billingPeriod: BillingPeriod.Monthly,
-	};
-	const isRecurringContribution = productKey === 'Contribution';
+	const ratePlanDetail = getRatePlanDescription(productAndRatePlan);
 
 	/**
 	 * Is It a Contribution? URL queryPrice supplied?
 	 *    If queryPrice above ratePlanPrice, in a upgrade to S+ country, invalid amount
 	 */
 	let isInvalidAmount = false;
-	if (isRecurringContribution) {
+	if (productKey === 'Contribution') {
 		const supporterPlusRatePlanPrice =
-			productCatalog.SupporterPlus?.ratePlans[ratePlanKey]?.pricing[
-				currencyKey
-			];
+			productCatalog.SupporterPlus?.ratePlans[
+				ratePlanKey satisfies ActiveRatePlanKeyFor<'SupporterPlus'>
+			]?.pricing[currencyKey];
 		if (originalAmount < 1) {
 			isInvalidAmount = true;
 		}

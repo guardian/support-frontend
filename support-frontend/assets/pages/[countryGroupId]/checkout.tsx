@@ -69,7 +69,10 @@ export function Checkout({
 		productFromQs,
 		ratePlanFromQs,
 	);
-	if (!productAndRatePlan) {
+	if (
+		!productAndRatePlan ||
+		productAndRatePlan.productKey === 'OneTimeContribution'
+	) {
 		const message = `Invalid product and rate plan supplied. Product: ${productFromQs}. Rate Plan: ${ratePlanFromQs} `;
 		logException(message);
 		throw new Error(message);
@@ -295,8 +298,7 @@ export function Checkout({
 					<CheckoutSummary
 						supportRegionId={supportRegionId}
 						appConfig={appConfig}
-						productKey={productKey}
-						ratePlanKey={ratePlanKey}
+						productAndRatePlan={productAndRatePlan}
 						promotion={promotion}
 						payment={payment}
 						countryId={countryId}

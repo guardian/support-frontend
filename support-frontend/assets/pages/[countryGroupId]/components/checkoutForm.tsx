@@ -7,7 +7,6 @@ import {
 } from '@guardian/source-development-kitchen/react-components';
 import type { CountryCode } from '@modules/internationalisation/country';
 import type { SupportRegionId } from '@modules/internationalisation/countryGroup';
-import { BillingPeriod } from '@modules/product/billingPeriod';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import {
 	ExpressCheckoutElement,
@@ -46,8 +45,9 @@ import {
 } from 'helpers/forms/paymentMethods';
 import { isSwitchOn } from 'helpers/globalsAndSwitches/globals';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
-import type { ActiveProductAndRatePlanKey } from 'helpers/productCatalog';
+import type { RecurringProductAndRatePlanKey } from 'helpers/productCatalog';
 import {
+	getRatePlanDescription,
 	productCatalogDescription,
 	showSimilarProductsConsentForRatePlan,
 } from 'helpers/productCatalog';
@@ -139,7 +139,7 @@ type CheckoutFormProps = {
 	appConfig: AppConfig;
 	stripePublicKey: string;
 	isTestUser: boolean;
-	productAndRatePlan: ActiveProductAndRatePlanKey;
+	productAndRatePlan: RecurringProductAndRatePlanKey;
 	payment: Payment;
 	useStripeExpressCheckout: boolean;
 	countryId: CountryCode;
@@ -197,9 +197,7 @@ export default function CheckoutForm({
 
 	const productDescription = productCatalogDescription[productKey];
 	const hasDeliveryAddress = !!productDescription.deliverableTo;
-	const ratePlanDescription = productDescription.ratePlans[ratePlanKey] ?? {
-		billingPeriod: BillingPeriod.Monthly,
-	};
+	const ratePlanDescription = getRatePlanDescription(productAndRatePlan);
 	const isSundayOnly = isSundayOnlyNewspaperSub(productKey, ratePlanKey);
 	const isRecurringContribution = productKey === 'Contribution';
 
@@ -651,8 +649,7 @@ export default function CheckoutForm({
 		setBillingCountry: setBillingCountry,
 	};
 
-	const billingPreposition = productDescription.ratePlans[ratePlanKey]
-		?.fixedTerm
+	const billingPreposition = ratePlanDescription.fixedTerm
 		? `for${isWeeklyGift ? '' : ' a'}`
 		: 'per';
 

@@ -2,6 +2,7 @@ import {
 	type ActiveProductKey,
 	type ActiveRatePlanKey,
 	productCatalogDescription,
+	type ProductDescription,
 } from 'helpers/productCatalog';
 import {
 	headerTitleText,
@@ -55,8 +56,9 @@ export default function GuardianPrintHeading({
 		);
 	}
 
-	const maybeRatePlanDetails =
-		productCatalogDescription[productKey].ratePlans[ratePlanKey];
+	const ratePlans: ProductDescription['ratePlans'] =
+		productCatalogDescription[productKey].ratePlans;
+	const maybeRatePlanDetails = ratePlans[ratePlanKey];
 	const maybeRatePlanDisplayName = maybeRatePlanDetails?.displayName;
 	// This will be something like "Six day package"
 	const ratePlanDisplayName =
