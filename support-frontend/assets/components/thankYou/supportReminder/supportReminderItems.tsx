@@ -7,6 +7,7 @@ import {
 	RadioGroup,
 	SvgArrowRightStraight,
 } from '@guardian/source/react-components';
+import dayjs from 'dayjs';
 import { privacyLink } from 'helpers/legal';
 import { OPHAN_COMPONENT_ID_SET_REMINDER } from 'helpers/thankYouPages/utils/ophan';
 import { trackComponentClick } from 'helpers/tracking/behaviour';
@@ -15,6 +16,7 @@ import {
 	createRecurringReminderEndpoint,
 } from 'helpers/urls/routes';
 import { isCodeOrProd } from 'helpers/urls/url';
+import { formatLongMonth } from 'helpers/utilities/dateFormatting';
 import { logException } from 'helpers/utilities/logger';
 import { catchPromiseHandler } from 'helpers/utilities/promise';
 
@@ -88,12 +90,10 @@ const getDefaultLabel = (date: Date, monthsUntilDate: number, now: Date) => {
 };
 
 const getRecurringReminderChoice = (): ReminderChoice => {
-	const now = new Date();
-	const startMonth = now.getMonth() + 1;
-	const date = new Date(now.getFullYear(), startMonth);
-	const month = date.toLocaleDateString('default', {
-		month: 'long',
-	});
+	const now = dayjs();
+	const startMonth = now.add(1, 'month');
+	const date = startMonth.startOf('month').toDate();
+	const month = formatLongMonth(date);
 	return {
 		type: 'RECURRING',
 		label: `Once each month (from ${month})`,

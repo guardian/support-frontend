@@ -7,7 +7,6 @@ import {
 	SvgTickRound,
 } from '@guardian/source/react-components';
 import { ToggleSwitch } from '@guardian/source-development-kitchen/react-components';
-import { BillingPeriod } from '@modules/product/billingPeriod';
 import { useState } from 'preact/hooks';
 import { useEffect } from 'react';
 import { OnboardingSteps } from 'components/onboarding/onboardingSteps';
@@ -262,15 +261,6 @@ function OnboardingSummary({
 				payment.originalAmount,
 				promotion,
 			) + ' thereafter';
-	}
-
-	const nextPaymentDate = new Date();
-	if (billingPeriod === BillingPeriod.Monthly) {
-		nextPaymentDate.setMonth(nextPaymentDate.getMonth() + 1);
-	} else if (billingPeriod === BillingPeriod.Annual) {
-		nextPaymentDate.setFullYear(nextPaymentDate.getFullYear() + 1);
-	} else if (billingPeriod === BillingPeriod.Quarterly) {
-		nextPaymentDate.setMonth(nextPaymentDate.getMonth() + 3);
 	}
 
 	const isDirectDebit = order?.paymentMethod === 'DirectDebit';
