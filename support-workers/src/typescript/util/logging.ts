@@ -21,7 +21,10 @@ const pickKeys = (value: unknown, keysSafeToLog: Set<string>): unknown => {
 		return redacted;
 	}
 	return Object.fromEntries(
-		Object.entries(value).filter(([key]) => keysSafeToLog.has(key)),
+		Object.entries(value).filter(
+			([key, nestedValue]) =>
+				keysSafeToLog.has(key) && typeof nestedValue === 'string',
+		),
 	);
 };
 
