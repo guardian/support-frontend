@@ -69,31 +69,21 @@ const REMINDER_PLATFORM = 'SUPPORT';
 const REMINDER_STAGE = 'POST';
 const REMINDER_COMPONENT = 'THANKYOU';
 
-const getReminderPeriod = (date: Date) => {
-	const year = date.getFullYear();
-	const month = date.getMonth() + 1; // javascript dates run from 0-11, we want 1-12
-
-	const paddedMonth = month.toString().padStart(2, '0');
-	return `${year}-${paddedMonth}-01`;
-};
-
+const getReminderPeriod = (date: Date) => `${dayjs(date).format('YYYY-MM-01')}`;
 const getReminderOption = (monthsUntilDate: number) =>
 	`${monthsUntilDate}-months`;
 
 const getDefaultLabel = (date: Date, monthsUntilDate: number, now: Date) => {
-	const month = date.toLocaleDateString('default', {
-		month: 'long',
-	});
-	const year =
-		now.getFullYear() === date.getFullYear() ? '' : ` ${date.getFullYear()}`;
+	const month = formatLongMonth(date);
+	const thisYear = dayjs(now).year();
+	const dateYear = dayjs(date).year();
+	const year = thisYear === dateYear ? '' : ` ${dateYear}`;
 	return `in ${monthsUntilDate} months only (${month}${year})`;
 };
 
 const getRecurringReminderChoice = (): ReminderChoice => {
-	const now = dayjs();
-	const startMonth = now.add(1, 'month');
-	const date = startMonth.startOf('month').toDate();
-	const month = formatLongMonth(date);
+	const startMonth = dayjs().add(1, 'month').startOf('month');
+	const month = formatLongMonth(startMonth.toDate());
 	return {
 		type: 'RECURRING',
 		label: `Once each month (from ${month})`,
@@ -106,11 +96,11 @@ const getRecurringReminderChoice = (): ReminderChoice => {
 const getOneOffReminderChoiceWithDefaultLabel = (
 	monthsUntilDate: number,
 ): ReminderChoice => {
-	const now = new Date();
-	const date = new Date(now.getFullYear(), now.getMonth() + monthsUntilDate);
+	const now = dayjs();
+	const date = now.add(monthsUntilDate, 'month').toDate();
 	return {
 		type: 'ONE_OFF',
-		label: getDefaultLabel(date, monthsUntilDate, now),
+		label: getDefaultLabel(date, monthsUntilDate, now.toDate()),
 		signup: {
 			reminderPeriod: getReminderPeriod(date),
 			reminderOption: getReminderOption(monthsUntilDate),
