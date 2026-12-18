@@ -13,7 +13,7 @@ import {
 	formatOrdinalDay,
 } from 'helpers/utilities/dateFormatting';
 import { textLink } from 'helpers/utilities/textLink';
-import { getProductFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
+import { getFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/firstDeliveryDate';
 import {
 	getBillingPeriodNoun,
 	getNumberOfMonthsInPeriod,
@@ -39,7 +39,7 @@ const getFirstPaymentDate = ({
 		case 'HomeDelivery':
 		case 'NationalDelivery':
 		case 'SubscriptionCard':
-			return getProductFirstDeliveryDate(productKey, ratePlanKey) ?? new Date();
+			return getFirstDeliveryDate(productKey, ratePlanKey) ?? new Date();
 		case 'Contribution':
 		case 'DigitalSubscription':
 		case 'GuardianAdLite':
@@ -48,7 +48,7 @@ const getFirstPaymentDate = ({
 		case 'OneTimeContribution':
 		case 'Patron':
 		case 'SupporterPlus':
-			return getProductFirstDeliveryDate(productKey) ?? new Date();
+			return getFirstDeliveryDate(productKey) ?? new Date();
 	}
 };
 

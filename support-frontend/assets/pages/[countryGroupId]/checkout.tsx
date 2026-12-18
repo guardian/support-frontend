@@ -31,7 +31,7 @@ import {
 	getQueryParameter,
 } from 'helpers/urls/url';
 import { logException } from 'helpers/utilities/logger';
-import { getWeeklyDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
+import { getFirstWeeklyDeliveryDate } from 'pages/paper-subscription-checkout/helpers/weeklyDeliveryDate';
 import type { CheckoutNudgeSettings } from '../../helpers/abTests/checkoutNudgeAbTests';
 import type { LandingPageVariant } from '../../helpers/globalsAndSwitches/landingPageSettings';
 import { getSupportRegionIdConfig } from '../supportRegionConfig';
@@ -215,7 +215,7 @@ export function Checkout({
 		useStripeHostedCheckoutSession(maybeCheckoutSessionId);
 
 	const [weeklyDeliveryDate, setWeeklyDeliveryDate] = useState<Date>(
-		getWeeklyDeliveryDate(),
+		getFirstWeeklyDeliveryDate(),
 	);
 
 	/**

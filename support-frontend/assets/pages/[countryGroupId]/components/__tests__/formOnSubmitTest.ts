@@ -15,8 +15,8 @@ jest.mock('helpers/tracking/acquisitions', () => ({
 	getSupportAbTests: jest.fn(() => []),
 }));
 
-jest.mock('../../checkout/helpers/deliveryDays', () => ({
-	getProductFirstDeliveryDate: jest.fn(() => null),
+jest.mock('../../checkout/helpers/firstDeliveryDate', () => ({
+	getFirstDeliveryDate: jest.fn(() => null),
 }));
 
 jest.mock('../../checkout/helpers/formDataExtractors', () => ({

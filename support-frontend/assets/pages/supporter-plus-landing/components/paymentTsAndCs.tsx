@@ -27,7 +27,7 @@ import {
 } from 'helpers/productPrice/billingPeriods';
 import { getHelpCentreUrl } from 'helpers/urls/externalLinks';
 import { formatUserDate } from 'helpers/utilities/dateFormatting';
-import { getProductFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
+import { getFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/firstDeliveryDate';
 import { useDmccLayout } from 'pages/[countryGroupId]/helpers/useDMCCLayout';
 import type { StudentDiscount } from 'pages/[countryGroupId]/student/helpers/discountDetails';
 import type { NewspaperProductKey } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
@@ -158,7 +158,7 @@ export function PaymentTsAndCs({
 	const billingPeriodPlural =
 		getBillingPeriodTitle(billingPeriod).toLowerCase();
 	const isObserver = isObserverProduct(productKey, ratePlanKey);
-	const deliveryDate = getProductFirstDeliveryDate(
+	const deliveryDate = getFirstDeliveryDate(
 		productKey,
 		ratePlanKey as PaperRatePlanKey,
 	);

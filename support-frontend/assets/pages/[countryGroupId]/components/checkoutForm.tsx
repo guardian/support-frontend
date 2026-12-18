@@ -61,7 +61,7 @@ import { useAbandonedBasketCookie } from 'helpers/storage/abandonedBasketCookies
 import { sendEventPaymentMethodSelected } from 'helpers/tracking/quantumMetric';
 import type { CsrfState } from 'helpers/types/csrf';
 import { logException } from 'helpers/utilities/logger';
-import { getWeeklyDays } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
+import { getWeeklyDates } from 'pages/paper-subscription-checkout/helpers/weeklyDeliveryDate';
 import { ContributionCheckoutFinePrint } from 'pages/supporter-plus-landing/components/contributionCheckoutFinePrint';
 import { PaymentTsAndCs } from 'pages/supporter-plus-landing/components/paymentTsAndCs';
 import { PreContractInformation } from 'pages/supporter-plus-landing/components/preContractInformation';
@@ -966,7 +966,7 @@ export default function CheckoutForm({
 								/>
 								<WeeklyDeliveryDates
 									legend={`2. Gift subscription start date`}
-									weeklyDeliveryDates={getWeeklyDays()}
+									weeklyDeliveryDates={getWeeklyDates()}
 									weeklyDeliveryDate={weeklyDeliveryDate}
 									setWeeklyDeliveryDate={setWeeklyDeliveryDate}
 								/>
