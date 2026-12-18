@@ -4043,7 +4043,7 @@ exports[`The support-workers stack matches the snapshot 1`] = `
               },
             },
           ],
-          "IncludeExecutionData": true,
+          "IncludeExecutionData": false,
           "Level": "ALL",
         },
         "RoleArn": {
