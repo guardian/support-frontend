@@ -1,4 +1,5 @@
-// ----- Functions ----- //
+import dayjs from 'dayjs';
+
 // Trim subdomains for prod, code and dev.
 const getShortDomain = (): string => {
 	const domain = document.domain || '';
@@ -29,14 +30,10 @@ export function set(
 	value: string,
 	daysToLive?: number | null,
 ): void {
-	const expires = new Date();
-
-	if (daysToLive) {
-		expires.setDate(expires.getDate() + daysToLive);
-	} else {
-		expires.setMonth(expires.getMonth() + 5);
-		expires.setDate(1);
-	}
+	const now = dayjs();
+	const expires = daysToLive
+		? now.add(daysToLive, 'day').toDate()
+		: now.add(5, 'month').startOf('month').toDate();
 
 	document.cookie = `${name}=${value}; path=/; secure; expires=${expires.toUTCString()};${getDomainAttribute()}`;
 }
