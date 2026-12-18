@@ -87,3 +87,24 @@ test('redacts Stripe and PayPal tokens from serialized worker logs', () => {
 	expect(serialized).toContain('"paymentType":"Stripe"');
 	expect(serialized).toContain('"Type":"PayPalCompletePayments"');
 });
+
+test('redacts payment values which are not objects', () => {
+	const stripePaymentFields = {
+		paymentType: 'Stripe',
+		paymentMethod: 'pm_SECRET',
+		stripePaymentType: 'StripeCheckout',
+		stripePublicKey: 'pk_test',
+	};
+
+	expect(
+		JSON.parse(stringifyWithSensitiveDataRedacted(stripePaymentFields)),
+	).toEqual({ ...stripePaymentFields, paymentMethod: '[redacted]' });
+	expect(
+		JSON.parse(
+			stringifyWithSensitiveDataRedacted({
+				paymentFields: ['DirectDebit', '55779911'],
+				paymentMethod: null,
+			}),
+		),
+	).toEqual({ paymentFields: '[redacted]', paymentMethod: null });
+});
