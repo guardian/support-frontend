@@ -16,6 +16,16 @@ type TestDetails = {
 	postCode?: string;
 };
 
+// Observer is served from its own subdomain, e.g. support.theguardian.com -> observer.theguardian.com
+const getObserverBaseUrl = (baseURL: string | undefined) => {
+	if (!baseURL) {
+		throw new Error('Cannot map undefined baseURL to observer subdomain!');
+	}
+	const url = new URL(baseURL);
+	url.hostname = url.hostname.replace(/^support\./, 'observer.');
+	return url.origin;
+};
+
 export const testObserverCheckout = (testDetails: TestDetails) => {
 	const { internationalisationId, product, ratePlan, paymentType, postCode } =
 		testDetails;
@@ -26,7 +36,7 @@ export const testObserverCheckout = (testDetails: TestDetails) => {
 	test(testName, async ({ context, baseURL }) => {
 		const url = `/${internationalisationId.toLowerCase()}/checkout?product=${product}&ratePlan=${ratePlan}`;
 		const page = await context.newPage();
-		await setupPage(page, context, baseURL, url);
+		await setupPage(page, context, getObserverBaseUrl(baseURL), url);
 
 		// Fill checkout form and submit
 		await setTestUserDetails(
