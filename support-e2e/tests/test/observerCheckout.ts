@@ -17,8 +17,11 @@ type TestDetails = {
 };
 
 // Observer is served from its own subdomain, e.g. support.theguardian.com -> observer.theguardian.com
-const getObserverBaseUrl = (baseURL?: string) => {
-	const url = new URL(baseURL ?? 'https://support.theguardian.com');
+const getObserverBaseUrl = (baseURL: string | undefined) => {
+	if (!baseURL) {
+		throw new Error('Cannot map undefined baseURL to observer subdomain!');
+	}
+	const url = new URL(baseURL);
 	url.hostname = url.hostname.replace(/^support\./, 'observer.');
 	return url.origin;
 };
