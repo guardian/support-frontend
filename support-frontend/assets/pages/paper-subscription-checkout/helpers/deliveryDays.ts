@@ -1,22 +1,24 @@
+import dayjs from 'dayjs';
+
 export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6;
-const milsInADay = 1000 * 60 * 60 * 24;
+
 export const numberOfWeeksWeDeliverTo = 4;
 
-// For the purposes of fulfilment delays we consider the week to start on Monday
+// For the purposes of fulfillment delays we consider the week to start on Monday
 // so Sunday (day 0) should be day 7
-const jsDayToFulfilmentDay = (day: number) => day || 7;
+export const isoDay = (day: Day) => day || 7;
 
 const getDateOfDeliveryDayInCurrentWeek = (today: number, day: Day): Date => {
-	const todayOffset = jsDayToFulfilmentDay(new Date(today).getDay());
-	const dayOffset = jsDayToFulfilmentDay(day);
+	const todayOffset = isoDay(dayjs(today).day());
+	const dayOffset = isoDay(day);
 	const diff = dayOffset - todayOffset;
-	return new Date(today + diff * milsInADay);
+	return dayjs(today).add(diff, 'day').toDate();
 };
 
-const getNextDeliveryDay = (previousDeliveryDay: Date) =>
-	new Date(previousDeliveryDay.getTime() + 7 * milsInADay);
+export const getNextDeliveryDay = (previousDeliveryDay: Date) =>
+	dayjs(previousDeliveryDay).add(7, 'day').toDate();
 
-const getDeliveryDays = (
+export const getDeliveryDays = (
 	today: number,
 	day: Day,
 	length: number = numberOfWeeksWeDeliverTo,
@@ -33,5 +35,3 @@ const getDeliveryDays = (
 
 	return deliveryDays;
 };
-
-export { jsDayToFulfilmentDay, getDeliveryDays, getNextDeliveryDay };

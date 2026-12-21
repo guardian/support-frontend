@@ -27,7 +27,7 @@ import { type CsrfState } from 'helpers/types/csrf';
 import { getUser } from 'helpers/user/user';
 import type { UserType } from 'helpers/user/userType';
 import { formatUserDate } from 'helpers/utilities/dateFormatting';
-import { getProductFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/deliveryDays';
+import { getFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/firstDeliveryDate';
 import { isPaperPlusSub } from 'pages/[countryGroupId]/helpers/isSundayOnlyNewspaperSub';
 import { getPrintPlusDigitalBenefits } from 'pages/paper-subscription-landing/planData';
 import ThankYouHeader from 'pages/supporter-plus-thank-you/components/thankYouHeader/thankYouHeader';
@@ -205,7 +205,7 @@ export function ThankYouComponent({
 
 	const deliveryStart =
 		order.deliveryDate ??
-		getProductFirstDeliveryDate(productKey, ratePlanKey as PaperRatePlanKey);
+		getFirstDeliveryDate(productKey, ratePlanKey as PaperRatePlanKey);
 	const startDate = deliveryStart ? formatUserDate(deliveryStart) : undefined;
 	const thankYouModuleData = getThankYouModuleData({
 		productKey,
