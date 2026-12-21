@@ -30,7 +30,7 @@ import type {
 import { createPaymentMethodStateSchema } from '../model/stateSchemas';
 import { ServiceProvider } from '../services/config';
 import { getStripeConfig, StripeService } from '../services/stripe';
-import { stringifyWithCmpConsentRedacted } from '../util/logging';
+import { stringifyWithSensitiveDataRedacted } from '../util/logging';
 import { getIfDefined } from '../util/nullAndUndefined';
 import { replaceDatesWithZuoraFormat } from '../util/zuoraDateReplacer';
 
@@ -44,7 +44,7 @@ export const handler = async (
 	state: WrappedState<CreatePaymentMethodState>,
 ) => {
 	try {
-		console.info(`Input is ${stringifyWithCmpConsentRedacted(state)}`);
+		console.info(`Input is ${stringifyWithSensitiveDataRedacted(state)}`);
 		const createPaymentMethodState = parseInputState(
 			createPaymentMethodStateSchema,
 			state,

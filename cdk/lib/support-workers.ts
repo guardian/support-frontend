@@ -301,7 +301,8 @@ export class SupportWorkers extends GuStack {
 			logs: {
 				destination: stateMachineLogGroup,
 				level: LogLevel.ALL,
-				includeExecutionData: true,
+				// Execution data includes paymentFields and paymentMethod (bank details and payment tokens)
+				includeExecutionData: false,
 			},
 		});
 

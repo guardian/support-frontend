@@ -11,7 +11,7 @@ import type { WrappedState } from '../model/stateSchemas';
 import { AcquisitionEventBusService } from '../services/acquisitionEventBusService';
 import { ServiceProvider } from '../services/config';
 import { getRecurringBillingPeriod } from '../util/billingPeriod';
-import { stringifyWithCmpConsentRedacted } from '../util/logging';
+import { stringifyWithSensitiveDataRedacted } from '../util/logging';
 
 const stage = stageFromEnvironment();
 const productCatalogProvider = new ServiceProvider(stage, (stage) =>
@@ -59,7 +59,7 @@ async function sendPaymentSuccessMetric(
 export const handler = async (
 	state: WrappedState<SendAcquisitionEventState>,
 ) => {
-	console.info(`Input is ${stringifyWithCmpConsentRedacted(state)}`);
+	console.info(`Input is ${stringifyWithSensitiveDataRedacted(state)}`);
 
 	await sendPaymentSuccessMetric(stage, state.state);
 
@@ -75,7 +75,7 @@ export const handler = async (
 	);
 
 	console.log(
-		`Acquisition event built: ${stringifyWithCmpConsentRedacted(
+		`Acquisition event built: ${stringifyWithSensitiveDataRedacted(
 			acquisitionEvent,
 		)}`,
 	);
