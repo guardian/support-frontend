@@ -16,10 +16,10 @@ import {
 import { productLegal } from 'helpers/legalCopy';
 import { getProductLabel } from 'helpers/productCatalog';
 import type {
+	ActiveProductAndRatePlanKey,
 	ActiveProductKey,
 	ActiveRatePlanKey,
 } from 'helpers/productCatalog';
-import type { PaperRatePlanKey } from 'helpers/productCatalog';
 import {
 	getBillingPeriodNoun,
 	getBillingPeriodTitle,
@@ -135,21 +135,20 @@ function GuardianWeeklyPaymentTerms({ deliveryDate }: { deliveryDate?: Date }) {
 }
 
 export interface PaymentTsAndCsProps {
-	productKey: ActiveProductKey;
-	ratePlanKey: ActiveRatePlanKey;
+	productAndRatePlan: ActiveProductAndRatePlanKey;
 	countryGroupId: CountryGroupId;
 	studentDiscount?: StudentDiscount;
 	promotion?: PromoWithCatalogInformation;
 	thresholdAmount?: number;
 }
 export function PaymentTsAndCs({
-	productKey,
-	ratePlanKey,
+	productAndRatePlan,
 	countryGroupId,
 	studentDiscount,
 	promotion,
 	thresholdAmount = 0,
 }: PaymentTsAndCsProps): JSX.Element {
+	const { productKey, ratePlanKey } = productAndRatePlan;
 	const { isDigitalDmcc, isPrintDmcc } = useDmccLayout(productKey, ratePlanKey);
 	// Display for AUS Students who are on a subscription basis
 	const isStudentOneYearRatePlan = ratePlanKey === 'OneYearStudent';
@@ -158,10 +157,7 @@ export function PaymentTsAndCs({
 	const billingPeriodPlural =
 		getBillingPeriodTitle(billingPeriod).toLowerCase();
 	const isObserver = isObserverProduct(productKey, ratePlanKey);
-	const deliveryDate = getFirstDeliveryDate(
-		productKey,
-		ratePlanKey as PaperRatePlanKey,
-	);
+	const deliveryDate = getFirstDeliveryDate(productAndRatePlan);
 
 	if (isObserver && isPrintDmcc) {
 		return (

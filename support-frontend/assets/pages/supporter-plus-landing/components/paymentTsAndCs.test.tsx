@@ -2,6 +2,7 @@ import type { CountryGroupId } from '@modules/internationalisation/countryGroup'
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import { render, screen } from '@testing-library/react';
 import { observerLinks } from 'helpers/legal';
+import { parseProductAndRatePlanKeyOnly } from 'helpers/parseProductAndRatePlanKey';
 import type {
 	ActiveProductKey,
 	ActiveRatePlanKey,
@@ -158,8 +159,10 @@ describe('Payment Ts&Cs Snapshot comparison', () => {
 					: undefined;
 			const { container } = render(
 				<PaymentTsAndCs
-					productKey={paymentProductKey}
-					ratePlanKey={ratePlanKey}
+					productAndRatePlan={parseProductAndRatePlanKeyOnly(
+						paymentProductKey,
+						ratePlanKey,
+					)}
 					countryGroupId={countryGroupId}
 					thresholdAmount={amount}
 					studentDiscount={
@@ -183,12 +186,13 @@ describe('Payment Ts&Cs for Observer', () => {
 			isPrintDmcc: false,
 		}),
 	);
-
 	const renderObserver = () =>
 		render(
 			<PaymentTsAndCs
-				productKey="SubscriptionCard"
-				ratePlanKey="Sunday"
+				productAndRatePlan={parseProductAndRatePlanKeyOnly(
+					'SubscriptionCard',
+					'Sunday',
+				)}
 				countryGroupId="GBPCountries"
 			/>,
 		);

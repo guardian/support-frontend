@@ -1,9 +1,9 @@
 import { css } from '@emotion/react';
 import { space } from '@guardian/source/foundations';
+import type { ActiveProductAndRatePlanKey } from 'helpers/productCatalog';
 import {
 	type ActiveProductKey,
 	type ActiveRatePlanKey,
-	type PaperRatePlanKey,
 } from 'helpers/productCatalog';
 import { formatUserDate } from 'helpers/utilities/dateFormatting';
 import { getFirstDeliveryDate } from 'pages/[countryGroupId]/checkout/helpers/firstDeliveryDate';
@@ -98,20 +98,19 @@ function getSummaryTsAndCs(
 }
 
 interface OrderSummaryTsAndCsDmccaProps {
-	productKey: ActiveProductKey;
-	ratePlanKey: ActiveRatePlanKey;
+	productAndRatePlan: ActiveProductAndRatePlanKey;
 	ratePlanDescription?: string;
 	weeklyGiftDeliveryDate?: Date;
 }
 export function OrderSummaryTsAndCsDmcca({
-	productKey,
-	ratePlanKey,
+	productAndRatePlan,
 	ratePlanDescription,
 	weeklyGiftDeliveryDate,
 }: OrderSummaryTsAndCsDmccaProps): JSX.Element | null {
+	const { productKey, ratePlanKey } = productAndRatePlan;
 	const deliveryStart = isGuardianWeeklyGiftProduct(productKey, ratePlanKey)
 		? weeklyGiftDeliveryDate
-		: getFirstDeliveryDate(productKey, ratePlanKey as PaperRatePlanKey);
+		: getFirstDeliveryDate(productAndRatePlan);
 	const summaryTsAndCs = getSummaryTsAndCs(
 		productKey,
 		ratePlanKey,

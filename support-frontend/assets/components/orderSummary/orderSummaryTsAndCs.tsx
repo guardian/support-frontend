@@ -1,11 +1,8 @@
 import type { CountryGroupId } from '@modules/internationalisation/countryGroup';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import { productLegal } from 'helpers/legalCopy';
-import {
-	type ActiveProductKey,
-	type ActiveRatePlanKey,
-} from 'helpers/productCatalog';
-import type { PaperRatePlanKey } from 'helpers/productCatalog';
+import { type ActiveProductKey } from 'helpers/productCatalog';
+import type { ActiveProductAndRatePlanKey } from 'helpers/productCatalog';
 import {
 	getBillingPeriodNoun,
 	ratePlanToBillingPeriod,
@@ -23,8 +20,7 @@ import {
 } from 'pages/supporter-plus-thank-you/components/thankYouHeader/utils/productMatchers';
 
 export interface OrderSummaryTsAndCsProps {
-	productKey: ActiveProductKey;
-	ratePlanKey: ActiveRatePlanKey;
+	productAndRatePlan: ActiveProductAndRatePlanKey;
 	countryGroupId: CountryGroupId;
 	ratePlanDescription?: string;
 	promotion?: PromoWithCatalogInformation;
@@ -32,14 +28,14 @@ export interface OrderSummaryTsAndCsProps {
 	deliveryDate?: Date;
 }
 export function OrderSummaryTsAndCs({
-	productKey,
-	ratePlanKey,
+	productAndRatePlan,
 	countryGroupId,
 	promotion,
 	ratePlanDescription,
 	thresholdAmount = 0,
 	deliveryDate,
 }: OrderSummaryTsAndCsProps): JSX.Element {
+	const { productKey, ratePlanKey } = productAndRatePlan;
 	const { isPrintDmcc } = useDmccLayout(productKey, ratePlanKey);
 	const billingPeriod = ratePlanToBillingPeriod(ratePlanKey);
 	const periodNoun = getBillingPeriodNoun(billingPeriod);
@@ -56,8 +52,7 @@ export function OrderSummaryTsAndCs({
 		promotion,
 	); // promoMessage expected to be a string like: "£10.49/month for the first 6 months, then £20.99/month"
 	const deliveryStart =
-		deliveryDate ??
-		getFirstDeliveryDate(productKey, ratePlanKey as PaperRatePlanKey);
+		deliveryDate ?? getFirstDeliveryDate(productAndRatePlan);
 	const deliveryStartDate = deliveryStart ? formatUserDate(deliveryStart) : '';
 	const rateDescriptor = ratePlanDescription ?? ratePlanKey;
 

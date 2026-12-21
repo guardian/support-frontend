@@ -1,6 +1,7 @@
 import type { CountryGroupId } from '@modules/internationalisation/countryGroup';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import { render } from '@testing-library/react';
+import { parseProductAndRatePlanKeyOnly } from 'helpers/parseProductAndRatePlanKey';
 import type {
 	ActiveProductKey,
 	ActiveRatePlanKey,
@@ -83,8 +84,10 @@ describe('orderSummaryTs&Cs Snapshot comparison', () => {
 					: undefined;
 			const { container } = render(
 				<OrderSummaryTsAndCs
-					productKey={paymentProductKey}
-					ratePlanKey={activeRatePlanKey}
+					productAndRatePlan={parseProductAndRatePlanKeyOnly(
+						paymentProductKey,
+						activeRatePlanKey,
+					)}
 					ratePlanDescription={ratePlanDescription}
 					countryGroupId={countryGroupId}
 					thresholdAmount={amount}
@@ -112,8 +115,10 @@ describe('orderSummaryTs&Cs print DMCC layout', () => {
 		const deliveryDate = new Date(2025, 8, 7);
 		const { container } = render(
 			<OrderSummaryTsAndCs
-				productKey="SubscriptionCard"
-				ratePlanKey="Sunday"
+				productAndRatePlan={parseProductAndRatePlanKeyOnly(
+					'SubscriptionCard',
+					'Sunday',
+				)}
 				countryGroupId="GBPCountries"
 				deliveryDate={deliveryDate}
 			/>,

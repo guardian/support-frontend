@@ -46,6 +46,9 @@ jest.mock('helpers/productCatalog', () => {
 		activeRatePlanKeys: jest.requireActual<typeof ProductCatalog>(
 			'helpers/productCatalog',
 		).activeRatePlanKeys,
+		isActiveRatePlanKey: jest.requireActual<typeof ProductCatalog>(
+			'helpers/productCatalog',
+		).isActiveRatePlanKey,
 		isProductKey: (productKey: string) => productKey in productCatalogFixture,
 		productCatalog: {
 			...productCatalogFixture,

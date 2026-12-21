@@ -1,4 +1,5 @@
 import { FeatureSwitchesProvider } from 'contexts/FeatureSwitchesContext';
+import { parseProductAndRatePlanKeyOnly } from 'helpers/parseProductAndRatePlanKey';
 import type { PaymentTsAndCsProps } from 'pages/supporter-plus-landing/components/paymentTsAndCs';
 import { PaymentTsAndCs } from 'pages/supporter-plus-landing/components/paymentTsAndCs';
 
@@ -37,53 +38,64 @@ Template.args = {} as Omit<PaymentTsAndCsProps, ''>;
 
 export const GuardianAdLite = Template.bind({});
 GuardianAdLite.args = {
-	productKey: 'GuardianAdLite',
-	ratePlanKey: 'Monthly',
+	productAndRatePlan: parseProductAndRatePlanKeyOnly(
+		'GuardianAdLite',
+		'Monthly',
+	),
 	countryGroupId: 'GBPCountries',
 };
 
 export const DigitalSubscription = Template.bind({});
 DigitalSubscription.args = {
-	productKey: 'DigitalSubscription',
-	ratePlanKey: 'Monthly',
+	productAndRatePlan: parseProductAndRatePlanKeyOnly(
+		'DigitalSubscription',
+		'Monthly',
+	),
 	countryGroupId: 'GBPCountries',
 };
 
 export const DigitalSubscriptionUS = Template.bind({});
 DigitalSubscriptionUS.args = {
-	productKey: 'DigitalSubscription',
-	ratePlanKey: 'Monthly',
+	productAndRatePlan: parseProductAndRatePlanKeyOnly(
+		'DigitalSubscription',
+		'Monthly',
+	),
 	countryGroupId: 'UnitedStates',
 	thresholdAmount: 28,
 };
 
 export const ContributionAU = Template.bind({});
 ContributionAU.args = {
-	productKey: 'Contribution',
-	ratePlanKey: 'Annual',
+	productAndRatePlan: parseProductAndRatePlanKeyOnly('Contribution', 'Annual'),
 	countryGroupId: 'AUDCountries',
 };
 
 export const SupporterPlus = Template.bind({});
 SupporterPlus.args = {
-	productKey: 'SupporterPlus',
-	ratePlanKey: 'Monthly',
+	productAndRatePlan: parseProductAndRatePlanKeyOnly(
+		'SupporterPlus',
+		'Monthly',
+	),
 	countryGroupId: 'GBPCountries',
 	thresholdAmount: 12,
 };
 
 export const SupporterPlusUS = Template.bind({});
 SupporterPlusUS.args = {
-	productKey: 'SupporterPlus',
-	ratePlanKey: 'Monthly',
+	productAndRatePlan: parseProductAndRatePlanKeyOnly(
+		'SupporterPlus',
+		'Monthly',
+	),
 	countryGroupId: 'UnitedStates',
 	thresholdAmount: 15,
 };
 
 export const SupporterPlusOneYearStudent = Template.bind({});
 SupporterPlusOneYearStudent.args = {
-	productKey: 'SupporterPlus',
-	ratePlanKey: 'OneYearStudent',
+	productAndRatePlan: parseProductAndRatePlanKeyOnly(
+		'SupporterPlus',
+		'OneYearStudent',
+	),
 	countryGroupId: 'GBPCountries',
 	thresholdAmount: 120,
 	studentDiscount: oneYearStudentDiscount,
@@ -91,8 +103,10 @@ SupporterPlusOneYearStudent.args = {
 
 export const SupporterPlusAUStudent = Template.bind({});
 SupporterPlusAUStudent.args = {
-	productKey: 'SupporterPlus',
-	ratePlanKey: 'Monthly',
+	productAndRatePlan: parseProductAndRatePlanKeyOnly(
+		'SupporterPlus',
+		'Monthly',
+	),
 	countryGroupId: 'AUDCountries',
 	thresholdAmount: 120,
 	studentDiscount: auStudentDiscount,
@@ -100,36 +114,46 @@ SupporterPlusAUStudent.args = {
 
 export const HomeDelivery = Template.bind({});
 HomeDelivery.args = {
-	productKey: 'HomeDelivery',
-	ratePlanKey: 'EverydayPlus',
+	productAndRatePlan: parseProductAndRatePlanKeyOnly(
+		'HomeDelivery',
+		'EverydayPlus',
+	),
 	countryGroupId: 'GBPCountries',
 };
 
 export const NationalDelivery = Template.bind({});
 NationalDelivery.args = {
-	productKey: 'NationalDelivery',
-	ratePlanKey: 'EverydayPlus',
+	productAndRatePlan: parseProductAndRatePlanKeyOnly(
+		'NationalDelivery',
+		'EverydayPlus',
+	),
 	countryGroupId: 'GBPCountries',
 };
 
 export const SubscriptionCard = Template.bind({});
 SubscriptionCard.args = {
-	productKey: 'SubscriptionCard',
-	ratePlanKey: 'EverydayPlus',
+	productAndRatePlan: parseProductAndRatePlanKeyOnly(
+		'SubscriptionCard',
+		'EverydayPlus',
+	),
 	countryGroupId: 'GBPCountries',
 };
 
 export const WeeklyDigitalDomestic = Template.bind({});
 WeeklyDigitalDomestic.args = {
-	productKey: 'GuardianWeeklyDomestic',
-	ratePlanKey: 'MonthlyPlus',
+	productAndRatePlan: parseProductAndRatePlanKeyOnly(
+		'GuardianWeeklyDomestic',
+		'MonthlyPlus',
+	),
 	countryGroupId: 'GBPCountries',
 };
 
 export const WeeklyDigitalRestOfWorldInclPromo = Template.bind({});
 WeeklyDigitalRestOfWorldInclPromo.args = {
-	productKey: 'GuardianWeeklyRestOfWorld',
-	ratePlanKey: 'AnnualPlus',
+	productAndRatePlan: parseProductAndRatePlanKeyOnly(
+		'GuardianWeeklyRestOfWorld',
+		'AnnualPlus',
+	),
 	countryGroupId: 'UnitedStates',
 	promotion: {
 		name: '25% off for 12 months',

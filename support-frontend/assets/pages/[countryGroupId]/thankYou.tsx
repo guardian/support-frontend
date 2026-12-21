@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useFeatureSwitches } from 'contexts/FeatureSwitchesContext';
 import type { StatusResponse } from 'helpers/forms/paymentIntegrations/readerRevenueApis';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
+import { parseProductAndRatePlanKey } from 'helpers/parseProductAndRatePlanKey';
 import {
 	type ActiveProductKey,
 	type ActiveRatePlanKey,
@@ -169,6 +170,20 @@ export function ThankYou({
 }: ThankYouProps) {
 	const { currencyKey } = getSupportRegionIdConfig(supportRegionId);
 	const { enableThankYouOnboarding } = useFeatureSwitches();
+
+	/** Get and validate product and ratePlan */
+	const urlSearchParams = new URLSearchParams(window.location.search);
+	const productFromQs = urlSearchParams.get('product');
+	const ratePlanFromQs = urlSearchParams.get('ratePlan');
+	const productAndRatePlan =
+		productFromQs === null && ratePlanFromQs === null
+			? parseProductAndRatePlanKey('OneTimeContribution', 'OneTime')
+			: parseProductAndRatePlanKey(productFromQs, ratePlanFromQs);
+	if (!productAndRatePlan) {
+		const message = `Invalid product and rate plan supplied. Product: ${productFromQs}. Rate Plan: ${ratePlanFromQs} `;
+		logException(message);
+		throw new Error(message);
+	}
 
 	const searchParams = new URLSearchParams(window.location.search);
 	const csrf = { token: window.guardian.csrf.token };
@@ -446,6 +461,7 @@ export function ThankYou({
 				payment={payment}
 				productKey={productKey}
 				ratePlanKey={ratePlanKey}
+				productAndRatePlan={productAndRatePlan}
 				promotion={promotion}
 				identityUserType={userType}
 				landingPageSettings={landingPageSettings}
