@@ -9,7 +9,7 @@ import type { CheckoutFailureState } from '../model/checkoutFailureState';
 import type { FailureHandlerState } from '../model/failureHandlerState';
 import { stageFromEnvironment } from '../model/stage';
 import type { WrappedState } from '../model/stateSchemas';
-import { stringifyWithCmpConsentRedacted } from '../util/logging';
+import { stringifyWithSensitiveDataRedacted } from '../util/logging';
 import { getIfDefined } from '../util/nullAndUndefined';
 
 const stage = stageFromEnvironment();
@@ -93,7 +93,7 @@ function handleError(
 }
 
 export const handler = async (state: WrappedState<FailureHandlerState>) => {
-	console.info(`Input is ${stringifyWithCmpConsentRedacted(state)}`);
+	console.info(`Input is ${stringifyWithSensitiveDataRedacted(state)}`);
 	await sendFailureEmail(state.state);
 	return handleError(state);
 };
