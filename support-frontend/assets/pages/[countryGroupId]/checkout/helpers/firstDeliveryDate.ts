@@ -10,6 +10,7 @@ export const getFirstDeliveryDate = (
 ): Date | undefined => {
 	switch (productKey) {
 		case 'GuardianAdLite':
+			// shown as first payment date on thankyou
 			return new Date();
 		case 'GuardianWeeklyDomestic':
 		case 'GuardianWeeklyRestOfWorld': {
