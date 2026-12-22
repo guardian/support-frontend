@@ -62,18 +62,17 @@ export class AcquisitionEventsApi extends GuStack {
 				metricName,
 				namespace: 'AWS/ApiGateway',
 				statistic,
-				period: Duration.minutes(15),
+				period: Duration.hours(1),
 				dimensionsMap: { ApiName: apiName },
 			});
 
-		// Temporary while request body validation beds in: alert if a meaningful
-		// share of requests is rejected, e.g. an app release sending a value the
-		// schema doesn't allow. Remove once validation has proved stable.
+		// Alert if a meaningful share of requests is rejected, e.g. an app
+		// release sending a value the schema doesn't allow.
 		new GuAlarm(this, 'ApiGateway4XXRateAlarm', {
 			app,
 			alarmName: alarmName('API gateway 4XX response rate'),
 			alarmDescription: alarmDescription(
-				'More than 5% of Acquisition Events API requests were rejected with a 4XX. Check the access logs for validation errors',
+				'More than 5% of Acquisition Events API requests in an hour were rejected with a 4XX. Check the access logs for validation errors',
 			),
 			evaluationPeriods: 1,
 			threshold: 5,
@@ -85,7 +84,7 @@ export class AcquisitionEventsApi extends GuStack {
 			metric: new MathExpression({
 				expression: 'IF(requests >= 10, 100 * errors / requests, 0)',
 				label: '4XX error rate (%)',
-				period: Duration.minutes(15),
+				period: Duration.hours(1),
 				usingMetrics: {
 					errors: apiGatewayMetric('4XXError', 'Sum'),
 					// AWS documents SampleCount, not Sum, as the statistic for Count
