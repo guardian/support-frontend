@@ -3,8 +3,11 @@ import type {
 	ProductKey,
 } from '@modules/product-catalog/productCatalog';
 import { getCustomerFacingName } from '@modules/product-catalog/productCatalog';
-import type { ActiveRatePlanKey } from 'helpers/productCatalog';
-import { getProductDescription, isProductKey } from 'helpers/productCatalog';
+import { parseProductAndRatePlanKey } from 'helpers/parseProductAndRatePlanKey';
+import {
+	getRatePlanDescription,
+	legacyPaperRatePlanDisplayNames,
+} from 'helpers/productCatalog';
 
 /** The catalog product key of the first matching rate plan, used to branch UI by product. */
 export function getProductKey(
@@ -25,23 +28,35 @@ export function isGiftPromotion(
 	);
 }
 
+/**
+ * Rate-plan display names are only curated for active rate plans, plus some
+ * legacy paper ones.
+ */
+function getRatePlanDisplayName({
+	productKey,
+	productRatePlanKey,
+}: ProductAndRatePlanKey): string | undefined {
+	const productAndRatePlan = parseProductAndRatePlanKey(
+		productKey,
+		productRatePlanKey,
+	);
+	if (!productAndRatePlan) {
+		return legacyPaperRatePlanDisplayNames[productRatePlanKey];
+	}
+	if (productAndRatePlan.productKey === 'OneTimeContribution') {
+		return undefined;
+	}
+	return getRatePlanDescription(productAndRatePlan).displayName;
+}
+
 /** Human-readable "<product>, <rate plan>" labels for the "Applies to products:" list. */
 export function getProductRatePlanDescriptions(
 	catalogRatePlans: ProductAndRatePlanKey[],
 ): string[] {
-	return catalogRatePlans.map(({ productKey, productRatePlanKey }) => {
+	return catalogRatePlans.map((productAndRatePlanKey) => {
+		const { productKey, productRatePlanKey } = productAndRatePlanKey;
 		const label = getCustomerFacingName(productKey);
-
-		// Rate-plan display names (e.g. "Every 3 months") are only curated for the
-		// active/purchasable product set - fall back to the raw key otherwise. The
-		// cast is safe since productKey/productRatePlanKey always come from the
-		// same catalog entry.
-		const ratePlanDisplayName = isProductKey(productKey)
-			? getProductDescription(
-					productKey,
-					productRatePlanKey as ActiveRatePlanKey,
-			  ).ratePlans[productRatePlanKey]?.displayName
-			: undefined;
+		const ratePlanDisplayName = getRatePlanDisplayName(productAndRatePlanKey);
 
 		return `${label}, ${ratePlanDisplayName ?? productRatePlanKey}`;
 	});
