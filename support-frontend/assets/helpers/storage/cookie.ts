@@ -31,9 +31,13 @@ export function set(
 	daysToLive?: number | null,
 ): void {
 	const now = dayjs();
+	// if current date exceeds month length, go one more month
+	const fiveMonthsAhead =
+		now.date() > now.add(5, 'month').daysInMonth() ? 6 : 5;
+	const targetMonth = now.add(fiveMonthsAhead, 'month');
 	const expires = daysToLive
 		? now.add(daysToLive, 'day').toDate()
-		: now.add(5, 'month').startOf('month').toDate();
+		: targetMonth.date(1).toDate();
 
 	document.cookie = `${name}=${value}; path=/; secure; expires=${expires.toUTCString()};${getDomainAttribute()}`;
 }
