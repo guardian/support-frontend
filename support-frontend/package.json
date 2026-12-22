@@ -50,7 +50,7 @@
 		"@guardian/source": "10.2.0",
 		"@guardian/source-development-kitchen": "18.1.1",
 		"@guardian/support-service-lambdas": "catalog:",
-		"@guardian/tsconfig": "0.2.0",
+		"@guardian/tsconfig": "2.0.0",
 		"@mparticle/web-adwords-kit": "2.3.2",
 		"@mparticle/web-sdk": "2.81.0",
 		"@paypal/react-paypal-js": "10.6.1",
