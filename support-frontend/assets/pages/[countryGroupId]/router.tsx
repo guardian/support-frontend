@@ -113,6 +113,7 @@ const router = createBrowserRouter([
 				{
 					path: `/${supportRegionId}/checkout`,
 					lazy: async () => {
+						// TEST PR COMMENT
 						const { Checkout } = await import(
 							/* webpackChunkName: "checkout" */ './checkout'
 						);

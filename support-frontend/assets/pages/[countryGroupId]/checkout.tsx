@@ -84,6 +84,8 @@ export function Checkout({
 		throw new Error(message);
 	}
 
+	// TEST PR COMMENT2
+
 	/**
 	 * Get and validate the amount
 	 *
