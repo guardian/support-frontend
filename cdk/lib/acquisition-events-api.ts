@@ -75,7 +75,7 @@ export class AcquisitionEventsApi extends GuStack {
 				'More than 5% of Acquisition Events API requests in an hour were rejected with a 4XX. Check the access logs for validation errors',
 			),
 			evaluationPeriods: 1,
-			threshold: 5,
+			threshold: 10,
 			snsTopicName: `alarms-handler-topic-${this.stage}`,
 			actionsEnabled: this.stage === 'PROD',
 			comparisonOperator: ComparisonOperator.GREATER_THAN_THRESHOLD,
