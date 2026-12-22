@@ -72,7 +72,7 @@ export class AcquisitionEventsApi extends GuStack {
 			app,
 			alarmName: alarmName('API gateway 4XX response rate'),
 			alarmDescription: alarmDescription(
-				'More than 5% of Acquisition Events API requests in an hour were rejected with a 4XX. Check the access logs for validation errors',
+				'More than 10% of Acquisition Events API requests in an hour were rejected with a 4XX. Check the access logs for validation errors',
 			),
 			evaluationPeriods: 1,
 			threshold: 10,
