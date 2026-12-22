@@ -15,7 +15,7 @@ const getDateOfDeliveryDayInCurrentWeek = (today: number, day: Day): Date => {
 	return dayjs(today).add(diff, 'day').toDate();
 };
 
-export const getNextDeliveryDay = (previousDeliveryDay: Date) =>
+const getNextDeliveryDay = (previousDeliveryDay: Date) =>
 	dayjs(previousDeliveryDay).add(7, 'day').toDate();
 
 export const getDeliveryDays = (
