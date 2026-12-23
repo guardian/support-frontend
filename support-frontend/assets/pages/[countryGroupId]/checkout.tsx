@@ -297,6 +297,7 @@ export function Checkout({
 						appConfig={appConfig}
 						productKey={productKey}
 						ratePlanKey={ratePlanKey}
+						productAndRatePlan={productAndRatePlan}
 						promotion={promotion}
 						payment={payment}
 						countryId={countryId}

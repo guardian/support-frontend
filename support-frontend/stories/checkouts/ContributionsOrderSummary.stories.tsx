@@ -12,6 +12,7 @@ import { ContributionsOrderSummary } from 'components/orderSummary/contributions
 import { OrderSummaryTsAndCs } from 'components/orderSummary/orderSummaryTsAndCs';
 import { OrderSummaryTsAndCsDmcca } from 'components/orderSummary/orderSummmaryTsAndCsDmcc';
 import { FeatureSwitchesProvider } from 'contexts/FeatureSwitchesContext';
+import { parseProductAndRatePlanKeyOnly } from 'helpers/parseProductAndRatePlanKey';
 import {
 	getProductLabel,
 	productCatalogDescription,
@@ -171,8 +172,10 @@ RecurringContribution.args = {
 	],
 	tsAndCs: (
 		<OrderSummaryTsAndCs
-			productKey={'Contribution'}
-			ratePlanKey={'Monthly'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'Contribution',
+				'Monthly',
+			)}
 			countryGroupId={GBPCountries}
 		/>
 	),
@@ -209,8 +212,10 @@ SupporterPlus.args = {
 	],
 	tsAndCs: (
 		<OrderSummaryTsAndCs
-			productKey={'SupporterPlus'}
-			ratePlanKey={'Monthly'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'SupporterPlus',
+				'Monthly',
+			)}
 			countryGroupId={GBPCountries}
 			thresholdAmount={12}
 		/>
@@ -248,8 +253,10 @@ SupporterPlusWithTax.args = {
 	],
 	tsAndCs: (
 		<OrderSummaryTsAndCs
-			productKey={'SupporterPlus'}
-			ratePlanKey={'Monthly'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'SupporterPlus',
+				'Monthly',
+			)}
 			countryGroupId={Canada}
 			thresholdAmount={15}
 		/>
@@ -307,8 +314,10 @@ DigitalPlusWithTaxAndDiscount.args = {
 	],
 	tsAndCs: (
 		<OrderSummaryTsAndCs
-			productKey={'DigitalSubscription'}
-			ratePlanKey={'Monthly'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'DigitalSubscription',
+				'Monthly',
+			)}
 			countryGroupId={Canada}
 		/>
 	),
@@ -347,8 +356,10 @@ DigitalSubscription.args = {
 	],
 	tsAndCs: (
 		<OrderSummaryTsAndCs
-			productKey={'DigitalSubscription'}
-			ratePlanKey={'Monthly'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'DigitalSubscription',
+				'Monthly',
+			)}
 			countryGroupId={GBPCountries}
 			thresholdAmount={27}
 		/>
@@ -386,8 +397,10 @@ StudentOneYear.args = {
 	],
 	tsAndCs: (
 		<OrderSummaryTsAndCs
-			productKey={'SupporterPlus'}
-			ratePlanKey={'OneYearStudent'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'SupporterPlus',
+				'OneYearStudent',
+			)}
 			countryGroupId={GBPCountries}
 			thresholdAmount={9}
 		/>
@@ -426,8 +439,10 @@ WeeklyPricing.args = {
 	],
 	tsAndCs: (
 		<OrderSummaryTsAndCs
-			productKey={'SupporterPlus'}
-			ratePlanKey={'Monthly'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'SupporterPlus',
+				'Monthly',
+			)}
 			countryGroupId={GBPCountries}
 			thresholdAmount={12}
 		/>
@@ -483,8 +498,10 @@ WeeklyPricingWithPromotion.args = {
 	},
 	tsAndCs: (
 		<OrderSummaryTsAndCs
-			productKey={'SupporterPlus'}
-			ratePlanKey={'Monthly'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'SupporterPlus',
+				'Monthly',
+			)}
 			countryGroupId={GBPCountries}
 			thresholdAmount={12}
 		/>
@@ -522,8 +539,10 @@ WeeklyPricingWithTax.args = {
 	],
 	tsAndCs: (
 		<OrderSummaryTsAndCs
-			productKey={'SupporterPlus'}
-			ratePlanKey={'Monthly'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'SupporterPlus',
+				'Monthly',
+			)}
 			countryGroupId={Canada}
 			thresholdAmount={15}
 		/>
@@ -563,16 +582,20 @@ DmccaWeekly.args = {
 	],
 	tsAndCs: (
 		<OrderSummaryTsAndCs
-			productKey={'GuardianWeeklyDomestic'}
-			ratePlanKey={'MonthlyPlus'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'GuardianWeeklyDomestic',
+				'MonthlyPlus',
+			)}
 			countryGroupId={GBPCountries}
 			thresholdAmount={19}
 		/>
 	),
 	tsAndCsDmcc: (
 		<OrderSummaryTsAndCsDmcca
-			productKey={'GuardianWeeklyDomestic'}
-			ratePlanKey={'MonthlyPlus'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'GuardianWeeklyDomestic',
+				'MonthlyPlus',
+			)}
 		/>
 	),
 	startDate: undefined,
@@ -609,16 +632,20 @@ DmccaWeeklyGift.args = {
 	],
 	tsAndCs: (
 		<OrderSummaryTsAndCs
-			productKey={'GuardianWeeklyDomestic'}
-			ratePlanKey={'ThreeMonthGift'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'GuardianWeeklyDomestic',
+				'ThreeMonthGift',
+			)}
 			countryGroupId={GBPCountries}
 			thresholdAmount={19}
 		/>
 	),
 	tsAndCsDmcc: (
 		<OrderSummaryTsAndCsDmcca
-			productKey={'GuardianWeeklyDomestic'}
-			ratePlanKey={'ThreeMonthGift'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'GuardianWeeklyDomestic',
+				'ThreeMonthGift',
+			)}
 			weeklyGiftDeliveryDate={new Date()}
 		/>
 	),
@@ -654,16 +681,20 @@ DmccaSubscardSixday.args = {
 	],
 	tsAndCs: (
 		<OrderSummaryTsAndCs
-			productKey={'SubscriptionCard'}
-			ratePlanKey={'SixdayPlus'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'SubscriptionCard',
+				'SixdayPlus',
+			)}
 			countryGroupId={GBPCountries}
 			thresholdAmount={15}
 		/>
 	),
 	tsAndCsDmcc: (
 		<OrderSummaryTsAndCsDmcca
-			productKey={'SubscriptionCard'}
-			ratePlanKey={'SixdayPlus'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'SubscriptionCard',
+				'SixdayPlus',
+			)}
 			ratePlanDescription={'six day'}
 		/>
 	),
@@ -700,8 +731,10 @@ DmccaSubcardSunday.args = {
 	tsAndCs: null,
 	tsAndCsDmcc: (
 		<OrderSummaryTsAndCsDmcca
-			productKey={'SubscriptionCard'}
-			ratePlanKey={'Sunday'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'SubscriptionCard',
+				'Sunday',
+			)}
 			ratePlanDescription={'Observer'}
 		/>
 	),
@@ -738,8 +771,10 @@ DmccaHomedeliveryEveryday.args = {
 	tsAndCs: null,
 	tsAndCsDmcc: (
 		<OrderSummaryTsAndCsDmcca
-			productKey={'HomeDelivery'}
-			ratePlanKey={'EverydayPlus'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'HomeDelivery',
+				'EverydayPlus',
+			)}
 			ratePlanDescription={'every day'}
 		/>
 	),
@@ -775,16 +810,20 @@ DmccaHomedeliverySunday.args = {
 	],
 	tsAndCs: (
 		<OrderSummaryTsAndCs
-			productKey={'HomeDelivery'}
-			ratePlanKey={'Sunday'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'HomeDelivery',
+				'Sunday',
+			)}
 			countryGroupId={GBPCountries}
 			thresholdAmount={15}
 		/>
 	),
 	tsAndCsDmcc: (
 		<OrderSummaryTsAndCsDmcca
-			productKey={'HomeDelivery'}
-			ratePlanKey={'Sunday'}
+			productAndRatePlan={parseProductAndRatePlanKeyOnly(
+				'HomeDelivery',
+				'Sunday',
+			)}
 			ratePlanDescription={'Observer'}
 		/>
 	),

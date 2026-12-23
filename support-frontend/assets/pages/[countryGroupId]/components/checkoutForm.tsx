@@ -593,6 +593,7 @@ export default function CheckoutForm({
 				supportRegionId,
 				productKey: finalProductKey,
 				ratePlanKey,
+				productAndRatePlan,
 				formData,
 				paymentMethod,
 				paymentFields,
@@ -1305,8 +1306,7 @@ export default function CheckoutForm({
 							</div>
 						)}
 						<PaymentTsAndCs
-							productKey={productKey}
-							ratePlanKey={ratePlanKey}
+							productAndRatePlan={productAndRatePlan}
 							countryGroupId={countryGroupId}
 							studentDiscount={studentDiscount}
 							promotion={promotion}

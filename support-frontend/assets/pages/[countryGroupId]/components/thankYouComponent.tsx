@@ -10,12 +10,13 @@ import type { ThankYouModuleType } from 'components/thankYou/thankYouModule';
 import { getThankYouModuleData } from 'components/thankYou/thankYouModuleData';
 import { isObserverSubdomain } from 'helpers/globalsAndSwitches/observer';
 import { Country } from 'helpers/internationalisation/classes/country';
+import { parseProductAndRatePlanKeyOnly } from 'helpers/parseProductAndRatePlanKey';
 import {
 	type ActiveProductKey,
 	type ActiveRatePlanKey,
 	productCatalogDescription,
 } from 'helpers/productCatalog';
-import type { PaperRatePlanKey } from 'helpers/productCatalog';
+import type { ActiveProductAndRatePlanKey } from 'helpers/productCatalog';
 import { ratePlanToBillingPeriod } from 'helpers/productPrice/billingPeriods';
 import { get } from 'helpers/storage/cookie';
 import {
@@ -62,10 +63,21 @@ export type CheckoutComponentProps = {
 	};
 	productKey?: ActiveProductKey;
 	ratePlanKey?: ActiveRatePlanKey;
+	productAndRatePlan?: ActiveProductAndRatePlanKey;
 	promotion?: PromoWithCatalogInformation;
 	identityUserType: UserType;
 	order: ReturnType<typeof getThankYouOrder>;
 	landingPageSettings: LandingPageVariant;
+};
+
+const oneTimeProduct = (
+	productKey: ActiveProductKey,
+	ratePlanKey: ActiveRatePlanKey,
+) => {
+	if (productKey === 'Contribution' && ratePlanKey === 'OneTime') {
+		return 'OneTimeContribution';
+	}
+	return productKey;
 };
 
 export function ThankYouComponent({
@@ -74,6 +86,10 @@ export function ThankYouComponent({
 	payment,
 	productKey = 'Contribution',
 	ratePlanKey = 'OneTime',
+	productAndRatePlan = parseProductAndRatePlanKeyOnly(
+		oneTimeProduct(productKey, ratePlanKey),
+		ratePlanKey,
+	),
 	promotion,
 	identityUserType,
 	landingPageSettings,
@@ -204,8 +220,7 @@ export function ThankYouComponent({
 	const benefitsChecklist = getBenefits();
 
 	const deliveryStart =
-		order.deliveryDate ??
-		getFirstDeliveryDate(productKey, ratePlanKey as PaperRatePlanKey);
+		order.deliveryDate ?? getFirstDeliveryDate(productAndRatePlan);
 	const startDate = deliveryStart ? formatUserDate(deliveryStart) : undefined;
 	const thankYouModuleData = getThankYouModuleData({
 		productKey,

@@ -31,15 +31,14 @@ export const promotionExpiryDateFormat = 'dddd, MMMM D, YYYY';
 const formatAsGBP = (amount: number) =>
 	simpleFormatAmount(getCurrencyByCode('GBP'), amount);
 
-const getFirstPaymentDate = ({
-	productKey,
-	ratePlanKey,
-}: ActiveProductAndRatePlanKey): Date => {
-	switch (productKey) {
+const getFirstPaymentDate = (
+	productAndRatePlan: ActiveProductAndRatePlanKey,
+): Date => {
+	switch (productAndRatePlan.productKey) {
 		case 'HomeDelivery':
 		case 'NationalDelivery':
 		case 'SubscriptionCard':
-			return getFirstDeliveryDate(productKey, ratePlanKey) ?? new Date();
+			return getFirstDeliveryDate(productAndRatePlan) ?? new Date();
 		case 'Contribution':
 		case 'DigitalSubscription':
 		case 'GuardianAdLite':
@@ -48,7 +47,7 @@ const getFirstPaymentDate = ({
 		case 'OneTimeContribution':
 		case 'Patron':
 		case 'SupporterPlus':
-			return getFirstDeliveryDate(productKey) ?? new Date();
+			return getFirstDeliveryDate(productAndRatePlan) ?? new Date();
 	}
 };
 

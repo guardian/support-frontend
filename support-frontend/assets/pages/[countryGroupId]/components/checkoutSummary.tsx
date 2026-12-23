@@ -13,6 +13,7 @@ import { OrderSummaryTsAndCsDmcca } from 'components/orderSummary/orderSummmaryT
 import { isContributionsOnlyCountry } from 'helpers/contributions';
 import type { Payment } from 'helpers/forms/checkouts';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
+import type { ActiveProductAndRatePlanKey } from 'helpers/productCatalog';
 import {
 	type ActiveProductKey,
 	type ActiveRatePlanKey,
@@ -57,6 +58,7 @@ type CheckoutSummaryProps = {
 	appConfig: AppConfig;
 	productKey: ActiveProductKey;
 	ratePlanKey: ActiveRatePlanKey;
+	productAndRatePlan: ActiveProductAndRatePlanKey;
 	payment: Payment;
 	countryId: CountryCode;
 	landingPageSettings: LandingPageVariant;
@@ -77,6 +79,7 @@ export default function CheckoutSummary({
 	appConfig,
 	productKey,
 	ratePlanKey,
+	productAndRatePlan,
 	payment,
 	countryId,
 	landingPageSettings,
@@ -202,8 +205,7 @@ export default function CheckoutSummary({
 					tsAndCs={
 						!dmcc.isDigitalDmcc ? (
 							<OrderSummaryTsAndCs
-								productKey={productKey}
-								ratePlanKey={ratePlanKey}
+								productAndRatePlan={productAndRatePlan}
 								ratePlanDescription={ratePlanDetail.label}
 								countryGroupId={countryGroupId}
 								thresholdAmount={thresholdAmount}
@@ -219,8 +221,7 @@ export default function CheckoutSummary({
 					tsAndCsDmcc={
 						dmcc.isPrintDmcc ? (
 							<OrderSummaryTsAndCsDmcca
-								productKey={productKey}
-								ratePlanKey={ratePlanKey}
+								productAndRatePlan={productAndRatePlan}
 								ratePlanDescription={ratePlanDetail.label}
 								weeklyGiftDeliveryDate={weeklyDeliveryDate}
 							/>

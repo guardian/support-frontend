@@ -1,7 +1,7 @@
 import type { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import type { CurrencyCode } from '@modules/internationalisation/currency';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
-import type { PaperRatePlanKey } from 'helpers/productCatalog';
+import type { ActiveProductAndRatePlanKey } from 'helpers/productCatalog';
 import type { TaxRateConfig } from 'helpers/salesTax/getEstimatedSalesTaxConfig';
 import { readCmpConsentSnapshot } from 'helpers/tracking/cmpConsentSnapshot';
 import { formatMachineDate } from 'helpers/utilities/dateFormatting';
@@ -47,12 +47,11 @@ import { FormSubmissionError } from './paymentFields';
 import { CONSENT_ID } from './SimilarProductsConsent';
 
 function getFirstDeliveryDateInclGifts(
-	productKey: ActiveProductKey,
-	ratePlanKey: PaperRatePlanKey,
+	productAndRatePlan: ActiveProductAndRatePlanKey,
 	weeklyGiftDeliveryDate?: Date,
 ): string | null {
 	const firstDelivery =
-		weeklyGiftDeliveryDate ?? getFirstDeliveryDate(productKey, ratePlanKey);
+		weeklyGiftDeliveryDate ?? getFirstDeliveryDate(productAndRatePlan);
 	return firstDelivery ? formatMachineDate(firstDelivery) : null;
 }
 
@@ -60,6 +59,7 @@ export const submitForm = async ({
 	supportRegionId,
 	productKey,
 	ratePlanKey,
+	productAndRatePlan,
 	formData,
 	paymentMethod,
 	paymentFields,
@@ -76,6 +76,7 @@ export const submitForm = async ({
 	supportRegionId: SupportRegionId;
 	productKey: ActiveProductKey;
 	ratePlanKey: ActiveRatePlanKey;
+	productAndRatePlan: ActiveProductAndRatePlanKey;
 	formData: FormData;
 	paymentMethod: PaymentMethod;
 	paymentFields: RegularPaymentFields;
@@ -102,8 +103,7 @@ export const submitForm = async ({
 	};
 
 	const firstDeliveryDate = getFirstDeliveryDateInclGifts(
-		productKey,
-		ratePlanKey as PaperRatePlanKey,
+		productAndRatePlan,
 		weeklyGiftDeliveryDate,
 	);
 

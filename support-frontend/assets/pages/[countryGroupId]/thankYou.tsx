@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useFeatureSwitches } from 'contexts/FeatureSwitchesContext';
 import type { StatusResponse } from 'helpers/forms/paymentIntegrations/readerRevenueApis';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
+import { parseProductAndRatePlanKey } from 'helpers/parseProductAndRatePlanKey';
 import {
 	type ActiveProductKey,
 	type ActiveRatePlanKey,
@@ -156,6 +157,17 @@ function ThankYouConversionTracking({
 	return null;
 }
 
+function getProductAndRatePlan(productKey?: string, ratePlanKey?: string) {
+	const productAndRatePlan = parseProductAndRatePlanKey(
+		productKey ?? null,
+		ratePlanKey ?? null,
+	);
+	if (!productAndRatePlan) {
+		return parseProductAndRatePlanKey('OneTimeContribution', 'OneTime');
+	}
+	return productAndRatePlan;
+}
+
 type ThankYouProps = {
 	supportRegionId: SupportRegionId;
 	appConfig: AppConfig;
@@ -169,7 +181,6 @@ export function ThankYou({
 }: ThankYouProps) {
 	const { currencyKey } = getSupportRegionIdConfig(supportRegionId);
 	const { enableThankYouOnboarding } = useFeatureSwitches();
-
 	const searchParams = new URLSearchParams(window.location.search);
 	const csrf = { token: window.guardian.csrf.token };
 	const [order, setOrder] = useState(getThankYouOrder);
@@ -200,6 +211,8 @@ export function ThankYou({
 			: undefined;
 	const ratePlan =
 		ratePlanKey && product ? product.ratePlans[ratePlanKey] : undefined;
+	const productAndRatePlan = getProductAndRatePlan(productKey, ratePlanKey);
+
 	const matchesCheckout =
 		!isPaymentReturn &&
 		checkoutReference !== null &&
@@ -446,6 +459,7 @@ export function ThankYou({
 				payment={payment}
 				productKey={productKey}
 				ratePlanKey={ratePlanKey}
+				productAndRatePlan={productAndRatePlan}
 				promotion={promotion}
 				identityUserType={userType}
 				landingPageSettings={landingPageSettings}

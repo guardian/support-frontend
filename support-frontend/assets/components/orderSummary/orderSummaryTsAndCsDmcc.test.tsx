@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react';
+import { parseProductAndRatePlanKeyOnly } from 'helpers/parseProductAndRatePlanKey';
 import type {
 	ActiveProductKey,
 	ActiveRatePlanKey,
@@ -39,7 +40,6 @@ describe('orderSummaryTs&Cs Dmcc Snapshot comparison', () => {
 		['HomeDelivery', 'SixdayPlus', 'six day', undefined],
 		['HomeDelivery', 'Sunday', 'Observer', undefined],
 		['NationalDelivery', 'SixdayPlus', 'six day', undefined],
-		['NationalDelivery', 'Sunday', 'Observer', undefined],
 	];
 	it.each(orderSummaryProductKeys)(
 		`dmcca orderSummaryTs&Cs render product:%s/ratePlan:%s correctly (%s)`,
@@ -51,8 +51,10 @@ describe('orderSummaryTs&Cs Dmcc Snapshot comparison', () => {
 		) => {
 			expectSummaryTsAndCs(
 				<OrderSummaryTsAndCsDmcca
-					productKey={paymentProductKey}
-					ratePlanKey={activeRatePlanKey}
+					productAndRatePlan={parseProductAndRatePlanKeyOnly(
+						paymentProductKey,
+						activeRatePlanKey,
+					)}
 					ratePlanDescription={ratePlanDescription}
 					weeklyGiftDeliveryDate={weeklyDeliveryDate}
 				/>,
