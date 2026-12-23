@@ -170,16 +170,6 @@ export function ThankYou({
 }: ThankYouProps) {
 	const { currencyKey } = getSupportRegionIdConfig(supportRegionId);
 	const { enableThankYouOnboarding } = useFeatureSwitches();
-
-	/** Get and validate product and ratePlan */
-	const urlSearchParams = new URLSearchParams(window.location.search);
-	const productFromQs = urlSearchParams.get('product') ?? 'OneTimeContribution';
-	const ratePlanFromQs = urlSearchParams.get('ratePlan') ?? 'OneTime';
-	const productAndRatePlan = parseProductAndRatePlanKeyOnly(
-		productFromQs,
-		ratePlanFromQs,
-	);
-
 	const searchParams = new URLSearchParams(window.location.search);
 	const csrf = { token: window.guardian.csrf.token };
 	const [order, setOrder] = useState(getThankYouOrder);
@@ -210,6 +200,11 @@ export function ThankYou({
 			: undefined;
 	const ratePlan =
 		ratePlanKey && product ? product.ratePlans[ratePlanKey] : undefined;
+	const productAndRatePlan = parseProductAndRatePlanKeyOnly(
+		productKey ?? 'OneTimeContribution',
+		ratePlanKey ?? 'OneTime',
+	);
+
 	const matchesCheckout =
 		!isPaymentReturn &&
 		checkoutReference !== null &&
