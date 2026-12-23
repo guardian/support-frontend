@@ -31,36 +31,43 @@ const weeklyDayTests = [
 		desc: 'if you order before wednesday midnight, it delivers the Weekly on Friday week',
 		day: tuesday,
 		weeklyDate: dayjs('2019-03-08').valueOf(),
+		dateCount: 5,
 	},
 	{
 		desc: 'if you order after wednesday, it delivers the Weekly on Friday fortnight',
 		day: thursday,
 		weeklyDate: dayjs('2019-03-22').valueOf(),
+		dateCount: 5,
 	},
 	{
 		desc: 'if you order on a Sunday, it delivers the Weekly on Friday week',
 		day: sunday,
 		weeklyDate: dayjs('2019-03-22').valueOf(),
+		dateCount: 5,
 	},
 	{
 		desc: 'should not offer the 27th of December as a possible delivery date',
 		day: ninthOfDecember,
 		weeklyDate: undefined,
+		dateCount: 4,
 	},
 ];
-describe.each(weeklyDayTests)('getWeeklyDays', ({ desc, day, weeklyDate }) => {
-	it(desc, () => {
-		const days = getWeeklyDates(day);
-		if (weeklyDate) {
-			expect(days[0]!.setHours(0, 0, 0, 0)).toEqual(weeklyDate);
-		} else {
-			expect(
-				days.find((d) => d.getDate() === 27 && d.getMonth() === 1),
-			).toEqual(undefined);
-			expect(days.length).toEqual(5);
-		}
-	});
-});
+describe.each(weeklyDayTests)(
+	'getWeeklyDays',
+	({ desc, day, weeklyDate, dateCount }) => {
+		it(desc, () => {
+			const days = getWeeklyDates(day);
+			if (weeklyDate) {
+				expect(days[0]!.setHours(0, 0, 0, 0)).toEqual(weeklyDate);
+			} else {
+				expect(
+					days.find((d) => d.getDate() === 27 && d.getMonth() === 11),
+				).toEqual(undefined);
+				expect(days.length).toEqual(dateCount);
+			}
+		});
+	},
+);
 
 describe('getWeeklyDeliveryDate', () => {
 	it('will always find a delivery date greater than 8 days from today', () => {
