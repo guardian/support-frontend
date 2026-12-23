@@ -61,7 +61,7 @@ describe.each(weeklyDayTests)(
 				expect(days[0]!.setHours(0, 0, 0, 0)).toEqual(weeklyDate);
 			} else {
 				expect(
-					days.find((d) => d.getDate() === 27 && d.getMonth() === 1),
+					days.find((d) => d.getDate() === 27 && d.getMonth() === 11),
 				).toEqual(undefined);
 				expect(days.length).toEqual(dateCount);
 			}
