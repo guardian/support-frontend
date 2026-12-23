@@ -200,10 +200,10 @@ export function ThankYou({
 			: undefined;
 	const ratePlan =
 		ratePlanKey && product ? product.ratePlans[ratePlanKey] : undefined;
-	const productAndRatePlan = parseProductAndRatePlanKeyOnly(
-		productKey ?? 'OneTimeContribution',
-		ratePlanKey ?? 'OneTime',
-	);
+	const productAndRatePlan =
+		productKey && ratePlanKey
+			? parseProductAndRatePlanKeyOnly(productKey, ratePlanKey)
+			: parseProductAndRatePlanKeyOnly('OneTimeContribution', 'OneTime');
 
 	const matchesCheckout =
 		!isPaymentReturn &&
