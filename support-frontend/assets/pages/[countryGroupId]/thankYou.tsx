@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useFeatureSwitches } from 'contexts/FeatureSwitchesContext';
 import type { StatusResponse } from 'helpers/forms/paymentIntegrations/readerRevenueApis';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
-import { parseProductAndRatePlanKeyOnly } from 'helpers/parseProductAndRatePlanKey';
+import { parseProductAndRatePlanKey } from 'helpers/parseProductAndRatePlanKey';
 import {
 	type ActiveProductKey,
 	type ActiveRatePlanKey,
@@ -157,6 +157,17 @@ function ThankYouConversionTracking({
 	return null;
 }
 
+function getProductAndRatePlan(productKey?: string, ratePlanKey?: string) {
+	const productAndRatePlan = parseProductAndRatePlanKey(
+		productKey ?? null,
+		ratePlanKey ?? null,
+	);
+	if (!productAndRatePlan) {
+		return parseProductAndRatePlanKey('OneTimeContribution', 'OneTime');
+	}
+	return productAndRatePlan;
+}
+
 type ThankYouProps = {
 	supportRegionId: SupportRegionId;
 	appConfig: AppConfig;
@@ -200,10 +211,7 @@ export function ThankYou({
 			: undefined;
 	const ratePlan =
 		ratePlanKey && product ? product.ratePlans[ratePlanKey] : undefined;
-	const productAndRatePlan =
-		productKey && ratePlanKey
-			? parseProductAndRatePlanKeyOnly(productKey, ratePlanKey)
-			: parseProductAndRatePlanKeyOnly('OneTimeContribution', 'OneTime');
+	const productAndRatePlan = getProductAndRatePlan(productKey, ratePlanKey);
 
 	const matchesCheckout =
 		!isPaymentReturn &&
