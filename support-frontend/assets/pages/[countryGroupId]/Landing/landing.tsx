@@ -21,11 +21,13 @@ import { PageScaffold } from 'components/page/pageScaffold';
 import { isContributionsOnlyCountry } from 'helpers/contributions';
 import type { LandingPageVariant } from 'helpers/globalsAndSwitches/landingPageSettings';
 import { Country } from 'helpers/internationalisation/classes/country';
+import { getProductAndRatePlanFromQuery } from 'helpers/parseProductAndRatePlanKey';
 import { ContributionsOnlyLanding } from 'pages/supporter-plus-landing/twoStepPages/contributionsOnlyLanding';
 import { getSupportRegionIdConfig } from 'pages/supportRegionConfig';
 import { landingConfig } from './components/LandingConfig';
 import LandingHeader from './components/LandingHeader';
-import { LandingTsAndCs } from './components/landingTsAndCs';
+import { LandingTsAndCs } from './components/LandingTsAndCs';
+import { getLandingPromotion } from './helpers/getLandingPromotion';
 
 
 type Props = {
@@ -36,6 +38,12 @@ type Props = {
 const countryId: CountryCode = Country.detect();
 
 export function LandingPage({ supportRegionId, landingPageVariant }: Props) {
+	const urlSearchParams = new URLSearchParams(window.location.search);
+	const { productAndRatePlan, ratePlan } = getProductAndRatePlanFromQuery(
+		urlSearchParams,
+		'Monthly',
+	);
+	const { productKey, ratePlanKey } = productAndRatePlan;
 	const eligibleForProducts = !isContributionsOnlyCountry(countryId);
 	const { countryGroupId } = getSupportRegionIdConfig(supportRegionId);
 	const countrySwitcherProps: CountryGroupSwitcherProps = {
@@ -51,7 +59,12 @@ export function LandingPage({ supportRegionId, landingPageVariant }: Props) {
 		selectedCountryGroup: countryGroupId,
 		subPath: '/landing',
 	};
-	const { tsAndCsItem, ...landingHeaderConfig } = landingConfig;
+	const { tsAndCsItem, promoCodes, ...landingHeaderConfig } = landingConfig;
+	const promotion = getLandingPromotion(
+		promoCodes,
+		countryId,
+		productAndRatePlan,
+	);
 
 	if (eligibleForProducts) {
 		return (
@@ -74,6 +87,10 @@ export function LandingPage({ supportRegionId, landingPageVariant }: Props) {
 				<LandingHeader
 					supportRegionId={supportRegionId}
 					landingPageVariant={landingPageVariant}
+					productKey={productKey}
+					ratePlanKey={ratePlanKey}
+					ratePlan={ratePlan}
+					promotion={promotion}
 					{...landingHeaderConfig}
 				/>
 				<LandingTsAndCs tsAndCsItem={tsAndCsItem} />

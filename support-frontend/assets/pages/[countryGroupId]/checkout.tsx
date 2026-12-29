@@ -17,8 +17,7 @@ import { isObserverSubdomain } from 'helpers/globalsAndSwitches/observer';
 import type { AppConfig } from 'helpers/globalsAndSwitches/window';
 import { Country } from 'helpers/internationalisation/classes/country';
 import { fromCountryGroupId } from 'helpers/internationalisation/currency';
-import { parseProductAndRatePlanKey } from 'helpers/parseProductAndRatePlanKey';
-import { getRatePlanForProductAndRatePlanKey } from 'helpers/productCatalog';
+import { getProductAndRatePlanFromQuery } from 'helpers/parseProductAndRatePlanKey';
 import { getAppliedPromotion } from 'helpers/productPrice/appliedPromotion';
 import { toRegularBillingPeriod } from 'helpers/productPrice/billingPeriods';
 import { getPromotionDiscountedPrice } from 'helpers/productPrice/promotionPricing';
@@ -62,27 +61,9 @@ export function Checkout({
 	const { currencyKey } = getSupportRegionIdConfig(supportRegionId);
 	const urlSearchParams = new URLSearchParams(window.location.search);
 
-	/** Get and validate product and ratePlan */
-	const productFromQs = urlSearchParams.get('product');
-	const ratePlanFromQs = urlSearchParams.get('ratePlan');
-	const productAndRatePlan = parseProductAndRatePlanKey(
-		productFromQs,
-		ratePlanFromQs,
-	);
-	if (!productAndRatePlan) {
-		const message = `Invalid product and rate plan supplied. Product: ${productFromQs}. Rate Plan: ${ratePlanFromQs} `;
-		logException(message);
-		throw new Error(message);
-	}
-
+	const { productAndRatePlan, ratePlan } =
+		getProductAndRatePlanFromQuery(urlSearchParams);
 	const { productKey, ratePlanKey } = productAndRatePlan;
-
-	const ratePlan = getRatePlanForProductAndRatePlanKey(productAndRatePlan);
-	if (!ratePlan) {
-		const message = `Product or rate plan not found in catalog. Product: ${productKey}. Rate Plan: ${ratePlanKey} `;
-		logException(message);
-		throw new Error(message);
-	}
 
 	/**
 	 * Get and validate the amount

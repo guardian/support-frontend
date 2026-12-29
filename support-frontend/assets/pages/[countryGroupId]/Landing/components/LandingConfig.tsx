@@ -4,14 +4,15 @@ export const landingConfig: LandingSettings = {
 	headingCopy: 'Get a discounted digital subscription',
 	subheadingCopy: (
 		<>
-			We’re not owned by a billionaire or shareholders – our readers support
-			us. The best way to fund our critical journalism is with an All-access
-			digital subscription.
+			We’re not owned by a billionaire or shareholders – our readers support us.
+			The best way to fund our critical journalism is with an All-access digital
+			subscription.
 			<br />
 			<strong>Cancel auto-renewal anytime.</strong>
 		</>
 	),
 	heroImagePrefix: 'globalLandingHero',
+	promoCodes: ['INTRO_DEEP_DISCOUNT', 'INTRO_OFFER_ANNUAL', 'INTRO_OFFER'], // dev promos for testing
 	// TODO: replace this placeholder with the actual terms and conditions.
 	tsAndCsItem: (
 		<div>

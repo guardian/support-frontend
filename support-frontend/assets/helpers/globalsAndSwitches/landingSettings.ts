@@ -3,4 +3,5 @@ export interface LandingSettings {
 	subheadingCopy: React.ReactNode;
 	heroImagePrefix: string;
 	tsAndCsItem: JSX.Element;
+	promoCodes: string[];
 }
