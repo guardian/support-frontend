@@ -50,21 +50,6 @@ export const subHeading = css`
 	}
 `;
 
-export const universityBadge = css`
-	${textSansBold17}
-	color: ${palette.neutral[100]};
-	background-color: rgba(255, 255, 255, 0.15);
-	padding: ${space[1]}px ${space[2]}px;
-	display: flex;
-	align-items: center;
-	border-radius: ${space[1]}px;
-	> span {
-		border-left: 1px solid ${palette.neutral[100]};
-		margin-left: ${space[3]}px;
-		padding-left: ${space[3]}px;
-	}
-`;
-
 export const cardContainer = css`
 	display: flex;
 	flex-direction: column-reverse;

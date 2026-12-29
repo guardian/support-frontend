@@ -1,15 +1,15 @@
 import { Container } from 'components/layout/container';
-import { container } from './landingTsAndCsStyles';
+import { container } from './LandingTsAndCsStyles';
 
-export type LandingTsAndCsProps = {
-    tsAndCsItem: JSX.Element;
+type LandingTsAndCsProps = {
+	tsAndCsItem: JSX.Element;
 };
 export function LandingTsAndCs({
-    tsAndCsItem,
+	tsAndCsItem,
 }: LandingTsAndCsProps): JSX.Element {
-    return (
-        <Container sideBorders cssOverrides={container}>
-            {tsAndCsItem}
-        </Container>
-    );
+	return (
+		<Container sideBorders cssOverrides={container}>
+			{tsAndCsItem}
+		</Container>
+	);
 }

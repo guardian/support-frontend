@@ -79,7 +79,8 @@ describe('getProductAndRatePlanFromQuery', () => {
 
 	it('uses the supplied default only when the rate plan is missing', () => {
 		const ratePlan = productCatalogFixture.SupporterPlus?.ratePlans.Monthly;
-		const annualRatePlan = productCatalogFixture.SupporterPlus?.ratePlans.Annual;
+		const annualRatePlan =
+			productCatalogFixture.SupporterPlus?.ratePlans.Annual;
 		if (!ratePlan || !annualRatePlan) {
 			throw new Error('SupporterPlus rate plans missing from fixture');
 		}

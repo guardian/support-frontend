@@ -29,7 +29,6 @@ import LandingHeader from './components/LandingHeader';
 import { LandingTsAndCs } from './components/LandingTsAndCs';
 import { getLandingPromotion } from './helpers/getLandingPromotion';
 
-
 type Props = {
 	supportRegionId: SupportRegionId;
 	landingPageVariant: LandingPageVariant;
