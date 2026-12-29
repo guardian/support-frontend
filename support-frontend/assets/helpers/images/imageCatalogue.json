@@ -82,5 +82,8 @@
 	"onboardingShareAccessHero": "6b2c79f5bc61f3a1c4db30bcf2995228ba3aa520/186_0_1488_837",
 	"placeholder_16x9": "e8de6928023ef0a609876525d8467c240a92cf65/0_0_962_542",
 	"placeholder_4x3": "2d3e6e444c6506dd9706308bcce197ba5c5b7116/0_0_962_722",
-	"placeholder_1x1": "66000e54f37746085e8cdac09a46a8f1ce170ec1/0_0_802_802"
+	"placeholder_1x1": "66000e54f37746085e8cdac09a46a8f1ce170ec1/0_0_802_802",
+	"globalLandingHeroDesktop": "8a97688738e90fe782c48dc21017724d6a4e73d3/0_0_2296_1704",
+	"globalLandingHeroTablet": "b17a7e529170ebb31ecdac30db36259c906dd090/0_0_1408_1704",
+	"globalLandingHeroMobile": "774d7a32920e9988c0d698f0bed8bf8d4b304d07/0_0_7764_3831"
 }

@@ -297,7 +297,7 @@ const router = createBrowserRouter([
 								return (
 									<LandingPage
 										supportRegionId={supportRegionId}
-										landingPageSettings={landing}
+										landingPageVariant={landing.variant}
 									/>
 								);
 							},
