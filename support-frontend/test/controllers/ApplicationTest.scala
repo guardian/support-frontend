@@ -2,12 +2,13 @@ package controllers
 
 import actions.UserFromAuthCookiesActionBuilder.UserClaims
 import actions.{CustomActionBuilders, UserFromAuthCookiesActionBuilder, UserFromAuthCookiesOrAuthServerActionBuilder}
-import admin.settings.{AllSettingsProvider, FeatureSwitches, On}
+import admin.settings.{AllSettings, AllSettingsProvider, FeatureSwitches, On}
 import org.apache.pekko.util.Timeout
-import assets.AssetsResolver
+import assets.{AssetsResolver, RefPath}
 import com.gu.identity.auth.{DefaultAccessClaims, OktaAuthService}
 import com.gu.support.config._
-import config.{Identity, MParticleConversionsConfigProvider, RecaptchaConfigProvider, StringsConfig}
+import com.gu.support.workers.StripePublicKey
+import config.{Identity, MParticleConversionsConfigProvider, RecaptchaConfig, RecaptchaConfigProvider, StringsConfig}
 import fixtures.TestCSRFComponents
 import io.circe.{Json, JsonObject}
 import org.mockito.ArgumentMatchers.any
@@ -18,10 +19,12 @@ import org.scalatest.wordspec.AnyWordSpec
 import org.scalatestplus.mockito.MockitoSugar._
 import play.api.mvc.{AnyContent, BodyParser}
 import play.api.test.FakeRequest
+import play.api.test.CSRFTokenHelper._
 import play.api.test.Helpers.{contentAsString, header, status, stubControllerComponents}
 import services._
 import services.mparticle.MParticleClient
 import services.pricing.DefaultPromotionService
+import views.EmptyDiv
 import cats.effect.IO
 import scala.concurrent.{ExecutionContext, Future}
 import scala.concurrent.ExecutionContext.Implicits.global
@@ -73,27 +76,36 @@ class ApplicationTest extends AnyWordSpec with Matchers with TestCSRFComponents 
   val productCatalog = mock[CachedProductCatalogServiceProvider]
   when(productCatalog.fromStage(any, any)).thenReturn(cachedProductCatalogService)
 
+  val assets = mock[AssetsResolver]
+  val settingsProvider = mock[AllSettingsProvider]
+  val stripeConfigProvider = mock[StripePublicConfigProvider]
+  val recaptchaConfigProvider = mock[RecaptchaConfigProvider]
+  val payPalConfigProvider = mock[PayPalCompletePaymentsConfigProvider]
+  val promotionsProvider = mock[CachedPromotionsServiceProvider]
+  val defaultPromotions = mock[DefaultPromotionService]
+  val strings = mock[StringsConfig]
+  val tickers = mock[TickerService]
   val applicationMock = new Application(
     actionRefiner,
-    mock[AssetsResolver],
+    assets,
     mock[TestUserService],
     stubControllerComponents(),
-    mock[StripePublicConfigProvider],
-    mock[StripePublicConfigProvider],
-    mock[RecaptchaConfigProvider],
+    stripeConfigProvider,
+    stripeConfigProvider,
+    recaptchaConfigProvider,
     mock[PaymentAPIService],
     "",
-    mock[StringsConfig],
-    mock[AllSettingsProvider],
+    strings,
+    settingsProvider,
     mock[Stage],
-    mock[DefaultPromotionService],
-    mock[CachedPromotionsServiceProvider],
+    defaultPromotions,
+    promotionsProvider,
     productCatalog,
     mock[CachedSalesTaxService],
     "support.thegulocal.com",
-    mock[TickerService],
+    tickers,
     mock[MParticleClient],
-    mock[PayPalCompletePaymentsConfigProvider],
+    payPalConfigProvider,
     mock[MParticleConversionsConfigProvider],
   )(mock[ExecutionContext])
 
@@ -113,6 +125,80 @@ class ApplicationTest extends AnyWordSpec with Matchers with TestCSRFComponents 
       when(cachedProductCatalogService.get()).thenReturn(JsonObject.singleton("SupporterPlus", Json.obj()))
     }
 
+  }
+
+  "oneProductLanding" should {
+    val settings = io.circe.parser
+      .decode[AllSettings]("""
+        {
+          "switches": {
+            "oneOffPaymentMethods": {},
+            "recurringPaymentMethods": {},
+            "subscriptionsSwitches": {},
+            "featureSwitches": {},
+            "campaignSwitches": {},
+            "recaptchaSwitches": {}
+          },
+          "contributionTypes": {
+            "GBPCountries": [], "UnitedStates": [], "EURCountries": [], "International": [],
+            "Canada": [], "AUDCountries": [], "NZDCountries": []
+          },
+          "metricUrl": "",
+          "landingPageTests": [],
+          "checkoutNudgeTests": [],
+          "oneTimeCheckoutTests": [],
+          "studentLandingPageTests": [],
+          "banditData": [],
+          "productsWithThankYouOnboarding": []
+        }
+      """)
+      .value
+
+    "render a landing page for Supporter Plus with or without a rate plan" in {
+      when(settingsProvider.getAllSettings()).thenReturn(settings)
+      when(assets.apply(any[RefPath])).thenReturn("/assets/test")
+      when(assets.apply(any[String])).thenReturn("/assets/test")
+      when(assets.getSsrCacheContentsAsHtml(any, any, any)).thenReturn(EmptyDiv("landing"))
+      when(config.signedInCookieName).thenReturn("GU_U")
+      when(config.idTokenCookieName).thenReturn("ID_TOKEN")
+      when(config.accessTokenCookieName).thenReturn("ACCESS_TOKEN")
+      val stripeKey = StripePublicKey.get("pk_test_placeholder")
+      val stripeConfig = StripePublicConfig(stripeKey, stripeKey, stripeKey, stripeKey)
+      when(stripeConfigProvider.get(any[Boolean])).thenReturn(stripeConfig)
+      when(recaptchaConfigProvider.get(any[Boolean])).thenReturn(RecaptchaConfig("", ""))
+      when(payPalConfigProvider.get(any[Boolean])).thenReturn(PayPalCompletePaymentsConfig("", "", ""))
+      when(defaultPromotions.allPromoCodes).thenReturn(Nil)
+      val promotions = mock[CachedPromotionsService]
+      when(promotions.getActive(any)).thenReturn(Nil)
+      when(promotionsProvider.forUser(any[Boolean])).thenReturn(promotions)
+      when(strings.contributionsLandingDescription).thenReturn(Some("Support the Guardian"))
+      when(tickers.getTickers()).thenReturn(None)
+
+      Seq(
+        "/uk/landing?product=SupporterPlus",
+        "/uk/landing?product=SupporterPlus&ratePlan=Annual",
+      ).foreach { uri =>
+        val request = FakeRequest("GET", uri).withCSRFToken
+        val result = applicationMock.oneProductLanding("uk", Some("SupporterPlus")).apply(request)
+        status(result) mustBe 200
+        val html = contentAsString(result)
+        html must include("Support the Guardian")
+        html must include("https://support.theguardian.com/landing?product=SupporterPlus")
+        html must not include "Support the Guardian | Checkout"
+      }
+    }
+
+    "return a 404 for missing or unsupported products" in {
+      when(settingsProvider.getAllSettings()).thenReturn(settings)
+      when(assets.apply(any[RefPath])).thenReturn("/assets/test")
+      when(assets.apply(any[String])).thenReturn("/assets/test")
+
+      Seq(None, Some(""), Some("DigitalSubscription")).foreach { product =>
+        val result = applicationMock.oneProductLanding("uk", product).apply(FakeRequest("GET", "/uk/landing"))
+        status(result) mustBe 404
+        contentAsString(result) must include("error-404-page")
+      }
+    }
   }
 
   val productCatalogJson = io.circe.parser
