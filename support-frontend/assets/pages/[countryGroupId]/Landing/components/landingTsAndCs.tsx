@@ -1,5 +1,5 @@
 import { Container } from 'components/layout/container';
-import { container } from './LandingTsAndCsStyles';
+import { container } from './landingTsAndCsStyles';
 
 type LandingTsAndCsProps = {
 	tsAndCsItem: JSX.Element;

@@ -26,7 +26,7 @@ import { ContributionsOnlyLanding } from 'pages/supporter-plus-landing/twoStepPa
 import { getSupportRegionIdConfig } from 'pages/supportRegionConfig';
 import { landingConfig } from './components/LandingConfig';
 import LandingHeader from './components/LandingHeader';
-import { LandingTsAndCs } from './components/LandingTsAndCs';
+import { LandingTsAndCs } from './components/landingTsAndCs';
 import { getLandingPromotion } from './helpers/getLandingPromotion';
 
 type Props = {
