@@ -1,0 +1,51 @@
+name: DMCCA CODE checkout screenshots
+on:
+  push:
+    branches:
+      - prototype/dmcca-e2e-screenshots
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node and Install Dependencies
+        uses: ./.github/actions/setup-node-and-install
+
+      - name: Install Playwright Browsers
+        run: pnpm --filter support-e2e exec playwright install chromium --with-deps
+
+      - name: Run DMCCA CODE Playwright tests
+        run: pnpm --filter support-e2e test-dmcca-code
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: dmcca-code-playwright-report
+          path: support-e2e/playwright-report/
+          retention-days: 30
+
+      - name: Collect screenshots
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/dmcca-code-screenshots"
+          if [[ -d support-e2e/test-results ]]; then
+            find support-e2e/test-results -path '*/screenshots/*.png' -type f -printf '%T@ %p\0' |
+              sort -z -n |
+              while IFS= read -r -d '' screenshot; do
+                cp -- "${screenshot#* }" "$RUNNER_TEMP/dmcca-code-screenshots/"
+              done
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: dmcca-code-screenshots
+          path: ${{ runner.temp }}/dmcca-code-screenshots/
+          retention-days: 30
