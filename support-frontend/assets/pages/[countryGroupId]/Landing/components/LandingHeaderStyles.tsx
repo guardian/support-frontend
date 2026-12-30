@@ -16,9 +16,10 @@ export const containerCardsAndSignIn = css`
 		display: flex;
 		align-items: flex-start;
 		flex-direction: column;
-		padding: ${space[8]}px 10px 0px;
+		padding: ${space[1]}px 10px 0px;
 		${from.tablet} {
 			align-items: center;
+			padding: ${space[8]}px 10px 0px;
 		}
 	}
 `;
@@ -76,18 +77,21 @@ export const cardContainer = css`
 
 	${from.desktop} {
 		flex-direction: row;
-		padding: ${space[12]}px 0 ${space[6]}px;
+		padding: ${space[8]}px 0;
 	}
 `;
 
 export const allOptionsContainer = css`
 	${textSans17}
-	margin: 0 auto ${space[6]}px;
+	margin: 0 auto ${space[10]}px;
 	color: ${palette.neutral[100]};
 	text-align: center;
 
 	a {
 		${textSansBold17}
 		color: ${palette.neutral[100]};
+	}
+	${from.tablet} {
+		margin: 0 auto 80px;
 	}
 `;

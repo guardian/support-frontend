@@ -44,7 +44,7 @@ export const priceCss = css`
 
 export const discountSummaryCss = css`
 	${textSans12}
-	color: ${neutral[20]}px;
+	color: ${neutral[20]};
 	text-align: center;
 `;
 

@@ -46,11 +46,18 @@ const props = {
 
 describe('LandingHeader', () => {
 	it('shows the discounted price and passes the offer to checkout', () => {
-		render(<LandingHeader {...props} promotion={promotion} />);
+		const { container } = render(
+			<LandingHeader
+				{...props}
+				promotion={promotion}
+				discountSummaryCopy="£6/month for 3 months, then £12/month"
+			/>,
+		);
 
 		expect(
-			screen.getByText('£6/month for 3 months, then £12/month'),
+			screen.getByText('£6/month for 3 months, then £12/month*'),
 		).toBeInTheDocument();
+		expect(container.querySelector('p p')).not.toBeInTheDocument();
 		expect(screen.getByTestId('original-price')).toHaveTextContent('£12/month');
 		expect(screen.getByTestId('cta-button')).toHaveAttribute(
 			'href',

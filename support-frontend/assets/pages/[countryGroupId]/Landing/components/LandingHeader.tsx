@@ -15,10 +15,7 @@ import {
 	getBillingPeriodNoun,
 	toRegularBillingPeriod,
 } from 'helpers/productPrice/billingPeriods';
-import {
-	getPromotionDiscountedPeriods,
-	getPromotionDiscountedPrice,
-} from 'helpers/productPrice/promotionPricing';
+import { getPromotionDiscountedPrice } from 'helpers/productPrice/promotionPricing';
 import { logException } from 'helpers/utilities/logger';
 import { getSupportRegionIdConfig } from 'pages/supportRegionConfig';
 import {
@@ -38,6 +35,7 @@ interface LandingHeaderProps {
 	ratePlanKey: ActiveRatePlanKey;
 	ratePlan: NonNullable<ReturnType<typeof getRatePlanForProductAndRatePlanKey>>;
 	promotion?: PromoWithCatalogInformation;
+	discountSummaryCopy?: string;
 	landingPageVariant: LandingPageVariant;
 	headingCopy: React.ReactNode;
 	subheadingCopy: React.ReactNode;
@@ -50,6 +48,7 @@ export default function LandingHeader({
 	ratePlanKey,
 	ratePlan,
 	promotion,
+	discountSummaryCopy,
 	landingPageVariant,
 	headingCopy,
 	subheadingCopy,
@@ -74,18 +73,9 @@ export default function LandingHeader({
 		discountedPrice !== price
 			? simpleFormatAmount(currency, discountedPrice)
 			: undefined;
-	const discountedPeriods = promotion
-		? getPromotionDiscountedPeriods(promotion, billingPeriod)
-		: 0;
-	const promoDuration = discountedPeriods
-		? discountedPeriods === 1
-			? `the first ${periodNoun}`
-			: `${discountedPeriods} ${periodNoun}s`
+	const discountSummary = discountSummaryCopy
+		? `${discountSummaryCopy}*`
 		: undefined;
-	const discountSummary =
-		discountPriceWithCurrency && promoDuration
-			? `${discountPriceWithCurrency}/${periodNoun} for ${promoDuration}, then ${fullPriceWithCurrency}/${periodNoun}`
-			: undefined;
 	const checkoutParams = new URLSearchParams({
 		product: productKey,
 		ratePlan: ratePlanKey,
@@ -118,7 +108,7 @@ export default function LandingHeader({
 							fullPriceWithCurrency={fullPriceWithCurrency}
 							discountPriceWithCurrency={discountPriceWithCurrency}
 							periodNoun={periodNoun}
-							promoDuration={promoDuration}
+							discountSummary={discountSummary}
 						/>
 					}
 					benefitsList={benefits}

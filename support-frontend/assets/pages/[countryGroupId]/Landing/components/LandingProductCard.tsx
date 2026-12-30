@@ -10,7 +10,6 @@ import {
 	benefitsListCSS,
 	btnStyleOverrides,
 	container,
-	discountSummaryCss,
 	heading,
 	headWrapper,
 	pill,
@@ -47,7 +46,6 @@ export default function LandingProductCard({
 			>
 				{ctaLabel}
 			</LinkButton>
-			{discountSummary && <p css={discountSummaryCss}>{discountSummary}</p>}
 
 			<BenefitsCheckList
 				benefitsCheckListData={benefitsList.map((benefit) => {

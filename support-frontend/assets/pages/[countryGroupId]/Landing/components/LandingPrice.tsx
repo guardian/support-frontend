@@ -1,15 +1,18 @@
-import { originalPriceStrikeThrough } from './LandingProductCardStyles';
+import {
+	discountSummaryCss,
+	originalPriceStrikeThrough,
+} from './LandingProductCardStyles';
 
 export default function LandingPrice({
 	discountPriceWithCurrency,
 	fullPriceWithCurrency,
 	periodNoun,
-	promoDuration,
+	discountSummary,
 }: {
 	discountPriceWithCurrency?: string;
 	fullPriceWithCurrency: string;
 	periodNoun: string;
-	promoDuration?: string;
+	discountSummary?: string;
 }) {
 	const showDiscountPrice =
 		discountPriceWithCurrency &&
@@ -20,11 +23,13 @@ export default function LandingPrice({
 			<>
 				{discountPriceWithCurrency}
 				<small>{`/${periodNoun}`}</small>
-				{promoDuration && <small>{` for ${promoDuration}`}</small>}
 				<span
 					data-testid="original-price"
 					css={originalPriceStrikeThrough}
 				>{`${fullPriceWithCurrency}/${periodNoun}`}</span>
+				{discountSummary && (
+					<span css={discountSummaryCss}>{discountSummary}</span>
+				)}
 			</>
 		);
 	}
