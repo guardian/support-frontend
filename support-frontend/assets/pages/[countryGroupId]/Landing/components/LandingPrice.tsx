@@ -1,7 +1,7 @@
 import {
 	discountSummaryCss,
 	originalPriceStrikeThrough,
-} from './LandingProductCardStyles';
+} from 'components/product/productCardStyles';
 
 export default function LandingPrice({
 	discountPriceWithCurrency,

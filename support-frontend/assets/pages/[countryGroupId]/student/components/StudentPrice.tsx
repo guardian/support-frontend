@@ -1,5 +1,5 @@
+import { originalPriceStrikeThrough } from 'components/product/productCardStyles';
 import type { StudentDiscount } from '../helpers/discountDetails';
-import { originalPriceStrikeThrough } from './StudentProductCardStyles';
 
 export default function StudentPrice({
 	studentDiscount,

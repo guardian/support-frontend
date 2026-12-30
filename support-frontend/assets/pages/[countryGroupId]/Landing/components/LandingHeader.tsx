@@ -4,6 +4,7 @@ import { BillingPeriod } from '@modules/product/billingPeriod';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import GridPicture from 'components/gridPicture/gridPicture';
 import { Container } from 'components/layout/container';
+import { ProductCard } from 'components/product/productCard';
 import { simpleFormatAmount } from 'helpers/forms/checkouts';
 import type { LandingPageVariant } from 'helpers/globalsAndSwitches/landingPageSettings';
 import type {
@@ -27,7 +28,6 @@ import {
 	subHeading,
 } from './LandingHeaderStyles';
 import LandingPrice from './LandingPrice';
-import LandingProductCard from './LandingProductCard';
 
 interface LandingHeaderProps {
 	supportRegionId: SupportRegionId;
@@ -102,7 +102,8 @@ export default function LandingHeader({
 				<p css={subHeading}>{subheadingCopy}</p>
 			</div>
 			<div css={cardContainer}>
-				<LandingProductCard
+				<ProductCard
+					variant="landing"
 					price={
 						<LandingPrice
 							fullPriceWithCurrency={fullPriceWithCurrency}
@@ -114,7 +115,7 @@ export default function LandingHeader({
 					benefitsList={benefits}
 					ctaUrl={checkoutUrl}
 					ctaLabel={'Support'}
-					discountSummary={discountSummary}
+					offerLabel={discountSummary ? 'Limited time offer' : undefined}
 				/>
 				<GridPicture
 					sources={[

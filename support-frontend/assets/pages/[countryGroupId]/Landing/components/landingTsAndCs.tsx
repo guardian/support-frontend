@@ -1,6 +1,6 @@
 import { palette } from '@guardian/source/foundations';
 import { Container } from 'components/layout/container';
-import { container } from './landingTsAndCsStyles';
+import { container } from './LandingTsAndCsStyles';
 
 type LandingTsAndCsProps = {
 	tsAndCsItem: JSX.Element;

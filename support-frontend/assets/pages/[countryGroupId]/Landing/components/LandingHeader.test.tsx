@@ -57,6 +57,10 @@ describe('LandingHeader', () => {
 		expect(
 			screen.getByText('£6/month for 3 months, then £12/month*'),
 		).toBeInTheDocument();
+		expect(screen.getByText('Limited time offer')).toBeInTheDocument();
+		expect(
+			screen.getByText('£6/month for 3 months, then £12/month*').closest('p'),
+		).toContainElement(screen.getByTestId('original-price'));
 		expect(container.querySelector('p p')).not.toBeInTheDocument();
 		expect(screen.getByTestId('original-price')).toHaveTextContent('£12/month');
 		expect(screen.getByTestId('cta-button')).toHaveAttribute(
