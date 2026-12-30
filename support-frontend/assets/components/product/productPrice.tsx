@@ -1,17 +1,36 @@
+import { css } from '@emotion/react';
 import {
-	discountSummaryCss,
-	originalPriceStrikeThrough,
-} from 'components/product/productCardStyles';
+	neutral,
+	space,
+	textSans12,
+	textSans17,
+} from '@guardian/source/foundations';
 
-export default function LandingPrice({
+const discountSummaryCss = css`
+	display: block;
+	${textSans12}
+	color: ${neutral[46]};
+	text-align: center;
+`;
+
+const originalPriceStrikeThrough = css`
+	${textSans17}
+	color: ${neutral[46]};
+	text-decoration: line-through;
+	margin-left: ${space[2]}px;
+`;
+
+export function ProductPrice({
 	discountPriceWithCurrency,
 	fullPriceWithCurrency,
 	periodNoun,
+	promoDuration,
 	discountSummary,
 }: {
 	discountPriceWithCurrency?: string;
 	fullPriceWithCurrency: string;
 	periodNoun: string;
+	promoDuration?: string;
 	discountSummary?: string;
 }) {
 	const showDiscountPrice =
@@ -23,6 +42,7 @@ export default function LandingPrice({
 			<>
 				{discountPriceWithCurrency}
 				<small>{`/${periodNoun}`}</small>
+				{promoDuration && <small>{` for ${promoDuration}`}</small>}
 				<span
 					data-testid="original-price"
 					css={originalPriceStrikeThrough}

@@ -5,7 +5,6 @@ import {
 	palette,
 	space,
 	textSans12,
-	textSans17,
 	textSansBold15,
 	textSansBold17,
 	textSansBold20,
@@ -42,24 +41,10 @@ export const priceCss = css`
 	}
 `;
 
-export const discountSummaryCss = css`
-	display: block;
-	${textSans12}
-	color: ${neutral[46]};
-	text-align: center;
-`;
-
 export const studentDiscountSummaryCss = css`
 	${textSans12}
 	color: ${neutral[20]};
 	text-align: center;
-`;
-
-export const originalPriceStrikeThrough = css`
-	${textSans17}
-	color: ${neutral[46]};
-	text-decoration: line-through;
-	margin-left: ${space[2]}px;
 `;
 
 export const btnStyleOverrides = css`

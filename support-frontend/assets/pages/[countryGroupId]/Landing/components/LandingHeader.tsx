@@ -5,6 +5,7 @@ import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema'
 import GridPicture from 'components/gridPicture/gridPicture';
 import { Container } from 'components/layout/container';
 import { ProductCard } from 'components/product/productCard';
+import { ProductPrice } from 'components/product/productPrice';
 import { simpleFormatAmount } from 'helpers/forms/checkouts';
 import type { LandingPageVariant } from 'helpers/globalsAndSwitches/landingPageSettings';
 import type {
@@ -27,7 +28,6 @@ import {
 	headingWrapper,
 	subHeading,
 } from './LandingHeaderStyles';
-import LandingPrice from './LandingPrice';
 
 interface LandingHeaderProps {
 	supportRegionId: SupportRegionId;
@@ -105,7 +105,7 @@ export default function LandingHeader({
 				<ProductCard
 					variant="landing"
 					price={
-						<LandingPrice
+						<ProductPrice
 							fullPriceWithCurrency={fullPriceWithCurrency}
 							discountPriceWithCurrency={discountPriceWithCurrency}
 							periodNoun={periodNoun}

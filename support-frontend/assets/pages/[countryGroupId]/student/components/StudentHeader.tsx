@@ -2,6 +2,7 @@ import { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import GridPicture from 'components/gridPicture/gridPicture';
 import { Container } from 'components/layout/container';
 import { ProductCard } from 'components/product/productCard';
+import { ProductPrice } from 'components/product/productPrice';
 import type {
 	LandingPageVariant,
 	ProductBenefit,
@@ -20,7 +21,6 @@ import {
 	notAStudentContainer,
 	subHeading,
 } from './StudentHeaderStyles';
-import StudentPrice from './StudentPrice';
 
 interface StudentHeaderProps {
 	supportRegionId: SupportRegionId;
@@ -56,7 +56,7 @@ export default function StudentHeader({
 	includeThreeTierLink = false,
 	heroImagePrefix,
 }: StudentHeaderProps) {
-	const { amount, promoCode, discountSummary } = studentDiscount;
+	const { amount, promoCode, discountSummary, ...priceProps } = studentDiscount;
 	const checkoutUrl = buildCheckoutUrl(
 		supportRegionId,
 		productKey,
@@ -91,7 +91,7 @@ export default function StudentHeader({
 				<ProductCard
 					variant="student"
 					offerLabel="Student offer"
-					price={<StudentPrice studentDiscount={studentDiscount} />}
+					price={<ProductPrice {...priceProps} />}
 					benefitsList={benefits}
 					ctaUrl={checkoutUrl}
 					ctaLabel={ctaLabel}
