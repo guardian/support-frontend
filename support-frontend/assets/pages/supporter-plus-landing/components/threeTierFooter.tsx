@@ -10,9 +10,9 @@ import {
 import type { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import { UnitedStates } from '@modules/internationalisation/countryGroup';
 import { useEffect, useState } from 'react';
-import CurrentMaxRatesByCountry from 'components/currentMaxRatesByCountry/CurrentMaxRatesByCountry';
 import { USSupportAnotherWay } from 'components/supportAnotherWay/usSupportAnotherWay';
 import { guardianContactUsLink, guardianHelpCentreLink } from 'helpers/legal';
+import CurrentMaxRatesByCountry from 'pages/[countryGroupId]/helpers/CurrentMaxRatesByCountry';
 import { getSupportRegionIdConfig } from '../../supportRegionConfig';
 import { ThreeTierTsAndCs } from '../components/threeTierTsAndCs';
 

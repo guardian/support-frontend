@@ -5,7 +5,6 @@ import { BillingPeriod } from '@modules/product/billingPeriod';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import { useEffect, useState } from 'react';
-import CurrentMaxRatesByCountry from 'components/currentMaxRatesByCountry/CurrentMaxRatesByCountry';
 import ObserverPageLayout from 'components/observer-layout/ObserverPageLayout';
 import { observerThemeButton } from 'components/observer-layout/styles';
 import type { Payment } from 'helpers/forms/checkouts';
@@ -40,6 +39,7 @@ import { useStripeHostedCheckoutSession } from './checkout/hooks/useStripeHosted
 import CheckoutForm from './components/checkoutForm';
 import CheckoutSummary from './components/checkoutSummary';
 import GuardianPageLayout from './components/GuardianPageLayout';
+import CurrentMaxRatesByCountry from './helpers/CurrentMaxRatesByCountry';
 import { useDmccLayout } from './helpers/useDMCCLayout';
 import { getStudentDiscount } from './student/helpers/discountDetails';
 

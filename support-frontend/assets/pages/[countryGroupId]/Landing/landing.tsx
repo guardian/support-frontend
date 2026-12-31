@@ -13,7 +13,6 @@ import { getCurrencyByCode } from '@modules/internationalisation/currency';
 import { BillingPeriod } from '@modules/product/billingPeriod';
 import type { CountryGroupSwitcherProps } from 'components/countryGroupSwitcher/countryGroupSwitcher';
 import CountryGroupSwitcher from 'components/countryGroupSwitcher/countryGroupSwitcher';
-import CurrentMaxRatesByCountry from 'components/currentMaxRatesByCountry/CurrentMaxRatesByCountry';
 import { CountrySwitcherContainer } from 'components/headers/simpleHeader/countrySwitcherContainer';
 import { Header } from 'components/headers/simpleHeader/simpleHeader';
 import { PageScaffold } from 'components/page/pageScaffold';
@@ -33,6 +32,7 @@ import {
 	getPromotionDiscountedPrice,
 } from 'helpers/productPrice/promotionPricing';
 import { buildThreeTierCardPromoTerms } from 'helpers/productPrice/promotions';
+import CurrentMaxRatesByCountry from 'pages/[countryGroupId]/helpers/CurrentMaxRatesByCountry';
 import { ContributionsOnlyLanding } from 'pages/supporter-plus-landing/twoStepPages/contributionsOnlyLanding';
 import { getSupportRegionIdConfig } from 'pages/supportRegionConfig';
 import { landingConfig } from './components/LandingConfig';
