@@ -67,7 +67,7 @@ const createRecurringReminderEndpoint = isProd()
 const countryPath = (countryGroupId: CountryGroupId) =>
 	countryGroups[countryGroupId].supportRegionId;
 
-function postcodeLookupUrl(postcode: string): string {
+function postcodeLookupUrl(postcode?: string): string {
 	return `${getOrigin()}${apiUrl({
 		apiRouteKey: 'postcodeLookup',
 		param: postcode,

@@ -33,9 +33,11 @@ export async function findAddressesForPostcode(
 	const postcodeLookup = getGlobal('checkoutPostcodeLookup');
 
 	if (postcodeLookup) {
-		const response = await fetch(postcodeLookupUrl(postcode)).then(
-			handleErrors,
-		);
+		const response = await fetch(postcodeLookupUrl(), {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ postcode }),
+		}).then(handleErrors);
 		return response.json() as Promise<PostcodeFinderResult[]>;
 	}
 
