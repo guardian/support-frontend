@@ -10,11 +10,11 @@ import {
 import type { SupportRegionId } from '@modules/internationalisation/countryGroup';
 import { UnitedStates } from '@modules/internationalisation/countryGroup';
 import { useEffect, useState } from 'react';
+import { USSupportAnotherWay } from 'components/supportAnotherWay/usSupportAnotherWay';
 import { guardianContactUsLink, guardianHelpCentreLink } from 'helpers/legal';
 import CurrentMaxRatesByCountry from 'pages/[countryGroupId]/helpers/CurrentMaxRatesByCountry';
 import { getSupportRegionIdConfig } from '../../supportRegionConfig';
 import { ThreeTierTsAndCs } from '../components/threeTierTsAndCs';
-import { USSupportAnotherWay } from './usSupportAnotherWay';
 
 const disclaimerContainer = css`
 	background-color: ${palette.brand[400]};

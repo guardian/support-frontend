@@ -285,6 +285,25 @@ const router = createBrowserRouter([
 						};
 					},
 				},
+				{
+					path: `/${supportRegionId}/landing`,
+					lazy: async () => {
+						const { LandingPage } = await import(
+							/* webpackChunkName: "landing" */ './Landing/landing'
+						);
+						return {
+							Component: function LandingRoute() {
+								const { landing } = useRootLoaderData();
+								return (
+									<LandingPage
+										supportRegionId={supportRegionId}
+										landingPageVariant={landing.variant}
+									/>
+								);
+							},
+						};
+					},
+				},
 			]),
 		],
 	},

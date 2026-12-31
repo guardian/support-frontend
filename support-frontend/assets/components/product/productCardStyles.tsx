@@ -5,7 +5,6 @@ import {
 	palette,
 	space,
 	textSans12,
-	textSans17,
 	textSansBold15,
 	textSansBold17,
 	textSansBold20,
@@ -42,21 +41,18 @@ export const priceCss = css`
 	}
 `;
 
-export const discountSummaryCss = css`
+export const studentDiscountSummaryCss = css`
 	${textSans12}
-	color: ${neutral[20]}px;
+	color: ${neutral[20]};
 	text-align: center;
-`;
-
-export const originalPriceStrikeThrough = css`
-	${textSans17}
-	color: ${neutral[46]};
-	text-decoration: line-through;
-	margin-left: ${space[2]}px;
 `;
 
 export const btnStyleOverrides = css`
 	width: 100%;
+`;
+
+export const studentBtnStyleOverrides = css`
+	${btnStyleOverrides}
 	margin-bottom: ${space[2]}px;
 `;
 
@@ -85,5 +81,10 @@ export const headWrapper = css`
 	display: flex;
 	flex-direction: column;
 	align-items: center;
+	margin-bottom: ${space[4]}px;
+`;
+
+export const studentHeadWrapper = css`
+	${headWrapper}
 	margin-bottom: ${space[6]}px;
 `;

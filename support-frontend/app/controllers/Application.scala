@@ -13,6 +13,7 @@ import com.gu.identity.model.{User => IdUser}
 import com.gu.support.config.Stages.PROD
 import com.gu.support.config._
 import com.gu.support.promotions.PromoWithCatalogInformation
+import com.gu.support.workers.ProductKey
 import com.typesafe.scalalogging.StrictLogging
 import config.{MParticleConversionsConfig, MParticleConversionsConfigProvider, RecaptchaConfigProvider, StringsConfig}
 import controllers.AppConfig.CsrfToken
@@ -671,6 +672,35 @@ class Application(
   }
 
   def invitationPageRouter(countryGroupId: String, code: String) = productCheckoutRouter(countryGroupId)
+
+  def landing(countryGroupId: String, product: Option[String]): Action[AnyContent] =
+    if (product.contains(ProductKey.SupporterPlus.key)) {
+      MaybeAuthenticatedAction { implicit request =>
+        implicit val settings: AllSettings = settingsProvider.getAllSettings()
+        Ok(
+          contributionsPlusStudentHtml(
+            countryGroupId,
+            None,
+            "landing",
+            "https://support.theguardian.com/landing?product=SupporterPlus",
+            stage != PROD,
+          ),
+        ).withSettingsSurrogateKey
+      }
+    } else {
+      Action { implicit request =>
+        NotFound(
+          views.html.main(
+            "Error 404",
+            EmptyDiv("error-404-page"),
+            RefPath("error404Page.js"),
+            None,
+          )()(assets, request, settingsProvider.getAllSettings()),
+        )
+          .withHeaders(CacheControl.defaultCacheHeaders(30.seconds, 30.seconds): _*)
+          .withSettingsSurrogateKey
+      }
+    }
 
   def eventsRouter(countryGroupId: String, eventId: String) = MaybeAuthenticatedAction { implicit request =>
     implicit val settings: AllSettings = settingsProvider.getAllSettings()

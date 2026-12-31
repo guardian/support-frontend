@@ -10,44 +10,54 @@ import {
 	benefitsListCSS,
 	btnStyleOverrides,
 	container,
-	discountSummaryCss,
 	heading,
 	headWrapper,
 	pill,
 	priceCss,
-} from './StudentProductCardStyles';
+	studentBtnStyleOverrides,
+	studentDiscountSummaryCss,
+	studentHeadWrapper,
+} from './productCardStyles';
 
-export default function StudentProductCard({
+export function ProductCard({
 	price,
 	benefitsList,
 	ctaUrl,
 	ctaLabel,
+	offerLabel,
 	discountSummary,
+	variant,
 }: {
 	price: JSX.Element;
 	benefitsList: ProductBenefit[];
 	ctaUrl: string;
 	ctaLabel: string;
+	offerLabel?: string;
 	discountSummary?: string;
+	variant: 'landing' | 'student';
 }) {
 	const supporterPlusLabel = getProductLabel('SupporterPlus');
 	return (
 		<section css={container}>
-			<div css={pill}>Student offer</div>
-			<div css={headWrapper}>
+			{offerLabel && <div css={pill}>{offerLabel}</div>}
+			<div css={variant === 'student' ? studentHeadWrapper : headWrapper}>
 				<h2 css={heading}>{supporterPlusLabel}</h2>
 				<p css={priceCss}>{price}</p>
 			</div>
 			<LinkButton
 				data-testid="cta-button"
 				href={ctaUrl}
-				cssOverrides={btnStyleOverrides}
+				cssOverrides={
+					variant === 'student' ? studentBtnStyleOverrides : btnStyleOverrides
+				}
 				aria-label={supporterPlusLabel}
 				theme={themeButtonReaderRevenueBrand}
 			>
 				{ctaLabel}
 			</LinkButton>
-			{discountSummary && <p css={discountSummaryCss}>{discountSummary}</p>}
+			{discountSummary && (
+				<p css={studentDiscountSummaryCss}>{discountSummary}</p>
+			)}
 
 			<BenefitsCheckList
 				benefitsCheckListData={benefitsList.map((benefit) => {

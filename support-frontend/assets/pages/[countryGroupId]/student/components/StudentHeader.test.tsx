@@ -50,6 +50,7 @@ describe('<StudentHeader />', () => {
 			/>,
 		);
 		expect(screen.getByTestId('cta-button')).toHaveTextContent('Subscribe');
+		expect(screen.getByText('Student offer')).toBeInTheDocument();
 	});
 
 	it("uses 'Sign up for free' as CTA label when amount is 0", () => {
@@ -86,5 +87,8 @@ describe('<StudentHeader />', () => {
 		expect(
 			screen.getByText(utsStudentDiscount.discountSummary),
 		).toBeInTheDocument();
+		expect(screen.getByTestId('cta-button').nextElementSibling).toBe(
+			screen.getByText(utsStudentDiscount.discountSummary),
+		);
 	});
 });
