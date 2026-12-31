@@ -5,14 +5,6 @@ import LandingHeader from './LandingHeader';
 
 jest.mock('components/gridPicture/gridPicture', () => () => null);
 
-const ratePlan = {
-	id: 'monthly',
-	pricing: { GBP: 12 },
-	charges: {},
-	billingPeriod: 'Month' as const,
-	savingVsRetail: null,
-	taxMode: null,
-};
 const landingPageVariant = {
 	name: 'test',
 	copy: { heading: '', subheading: '' },
@@ -37,7 +29,12 @@ const props = {
 	supportRegionId: SupportRegionId.UK,
 	productKey: 'SupporterPlus' as const,
 	ratePlanKey: 'Monthly' as const,
-	ratePlan,
+	priceDetails: {
+		fullPriceWithCurrency: '£12',
+		discountPriceWithCurrency: undefined,
+		periodNoun: 'month',
+		discountSummaryCopy: undefined,
+	},
 	landingPageVariant,
 	headingCopy: 'Heading',
 	subheadingCopy: 'Subheading',
@@ -50,7 +47,12 @@ describe('LandingHeader', () => {
 			<LandingHeader
 				{...props}
 				promotion={promotion}
-				discountSummaryCopy="£6/month for 3 months, then £12/month"
+				priceDetails={{
+					fullPriceWithCurrency: '£12',
+					discountPriceWithCurrency: '£6',
+					periodNoun: 'month',
+					discountSummaryCopy: '£6/month for 3 months, then £12/month',
+				}}
 			/>,
 		);
 

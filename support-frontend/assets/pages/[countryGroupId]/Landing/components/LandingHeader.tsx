@@ -1,25 +1,15 @@
 import type { SupportRegionId } from '@modules/internationalisation/countryGroup';
-import { getCurrencyByCode } from '@modules/internationalisation/currency';
-import { BillingPeriod } from '@modules/product/billingPeriod';
 import type { PromoWithCatalogInformation } from '@modules/promotions/v2/schema';
 import GridPicture from 'components/gridPicture/gridPicture';
 import { Container } from 'components/layout/container';
 import { ProductCard } from 'components/product/productCard';
 import { ProductPrice } from 'components/product/productPrice';
-import { simpleFormatAmount } from 'helpers/forms/checkouts';
 import type { LandingPageVariant } from 'helpers/globalsAndSwitches/landingPageSettings';
 import type {
 	ActiveProductKey,
 	ActiveRatePlanKey,
 } from 'helpers/productCatalog';
-import type { getRatePlanForProductAndRatePlanKey } from 'helpers/productCatalog';
-import {
-	getBillingPeriodNoun,
-	toRegularBillingPeriod,
-} from 'helpers/productPrice/billingPeriods';
-import { getPromotionDiscountedPrice } from 'helpers/productPrice/promotionPricing';
-import { logException } from 'helpers/utilities/logger';
-import { getSupportRegionIdConfig } from 'pages/supportRegionConfig';
+import type { getLandingPrice } from '../helpers/getLandingPrice';
 import {
 	allOptionsContainer,
 	cardContainer,
@@ -33,9 +23,8 @@ interface LandingHeaderProps {
 	supportRegionId: SupportRegionId;
 	productKey: ActiveProductKey;
 	ratePlanKey: ActiveRatePlanKey;
-	ratePlan: NonNullable<ReturnType<typeof getRatePlanForProductAndRatePlanKey>>;
+	priceDetails: ReturnType<typeof getLandingPrice>;
 	promotion?: PromoWithCatalogInformation;
-	discountSummaryCopy?: string;
 	landingPageVariant: LandingPageVariant;
 	headingCopy: React.ReactNode;
 	subheadingCopy: React.ReactNode;
@@ -46,33 +35,19 @@ export default function LandingHeader({
 	supportRegionId,
 	productKey,
 	ratePlanKey,
-	ratePlan,
+	priceDetails,
 	promotion,
-	discountSummaryCopy,
 	landingPageVariant,
 	headingCopy,
 	subheadingCopy,
 	heroImagePrefix,
 }: LandingHeaderProps) {
-	const { currencyKey } = getSupportRegionIdConfig(supportRegionId);
-	const price = ratePlan.pricing[currencyKey];
-	if (price === undefined) {
-		const message = `Price not found in product catalog. Product: ${productKey}. Rate Plan: ${ratePlanKey}. Currency: ${currencyKey}`;
-		logException(message);
-		throw new Error(message);
-	}
-	const billingPeriod =
-		toRegularBillingPeriod(ratePlan.billingPeriod) ?? BillingPeriod.Monthly;
-	const periodNoun = getBillingPeriodNoun(billingPeriod);
-	const currency = getCurrencyByCode(currencyKey);
-	const fullPriceWithCurrency = simpleFormatAmount(currency, price);
-	const discountedPrice = promotion
-		? getPromotionDiscountedPrice(promotion, price, billingPeriod)
-		: price;
-	const discountPriceWithCurrency =
-		discountedPrice !== price
-			? simpleFormatAmount(currency, discountedPrice)
-			: undefined;
+	const {
+		fullPriceWithCurrency,
+		discountPriceWithCurrency,
+		periodNoun,
+		discountSummaryCopy,
+	} = priceDetails;
 	const discountSummary = discountSummaryCopy
 		? `${discountSummaryCopy}*`
 		: undefined;

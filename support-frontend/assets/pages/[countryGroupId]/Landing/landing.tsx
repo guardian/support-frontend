@@ -9,8 +9,6 @@ import {
 	type SupportRegionId,
 	UnitedStates,
 } from '@modules/internationalisation/countryGroup';
-import { getCurrencyByCode } from '@modules/internationalisation/currency';
-import { BillingPeriod } from '@modules/product/billingPeriod';
 import type { CountryGroupSwitcherProps } from 'components/countryGroupSwitcher/countryGroupSwitcher';
 import CountryGroupSwitcher from 'components/countryGroupSwitcher/countryGroupSwitcher';
 import { CountrySwitcherContainer } from 'components/headers/simpleHeader/countrySwitcherContainer';
@@ -18,19 +16,10 @@ import { Header } from 'components/headers/simpleHeader/simpleHeader';
 import { PageScaffold } from 'components/page/pageScaffold';
 import { USSupportAnotherWay } from 'components/supportAnotherWay/usSupportAnotherWay';
 import { isContributionsOnlyCountry } from 'helpers/contributions';
-import { simpleFormatAmount } from 'helpers/forms/checkouts';
 import type { LandingPageVariant } from 'helpers/globalsAndSwitches/landingPageSettings';
 import { Country } from 'helpers/internationalisation/classes/country';
 import { getProductAndRatePlanFromQuery } from 'helpers/parseProductAndRatePlanKey';
 import { getProductLabel } from 'helpers/productCatalog';
-import {
-	getBillingPeriodNoun,
-	toRegularBillingPeriod,
-} from 'helpers/productPrice/billingPeriods';
-import {
-	getPromotionDiscountedPeriods,
-	getPromotionDiscountedPrice,
-} from 'helpers/productPrice/promotionPricing';
 import { buildThreeTierCardPromoTerms } from 'helpers/productPrice/promotions';
 import CurrentMaxRatesByCountry from 'pages/[countryGroupId]/helpers/CurrentMaxRatesByCountry';
 import { ContributionsOnlyLanding } from 'pages/supporter-plus-landing/twoStepPages/contributionsOnlyLanding';
@@ -39,6 +28,7 @@ import { landingConfig } from './components/LandingConfig';
 import { LandingFooter } from './components/landingFooter';
 import LandingHeader from './components/LandingHeader';
 import { LandingTsAndCs } from './components/landingTsAndCs';
+import { getLandingPrice } from './helpers/getLandingPrice';
 import { getLandingPromotion } from './helpers/getLandingPromotion';
 
 type Props = {
@@ -56,8 +46,7 @@ export function LandingPage({ supportRegionId, landingPageVariant }: Props) {
 	);
 	const { productKey, ratePlanKey } = productAndRatePlan;
 	const eligibleForProducts = !isContributionsOnlyCountry(countryId);
-	const { countryGroupId, currencyKey } =
-		getSupportRegionIdConfig(supportRegionId);
+	const { countryGroupId } = getSupportRegionIdConfig(supportRegionId);
 	const countrySwitcherProps: CountryGroupSwitcherProps = {
 		countryGroupIds: [
 			GBPCountries,
@@ -77,36 +66,18 @@ export function LandingPage({ supportRegionId, landingPageVariant }: Props) {
 		countryId,
 		productAndRatePlan,
 	);
-	const price = ratePlan.pricing[currencyKey];
-	const currency = getCurrencyByCode(currencyKey);
-	const billingPeriod =
-		toRegularBillingPeriod(ratePlan.billingPeriod) ?? BillingPeriod.Monthly;
-	const periodNoun = getBillingPeriodNoun(billingPeriod);
-	const discountedPrice =
-		promotion && price !== undefined
-			? getPromotionDiscountedPrice(promotion, price, billingPeriod)
-			: undefined;
-	const discountPriceWithCurrency =
-		discountedPrice !== undefined &&
-		price !== undefined &&
-		discountedPrice !== price
-			? simpleFormatAmount(currency, discountedPrice)
-			: undefined;
-	const discountedPeriods = promotion
-		? getPromotionDiscountedPeriods(promotion, billingPeriod)
-		: 0;
-	const promoDuration = discountedPeriods
-		? discountedPeriods === 1
-			? `the first ${periodNoun}`
-			: `${discountedPeriods} ${periodNoun}s`
-		: undefined;
-	const discountSummaryCopy =
-		discountPriceWithCurrency && promoDuration && price !== undefined
-			? `${discountPriceWithCurrency}/${periodNoun} for ${promoDuration}, then ${simpleFormatAmount(
-					currency,
-					price,
-			  )}/${periodNoun}`
-			: undefined;
+	if (!eligibleForProducts) {
+		return <ContributionsOnlyLanding supportRegionId={supportRegionId} />;
+	}
+
+	const priceDetails = getLandingPrice({
+		supportRegionId,
+		productKey,
+		ratePlanKey,
+		ratePlan,
+		promotion,
+	});
+	const { discountSummaryCopy } = priceDetails;
 	const tsAndCsText =
 		promotion && discountSummaryCopy
 			? buildThreeTierCardPromoTerms(
@@ -132,40 +103,35 @@ export function LandingPage({ supportRegionId, landingPageVariant }: Props) {
 			</div>
 		) : undefined;
 
-	if (eligibleForProducts) {
-		return (
-			<PageScaffold
-				header={
-					<>
-						<Header>
-							<CountrySwitcherContainer>
-								<CountryGroupSwitcher {...countrySwitcherProps} />
-							</CountrySwitcherContainer>
-						</Header>
-					</>
-				}
-				footer={<LandingFooter />}
-			>
-				<LandingHeader
-					supportRegionId={supportRegionId}
-					landingPageVariant={landingPageVariant}
-					productKey={productKey}
-					ratePlanKey={ratePlanKey}
-					ratePlan={ratePlan}
-					promotion={promotion}
-					discountSummaryCopy={discountSummaryCopy}
-					{...landingHeaderConfig}
+	return (
+		<PageScaffold
+			header={
+				<>
+					<Header>
+						<CountrySwitcherContainer>
+							<CountryGroupSwitcher {...countrySwitcherProps} />
+						</CountrySwitcherContainer>
+					</Header>
+				</>
+			}
+			footer={<LandingFooter />}
+		>
+			<LandingHeader
+				supportRegionId={supportRegionId}
+				landingPageVariant={landingPageVariant}
+				productKey={productKey}
+				ratePlanKey={ratePlanKey}
+				priceDetails={priceDetails}
+				promotion={promotion}
+				{...landingHeaderConfig}
+			/>
+			{countryGroupId === UnitedStates && <USSupportAnotherWay />}
+			{tsAndCsItem && (
+				<LandingTsAndCs
+					tsAndCsItem={tsAndCsItem}
+					topBorder={countryGroupId !== UnitedStates}
 				/>
-				{countryGroupId === UnitedStates && <USSupportAnotherWay />}
-				{tsAndCsItem && (
-					<LandingTsAndCs
-						tsAndCsItem={tsAndCsItem}
-						topBorder={countryGroupId !== UnitedStates}
-					/>
-				)}
-			</PageScaffold>
-		);
-	} else {
-		return <ContributionsOnlyLanding supportRegionId={supportRegionId} />;
-	}
+			)}
+		</PageScaffold>
+	);
 }
