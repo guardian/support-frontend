@@ -56,7 +56,7 @@ GET  /$country<(uk|us|ca|eu|au)>/student                           controllers.A
 GET  /$country<(au|nz)>/student/:institution                       controllers.Application.tooledStudentLanding(country: String, institution: String, campaignCode = "")
 
 GET  /landing                                                      controllers.Application.geoRedirectToPath(path = "landing")
-GET  /$countryGroupId<(uk|us|au|eu|int|nz|ca)>/landing             controllers.Application.oneProductLanding(countryGroupId: String, product: Option[String])
+GET  /$countryGroupId<(uk|us|au|eu|int|nz|ca)>/landing             controllers.Application.landing(countryGroupId: String, product: Option[String])
 
 GET  /aus-2020-map                                                 controllers.Application.ausMomentMap()
 GET  /aus-map                                                      controllers.Application.ausMomentMap()

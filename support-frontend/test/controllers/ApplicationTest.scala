@@ -127,7 +127,7 @@ class ApplicationTest extends AnyWordSpec with Matchers with TestCSRFComponents 
 
   }
 
-  "oneProductLanding" should {
+  "landing" should {
     val settings = io.circe.parser
       .decode[AllSettings]("""
         {
@@ -179,7 +179,7 @@ class ApplicationTest extends AnyWordSpec with Matchers with TestCSRFComponents 
         "/uk/landing?product=SupporterPlus&ratePlan=Annual",
       ).foreach { uri =>
         val request = FakeRequest("GET", uri).withCSRFToken
-        val result = applicationMock.oneProductLanding("uk", Some("SupporterPlus")).apply(request)
+        val result = applicationMock.landing("uk", Some("SupporterPlus")).apply(request)
         status(result) mustBe 200
         val html = contentAsString(result)
         html must include("Support the Guardian")
@@ -194,7 +194,7 @@ class ApplicationTest extends AnyWordSpec with Matchers with TestCSRFComponents 
       when(assets.apply(any[String])).thenReturn("/assets/test")
 
       Seq(None, Some(""), Some("DigitalSubscription")).foreach { product =>
-        val result = applicationMock.oneProductLanding("uk", product).apply(FakeRequest("GET", "/uk/landing"))
+        val result = applicationMock.landing("uk", product).apply(FakeRequest("GET", "/uk/landing"))
         status(result) mustBe 404
         contentAsString(result) must include("error-404-page")
       }

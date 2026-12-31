@@ -673,7 +673,7 @@ class Application(
 
   def invitationPageRouter(countryGroupId: String, code: String) = productCheckoutRouter(countryGroupId)
 
-  def oneProductLanding(countryGroupId: String, product: Option[String]): Action[AnyContent] =
+  def landing(countryGroupId: String, product: Option[String]): Action[AnyContent] =
     if (product.contains(ProductKey.SupporterPlus.key)) {
       MaybeAuthenticatedAction { implicit request =>
         implicit val settings: AllSettings = settingsProvider.getAllSettings()
