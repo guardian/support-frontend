@@ -13,6 +13,9 @@ export const buildApp = async () => {
 	// Compress all responses
 	app.use(compression());
 
+	// Allow json bodies
+	app.use(express.json());
+
 	app.use('/api', buildApiRouterWithServices(config));
 
 	app.get('/healthcheck-express', (req, res) => {

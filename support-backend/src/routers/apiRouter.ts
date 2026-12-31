@@ -2,7 +2,10 @@ import { Router } from 'express';
 import type { Config } from '../config/config';
 import { buildDeliveryAgentsHandler } from '../handlers/deliveryAgents';
 import { buildGetInvitationHandler } from '../handlers/getInvitation';
-import { buildPostcodeLookupHandler } from '../handlers/postcodeLookup';
+import {
+	buildPostcodeLookupHandler,
+	buildPostPostcodeLookupHandler,
+} from '../handlers/postcodeLookup';
 import { noCache } from '../middlewares/noCache';
 import { IdealPostcodeService } from '../services/idealPostcodeService';
 import { MultipleAccountApiService } from '../services/multipleAccountApiService';
@@ -41,6 +44,12 @@ export const buildApiRouter = (
 		'/postcode-lookup/:postcode',
 		noCache,
 		buildPostcodeLookupHandler(idealPostcodeService),
+	);
+
+	apiRouter.post(
+		'/postcode-lookup',
+		noCache,
+		buildPostPostcodeLookupHandler(idealPostcodeService),
 	);
 
 	apiRouter.get(

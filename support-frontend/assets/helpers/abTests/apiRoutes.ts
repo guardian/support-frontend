@@ -22,7 +22,7 @@ type ApiRouteKey = keyof typeof apiRoutes;
 
 type ApiUrlParams = {
 	apiRouteKey: ApiRouteKey;
-	param: string;
+	param?: string;
 	abParticipations?: Participations;
 };
 
@@ -34,5 +34,6 @@ export function apiUrl({
 	const { test, scala, express } = apiRoutes[apiRouteKey];
 	const useExpress =
 		test === undefined || abParticipations?.[test] === 'variant';
-	return `${useExpress ? express : scala}/${encodeURIComponent(param)}`;
+	const urlParam = param ? `/${encodeURIComponent(param)}` : '';
+	return `${useExpress ? express : scala}${urlParam}`;
 }
